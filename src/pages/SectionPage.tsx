@@ -1,61 +1,1050 @@
-import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
-import { ArrowLeft, ArrowRight, BarChart3, BookOpen, Bot, ChevronDown, Clock3, Download, FileQuestion, FileText, GraduationCap, Megaphone, Search, Sparkles, Video, WandSparkles } from 'lucide-react'
-import Modal from '../Modal'
-import ToolWorkspace from '../ToolWorkspace'
-import LearningCourse from '../LearningCourse'
-import { assetUrl, articleLibrary, downloadText, learningCourses, normalizeSearch, resourceLibrary, toolCatalog, type ToolId } from '../content'
-import { defaultProfile, isProfile, useLocalState } from '../storage'
+import { useEffect, useRef, useState } from "react"
+import { Link, useParams } from "react-router"
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  Clock3,
+  Copy,
+  Download,
+  FileText,
+  FolderOpen,
+  GraduationCap,
+  LoaderCircle,
+  Plus,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  WandSparkles,
+} from "lucide-react"
+import {
+  CourseCard,
+  courses,
+  fa,
+  Modal,
+  SectionHeading,
+  ToolCard,
+  tools,
+  useWorkspace,
+} from "../App"
+import { articles } from "../data/articles"
 
-type Section = 'tools' | 'courses' | 'resources' | 'blog' | 'not-found'
-const navigation = [
-  { label: 'خانه', path: '/' },
-  { label: 'ابزارها', path: '/tools' },
-  { label: 'دوره‌های آموزشی', path: '/courses' },
-  { label: 'منابع', path: '/resources' },
-  { label: 'بلاگ', path: '/blog' },
-]
-const pageCopy: Record<Section, { eyebrow: string; title: string; text: string }> = {
-  tools: { eyebrow: 'جعبه‌ابزار مدرس', title: 'از ایده تا یک درس آماده', text: 'موضوع و مخاطب را وارد کنید، یک پیش‌نویس قالبی بسازید و با دانش خود آن را کامل کنید. ابزارهای این نسخه محلی‌اند و به مدل AI متصل نیستند.' },
-  courses: { eyebrow: 'مسیرهای یادگیری', title: 'یادگیری کوتاه، کاربرد در کلاس', text: 'سه مسیر متنی رایگان با تمرین عملی. از درس اول شروع کنید و پیشرفت خود را در همین مرورگر نگه دارید.' },
-  resources: { eyebrow: 'کتابخانه کاربردی', title: 'برای هر درس، یک شروع بهتر', text: 'راهنماها، قالب‌ها و چک‌لیست‌های واقعی قابل دانلود؛ فایل‌های متنی UTF-8 و تقویم CSV قابل بازکردن در نرم‌افزار صفحه‌گسترده.' },
-  blog: { eyebrow: 'مجله مدرس', title: 'ایده‌های تازه برای آموزش آینده', text: 'یادداشت‌های کاربردی دربارهٔ طراحی آموزشی، استفادهٔ مسئولانه از هوش مصنوعی و رشد حرفه‌ای.' },
-  'not-found': { eyebrow: 'خطای ۴۰۴', title: 'این صفحه پیدا نشد', text: 'ممکن است آدرس تغییر کرده باشد. از دکمه زیر به داشبورد برگردید.' },
+export type Section = "tools" | "courses" | "resources" | "blog" | "history" | "settings" | "pricing" | "help" | "not-found"
+const copy: Record<Section, [string, string, string]> = {
+  tools: [
+    "جعبه‌ابزار شما",
+    "یک ایده از تو، هزار امکان برای آموزش",
+    "دستیار تخصصی‌ات را انتخاب کن و ساختن را شروع کن.",
+  ],
+  courses: [
+    "آکادمی اسمارت‌تیچر",
+    "یادگیری امروز، تدریس بهتر فردا",
+    "مسیرهای پیشنهادی برای استفاده آگاهانه از هوش مصنوعی در آموزش.",
+  ],
+  resources: [
+    "همه ایده‌ها، یک‌جا",
+    "کتابخانه محتوای شما",
+    "قالب‌های کاربردی و محتوایی که در همین نشست ساخته‌اید.",
+  ],
+  blog: [
+    "مجله اسمارت‌تیچر",
+    "ایده‌های تازه، برای کلاس‌های فردا",
+    "تجربه‌ها، راهنماها و نگاه‌های کاربردی به آینده آموزش.",
+  ],
+  history: [
+    "ردپای ایده‌های شما",
+    "تاریخچه فعالیت‌ها",
+    "محتواهای نگه‌داری‌شده در این نشست را مرور کنید.",
+  ],
+  settings: [
+    "فضای شخصی شما",
+    "تنظیمات حساب",
+    "اطلاعات و ترجیحات فضای کار خود را ویرایش کنید.",
+  ],
+  pricing: [
+    "یک قدم فراتر",
+    "پلنی متناسب با مسیر شما",
+    "معرفی ساختار پیشنهادی اشتراک؛ فروش اشتراک هنوز فعال نیست.",
+  ],
+  help: [
+    "همراه شما هستیم",
+    "مرکز راهنما",
+    "از اولین ایده تا دریافت خروجی؛ پاسخ‌های روشن برای شروعی ساده.",
+  ],
+  "not-found": [
+    "خطای ۴۰۴",
+    "این مسیر هنوز ساخته نشده",
+    "اما ایده بعدی شما در داشبورد منتظرتان است.",
+  ],
 }
-const icons = [Bot, FileQuestion, FileText, Video, BarChart3, Megaphone]
-const colors = ['blue', 'green', 'purple', 'pink', 'blue', 'purple']
-type Panel = { type: 'tool'; id: ToolId } | { type: 'course'; id: string } | { type: 'article'; index: number } | null
-
+export function downloadText(title: string, text: string) {
+  const url = URL.createObjectURL(
+    new Blob(["\uFEFF" + text], { type: "text/plain;charset=utf-8" }),
+  )
+  const a = document.createElement("a")
+  a.href = url
+  a.download = `${title}.txt`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 export default function SectionPage({ section }: { section: Section }) {
-  const navigate = useNavigate()
-  const location = useLocation()
-  const [query, setQuery] = useState('')
-  const [panel, setPanel] = useState<Panel>(null)
-  const [message, setMessage] = useState('')
-  const [profile] = useLocalState('profile', defaultProfile, isProfile)
-  const copy = pageCopy[section]
-  useEffect(() => { window.scrollTo(0, 0); setQuery(''); setPanel(null); setMessage('') }, [section])
-  const matches = (title: string) => normalizeSearch(title).includes(normalizeSearch(query))
-  const catalog = section === 'tools' ? toolCatalog : section === 'courses' ? learningCourses : section === 'resources' ? resourceLibrary : articleLibrary
-  const count = catalog.filter(item => matches(item.title)).length
-  return <div className="section-page" dir="rtl">
-    <header className="topbar section-topbar">
-      <button className="user-block" onClick={() => navigate('/')}><div className="avatar">{profile.name.charAt(0)}</div><div className="user-copy"><strong>سلام {profile.name}!</strong><span>{profile.specialty}</span></div><ChevronDown size={16} /></button>
-      <nav className="main-nav" aria-label="منوی اصلی">{navigation.map(item => <button className={location.pathname === item.path ? 'active' : ''} aria-current={location.pathname === item.path ? 'page' : undefined} key={item.path} onClick={() => navigate(item.path)}>{item.label}</button>)}</nav>
-      <div className="top-actions"><button aria-label="رفتن به جستجوی صفحه" onClick={() => document.getElementById('catalog-search')?.focus()}><Search size={20} /></button><div className="top-divider" /><button className="route-logo" onClick={() => navigate('/')} aria-label="رفتن به خانه"><span className="logo-mark"><GraduationCap size={28} /></span><span className="logo-text">Arsha</span></button></div>
-    </header>
-    <main className="section-main">
-      <nav className="section-mobile-nav" aria-label="صفحات">{navigation.map(item => <button key={item.path} aria-current={location.pathname === item.path ? 'page' : undefined} onClick={() => navigate(item.path)}>{item.label}</button>)}</nav>
-      <section className="section-hero"><div><span className="eyebrow"><Sparkles size={16} />{copy.eyebrow}</span><h1>{copy.title}</h1><p>{copy.text}</p>{section === 'not-found' && <button className="section-primary" onClick={() => navigate('/')}><ArrowRight size={18} />بازگشت به داشبورد</button>}</div>{section !== 'not-found' && <div className="section-hero-art"><img src={assetUrl('/images/arsha-poster.png')} alt="" /><span><WandSparkles /> فضای آموزشی SmartTeacherAI</span></div>}</section>
-      {section !== 'not-found' && <div className="catalog-toolbar"><label className="search-field"><Search size={19} /><input id="catalog-search" aria-label="جستجو در این صفحه" placeholder="جستجو در این صفحه…" value={query} onChange={event => setQuery(event.target.value)} /></label><span aria-live="polite">{count.toLocaleString('fa-IR')} نتیجه</span></div>}
-      {section === 'tools' && <section className="page-grid tools-page-grid">{toolCatalog.map((tool, i) => { const Icon = icons[i]; return matches(tool.title) && <article className="page-card tool-page-card" key={tool.id}><span className={`icon-tile ${colors[i]}`}><Icon /></span><h2>{tool.title}</h2><p>{tool.text}</p><button onClick={() => setPanel({ type: 'tool', id: tool.id })}>شروع استفاده <ArrowLeft size={17} /></button></article> })}</section>}
-      {section === 'courses' && <section className="page-grid courses-page-grid">{learningCourses.filter(course => matches(course.title)).map(course => <article className="page-card full-course-card" key={course.id}><img src={assetUrl(course.image)} alt="" /><div><span>{course.level}</span><h2>{course.title}</h2><p><Clock3 size={15} /> ۳ درس متنی • رایگان</p><button onClick={() => setPanel({ type: 'course', id: course.id })}>مشاهده و شروع یادگیری <ArrowLeft size={17} /></button></div></article>)}</section>}
-      {section === 'resources' && <section className="resource-page-list">{resourceLibrary.filter(resource => matches(resource.title)).map(resource => <article className="page-card resource-page-card" key={resource.filename}><span className="resource-file-icon"><BookOpen /></span><div><small>{resource.type}</small><h2>{resource.title}</h2><p>{resource.filename.endsWith('.csv') ? 'CSV · تقویم قابل ویرایش' : 'TXT · متن فارسی قابل ویرایش'}</p></div><button onClick={() => { downloadText(resource.filename, resource.body); setMessage(`فایل «${resource.title}» برای دانلود آماده شد.`) }}><Download size={18} />دانلود</button></article>)}</section>}
-      {section === 'blog' && <section className="page-grid blog-page-grid">{articleLibrary.map((article, index) => matches(article.title) && <article className="page-card article-card" key={article.title}><img src={assetUrl(article.image)} alt="" /><div><span>{article.category}</span><h2>{article.title}</h2><p><Clock3 size={14} /> ۳ دقیقه مطالعه</p><button onClick={() => setPanel({ type: 'article', index })}>مطالعه مقاله <ArrowLeft size={17} /></button></div></article>)}</section>}
-      {section !== 'not-found' && !count && <div className="empty-state"><Search size={32} /><h2>نتیجه‌ای پیدا نشد</h2><p>با واژه‌ای کوتاه‌تر جستجو کنید.</p><button onClick={() => setQuery('')}>نمایش همه</button></div>}
-      <footer className="page-footer"><span>SmartTeacherAI · فضای آموزشی Arsha</span><span>نسخهٔ محلی · اطلاعات در همین مرورگر ذخیره می‌شود</span></footer>
-    </main>
-    {panel && <Modal title={panel.type === 'tool' ? 'ابزار آموزشی' : panel.type === 'course' ? 'مسیر یادگیری' : 'مطالعه مقاله'} onClose={() => setPanel(null)}>{panel.type === 'tool' ? <ToolWorkspace id={panel.id} /> : panel.type === 'course' ? <LearningCourse courseId={panel.id} /> : <article className="reader-article"><img className="course-cover" src={assetUrl(articleLibrary[panel.index].image)} alt="" /><span className="course-label">{articleLibrary[panel.index].category}</span><h2>{articleLibrary[panel.index].title}</h2><p>{articleLibrary[panel.index].body}</p><button className="dialog-primary full" onClick={() => downloadText('smartteacher-article.txt', `${articleLibrary[panel.index].title}\n\n${articleLibrary[panel.index].body}`)}>ذخیرهٔ متن مقاله <Download size={17} /></button></article>}</Modal>}
-    {message && <div className="toast" role="status"><Download size={17} />{message}<button aria-label="بستن پیام" onClick={() => setMessage('')}>×</button></div>}
-  </div>
+  const [query, setQuery] = useState("")
+  const [filter, setFilter] = useState("همه")
+  const [selected, setSelected] = useState<string | null>(null)
+  useEffect(() => {
+    setQuery("")
+    setFilter("همه")
+    setSelected(null)
+  }, [section])
+  const { saved, remove } = useWorkspace()
+  const c = copy[section]
+  const filteredTools = tools.filter(
+    (t) =>
+      t.title.includes(query) &&
+      (filter === "همه" ||
+        (filter === "تولید محتوا"
+          ? ["content", "improve"].includes(t.id)
+          : !["content", "improve"].includes(t.id))),
+  )
+  const templates = [
+    {
+      title: "قالب طراحی درس ۴۵ دقیقه‌ای",
+      type: "قالب",
+      body: "هدف یادگیری:\nپیش‌نیازها:\nشروع و ارزشیابی آغازین (۵ دقیقه):\nآموزش و مدل‌سازی (۱۰ دقیقه):\nتمرین هدایت‌شده (۱۵ دقیقه):\nکار مستقل (۱۰ دقیقه):\nخروج و ارزیابی (۵ دقیقه):\nتطبیق برای نیازهای متفاوت:\nمنابع و بررسی صحت:",
+    },
+    {
+      title: "چک‌لیست کنترل کیفیت محتوای AI",
+      type: "چک‌لیست",
+      body: "□ تطابق با هدف یادگیری\n□ بررسی ادعاها با منبع معتبر\n□ تناسب زبان با سن مخاطب\n□ حذف اطلاعات شخصی دانش‌آموزان\n□ بررسی سوگیری و کلیشه\n□ تأیید پاسخ‌نامه و بارم‌بندی\n□ جایگزین دسترس‌پذیر برای تصویر و صوت\n□ بازبینی نهایی مدرس",
+    },
+    {
+      title: "راهنمای پرامپت‌نویسی برای مدرسان",
+      type: "راهنما",
+      body: "نقش: به‌عنوان یک طراح آموزشی کمک کن.\nمخاطب: سن، پایه، دانش قبلی و نیازها را مشخص کنید.\nهدف: یک نتیجه قابل مشاهده تعیین کنید.\nزمینه: زمان، ابزارهای در دسترس و اندازه کلاس.\nخروجی: ساختار، تعداد بخش‌ها و طول مورد نظر.\nکنترل کیفیت: ابهام‌ها را بپرس و منابع نامطمئن را مشخص کن.\nاطلاعات شناسایی دانش‌آموزان را وارد نکنید.",
+    },
+  ]
+  return (
+    <>
+      <div className="page-heading">
+        <span className="eyebrow">{c[0]}</span>
+        <h1>{c[1]}</h1>
+        <p>{c[2]}</p>
+      </div>
+      {["tools", "blog", "resources"].includes(section) && (
+        <div className="filter-bar">
+          <div className="filter-tabs" aria-label="دسته‌بندی">
+            {(section === "blog"
+              ? ["همه", "آینده آموزش", "راهنمای عملی", "ارزشیابی"]
+              : section === "resources"
+                ? ["همه", "قالب‌های آماده", "محتوای من"]
+                : ["همه", "طراحی آموزش", "تولید محتوا"]
+            ).map((tab) => (
+              <button
+                key={tab}
+                aria-pressed={filter === tab}
+                className={filter === tab ? "active" : ""}
+                onClick={() => setFilter(tab)}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+          <label className="search-field">
+            <Search size={17} />
+            <input
+              aria-label="جستجو در این صفحه"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="جستجو..."
+            />
+          </label>
+        </div>
+      )}
+      {section === "tools" && (
+        <>
+          <div className="info-banner">
+            <ShieldCheck size={20} />
+            <span>
+              محیط آزمایشی طراحی: خروجی‌ها الگوهای محلی هستند، نه پاسخ یک مدل هوش
+              مصنوعی متصل.
+            </span>
+          </div>
+          <div className="tools-grid full-tools">
+            {filteredTools.map((tool) => (
+              <ToolCard key={tool.id} tool={tool} />
+            ))}
+          </div>
+          {!filteredTools.length && <Empty />}
+        </>
+      )}
+      {section === "courses" && (
+        <>
+          <div className="learning-feature">
+            <span className="icon-tile purple">
+              <GraduationCap size={26} />
+            </span>
+            <div>
+              <h2>از شناخت ابزار تا استفاده مسئولانه</h2>
+              <p>
+                مسیرها شامل سرفصل و تمرین پیشنهادی‌اند. ویدیو، ثبت‌نام و گواهی
+                هنوز ارائه نمی‌شوند.
+              </p>
+            </div>
+            <span className="badge">پیش‌نمایش آکادمی</span>
+          </div>
+          <div className="courses-grid all-courses">
+            {courses.map((c) => (
+              <CourseCard key={c.id} course={c} />
+            ))}
+          </div>
+        </>
+      )}
+      {(section === "resources" || section === "history") && (
+        <>
+          {section === "resources" && filter !== "محتوای من" && (
+            <section>
+              <SectionHeading
+                title="برای شروع، از یک قالب کمک بگیر"
+                subtitle="فایل‌های متنی واقعی، قابل ویرایش در هر ویرایشگر."
+              />
+              <div className="templates-grid">
+                {templates
+                  .filter((t) => t.title.includes(query))
+                  .map((t) => (
+                    <article className="template-card panel" key={t.title}>
+                      <span className="icon-tile purple">
+                        <FileText />
+                      </span>
+                      <span className="eyebrow">{t.type} · TXT</span>
+                      <h3>{t.title}</h3>
+                      <button
+                        className="text-link"
+                        onClick={() => downloadText(t.title, t.body)}
+                      >
+                        دریافت قالب
+                        <Download size={16} />
+                      </button>
+                    </article>
+                  ))}
+              </div>
+            </section>
+          )}
+          {filter !== "قالب‌های آماده" && (
+            <section className="saved-section">
+              <SectionHeading
+                title={
+                  section === "history" ? "محتوای نگه‌داری‌شده" : "محتوای من"
+                }
+                subtitle="فقط در همین نشست مرورگر؛ برای نگه‌داری دائمی، فایل را دانلود کنید."
+                to="/tools"
+                action="محتوای جدید"
+              />
+              {!saved.filter((i) => i.title.includes(query)).length ? (
+                <Empty
+                  title="هنوز محتوایی اینجا نیست"
+                  text="از ابزارهای هوشمند یک نمونه بسازید و به کتابخانه اضافه کنید."
+                  link
+                />
+              ) : (
+                <div className="content-table">
+                  <div className="table-head">
+                    <span>عنوان محتوا</span>
+                    <span>نوع</span>
+                    <span>تاریخ</span>
+                    <span>عملیات</span>
+                  </div>
+                  {saved
+                    .filter((i) => i.title.includes(query))
+                    .map((item) => (
+                      <div className="table-row" key={item.id}>
+                        <button
+                          className="table-title"
+                          onClick={() => setSelected(item.id)}
+                        >
+                          <FileText size={18} />
+                          {item.title}
+                        </button>
+                        <span className="badge neutral">{item.type}</span>
+                        <small>{item.date}</small>
+                        <span className="row-actions">
+                          <button
+                            className="icon-button"
+                            aria-label={`دانلود ${item.title}`}
+                            onClick={() => downloadText(item.title, item.body)}
+                          >
+                            <Download size={17} />
+                          </button>
+                          <button
+                            className="icon-button danger"
+                            aria-label={`حذف ${item.title}`}
+                            onClick={() => setSelected(`delete:${item.id}`)}
+                          >
+                            <Trash2 size={17} />
+                          </button>
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </section>
+          )}
+        </>
+      )}
+      {section === "blog" && (
+        <>
+          <div className="articles-grid">
+            {articles
+              .filter(
+                (a) =>
+                  (filter === "همه" || a.category === filter) &&
+                  (a.title + a.intro).includes(query),
+              )
+              .map((a, index) => (
+                <Link
+                  className={`article-card ${
+                    index === 0 && filter === "همه" && !query ? "featured" : ""
+                  }`}
+                  key={a.slug}
+                  to={`/blog/${a.slug}`}
+                >
+                  <div className={`article-art ${a.color}`}>
+                    <a.icon size={62} strokeWidth={1} />
+                    <span dir="ltr">
+                      FIELD NOTES / 0{articles.indexOf(a) + 1}
+                    </span>
+                  </div>
+                  <div className="article-card-copy">
+                    <span className="eyebrow">{a.category}</span>
+                    <h2>{a.title}</h2>
+                    <p>{a.intro}</p>
+                    <div className="article-meta">
+                      <span>تحریریه اسمارت‌تیچر</span>
+                      <span>
+                        <Clock3 size={13} />
+                        {a.time} دقیقه
+                      </span>
+                    </div>
+                    <span className="text-link">
+                      مطالعه مقاله
+                      <ArrowLeft size={16} />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+          </div>
+          {!articles.some(
+            (a) =>
+              (filter === "همه" || a.category === filter) &&
+              (a.title + a.intro).includes(query),
+          ) && <Empty />}
+        </>
+      )}
+      {section === "settings" && <SettingsForm />}
+      {section === "pricing" && <Pricing />}
+      {section === "help" && <Help />}
+      {section === "not-found" && (
+        <div className="empty-state panel">
+          <span className="error-number">۴۰۴</span>
+          <h2>یک مسیر تازه انتخاب کنیم؟</h2>
+          <Link className="button primary" to="/">
+            <ArrowRight size={17} />
+            بازگشت به داشبورد
+          </Link>
+        </div>
+      )}
+      {selected && selected.startsWith("delete:") && (
+        <Modal title="این محتوا حذف شود؟" onClose={() => setSelected(null)}>
+          <p className="muted">
+            این عمل، محتوا را از کتابخانه این نشست حذف می‌کند و قابل بازگشت نیست.
+          </p>
+          <div className="button-row">
+            <button
+              className="button danger-button"
+              onClick={() => {
+                remove(selected.slice(7))
+                setSelected(null)
+              }}
+            >
+              حذف محتوا
+            </button>
+            <button
+              className="button secondary"
+              onClick={() => setSelected(null)}
+            >
+              انصراف
+            </button>
+          </div>
+        </Modal>
+      )}
+      {selected &&
+        !selected.startsWith("delete:") &&
+        saved.find((i) => i.id === selected) && (
+          <Modal
+            title={saved.find((i) => i.id === selected)!.title}
+            onClose={() => setSelected(null)}
+          >
+            <pre className="content-preview">
+              {saved.find((i) => i.id === selected)!.body}
+            </pre>
+            <button
+              className="button primary"
+              onClick={() => {
+                const item = saved.find((i) => i.id === selected)!
+                downloadText(item.title, item.body)
+              }}
+            >
+              <Download size={16} />
+              دانلود فایل متنی
+            </button>
+          </Modal>
+        )}
+    </>
+  )
+}
+
+function Empty({
+  title = "نتیجه‌ای پیدا نشد",
+  text = "فیلترها یا عبارت جستجو را تغییر دهید.",
+  link = false,
+}) {
+  return (
+    <div className="empty-state panel">
+      <FolderOpen size={37} />
+      <h3>{title}</h3>
+      <p>{text}</p>
+      {link && (
+        <Link to="/tools" className="button primary">
+          <Plus size={16} />
+          ساخت اولین محتوا
+        </Link>
+      )}
+    </div>
+  )
+}
+
+export function buildSample(
+  id: string,
+  topic: string,
+  level: string,
+  duration: string,
+  objective: string,
+) {
+  const header = `موضوع: ${topic}\nمخاطب: ${level}\nزمان: ${duration} دقیقه\nهدف: ${objective || "درک مفهوم و کاربرد آن در یک موقعیت واقعی"}\n\n`
+  const bodies: Record<string, string> = {
+    lesson: `۱. فعال‌سازی دانش قبلی (۱۰٪ زمان)\nاز یادگیرنده‌ها بخواهید یک تجربه مرتبط با «${topic}» بیان کنند. پاسخ‌ها را بدون قضاوت روی تخته دسته‌بندی کنید.\n\n۲. کاوش و توضیح (۳۰٪ زمان)\nمفهوم اصلی را با یک مثال ملموس متناسب با ${level} معرفی کنید. از دانش‌آموزان بخواهید توضیح را با کلمات خود بازگو کنند.\n\n۳. تمرین گروهی (۴۰٪ زمان)\nگروه‌های سه‌نفره یک مسئله مرتبط با موضوع انتخاب کنند و راه‌حل خود را همراه با دلیل ارائه دهند. نقش‌ها: تسهیل‌گر، ثبت‌کننده و ارائه‌دهنده.\n\n۴. ارزیابی و جمع‌بندی (۲۰٪ زمان)\nهر یادگیرنده یک نکته تازه، یک مثال و یک پرسش باقی‌مانده را بنویسد. پاسخ‌ها مبنای طراحی جلسه بعد باشند.\n\nتطبیق: راهنمای تصویری و زمان بیشتر برای نیازهای متفاوت فراهم کنید.`,
+    content: `عنوان درس: آشنایی کاربردی با ${topic}\n\nمقدمه\nپیش از شروع، از مخاطب بخواهید حدس بزند این موضوع کجای زندگی او کاربرد دارد. یک مثال واقعی و قابل بررسی انتخاب کنید.\n\nبدنه پیشنهادی\n• تعریف مفهوم با زبان مناسب ${level}\n• نمایش یک نمونه و یک غیرنمونه برای روشن شدن مرز مفهوم\n• توضیح گام‌به‌گام یک کاربرد\n• پرسش مکث: «چرا این روش را انتخاب کردیم؟»\n\nفعالیت\nاز مخاطب بخواهید توضیحی کوتاه برای یک هم‌کلاسی بنویسد و یک تصویر یا نمودار به آن اضافه کند.\n\nجمع‌بندی\nسه نکته کلیدی را با مشارکت کلاس استخراج و صحت آن‌ها را با منبع درس بررسی کنید.`,
+    quiz: `نقشه آزمون پیشنهادی برای ${topic}\n\n۱. فهم مفهوم (۲ نمره)\nمفهوم اصلی موضوع را با زبان خود توضیح دهید و یک مثال بزنید.\nملاک تصحیح: درستی تعریف (۱)، ارتباط مثال (۱).\n\n۲. کاربرد (۳ نمره)\nیک موقعیت واقعی مرتبط با موضوع توصیف کنید و توضیح دهید چگونه از آموخته‌ها برای حل آن استفاده می‌کنید.\nملاک: تشخیص مسئله، انتخاب روش، استدلال؛ هرکدام ۱ نمره.\n\n۳. تحلیل (۳ نمره)\nدو راه‌حل متفاوت برای یک مسئله مرتبط پیشنهاد دهید. مزیت و محدودیت هرکدام چیست؟\nملاک: مقایسه مستدل (۲)، اشاره به محدودیت (۱).\n\n۴. بازاندیشی (۲ نمره)\nکدام بخش برایتان چالش‌برانگیز بود و برای یادگیری بهتر چه می‌کنید؟\n\nیادداشت مدرس: این‌ها قالب سؤال هستند؛ پیش از اجرا باید با محتوای تدریس‌شده تکمیل و پاسخ‌نامه تخصصی تهیه شود.`,
+    exercise: `تمرین سه‌مرحله‌ای: ${topic}\n\nسطح اول؛ بازیابی\nسه واژه کلیدی درس را پیدا و هرکدام را در یک جمله توضیح دهید.\n\nسطح دوم؛ کاربرد\nیک مثال جدید پیدا کنید که در کلاس بررسی نشده باشد. ارتباط آن را با مفهوم درس توضیح دهید.\n\nسطح سوم؛ انتقال\nبرای یک هم‌کلاسی که هنوز این موضوع را یاد نگرفته یک راهنمای کوتاه بسازید. می‌توانید متن، نمودار یا توضیح صوتی ارائه کنید.\n\nبازخورد\nابتدا یک نقطه قوت را مشخص کنید، سپس یک سؤال برای عمیق‌تر شدن پاسخ بپرسید و یک گام بعدی عملی پیشنهاد دهید.\n\nمعیار موفقیت: دقت مفهومی، مثال مرتبط و شفافیت توضیح.`,
+    project: `پروژه: ${topic} در زندگی واقعی\n\nپرسش راهنما\nاین مفهوم چگونه می‌تواند یک مسئله کوچک در محیط پیرامون را بهتر کند؟\n\nخروجی\nیک پوستر، گزارش کوتاه یا نمونه اولیه با توضیح فرایند ساخت.\n\nمراحل\n۱. انتخاب مسئله و محدود کردن دامنه\n۲. گردآوری اطلاعات از دو منبع معتبر\n۳. طراحی راه‌حل و تقسیم نقش‌ها\n۴. ساخت نمونه و دریافت بازخورد\n۵. بازنگری و ارائه نتیجه\n\nروبریک\nصحت علمی ۳۰٪، شواهد و استدلال ۳۰٪، کیفیت فرایند ۲۵٪، وضوح ارائه ۱۵٪.\n\nملاحظه: زمان انتخاب‌شده را برای شروع پروژه در کلاس در نظر بگیرید؛ پروژه کامل به چند جلسه نیاز دارد.`,
+    improve: `چارچوب بازبینی: ${topic}\n\n۱. هم‌راستایی\nآیا هر فعالیت به هدف یادگیری مشخصی متصل است؟ بخش‌های نامرتبط را علامت بزنید.\n\n۲. صحت و شواهد\nادعاها، اعداد و نقل‌قول‌ها را با منبع معتبر تطبیق دهید. منابع نامطمئن را حذف یا مشخص کنید.\n\n۳. بار شناختی\nهر بخش را به یک مفهوم اصلی محدود کنید. اصطلاح‌های تازه را تعریف و مثال ملموس اضافه کنید.\n\n۴. دسترس‌پذیری\nبرای تصویر متن جایگزین و برای صوت متن پیاده‌شده در نظر بگیرید. به تفاوت سرعت یادگیری توجه کنید.\n\n۵. ارزیابی\nیک پرسش کوتاه اضافه کنید که رسیدن به هدف را نشان دهد.\n\nتوجه: این ابزار متن شما را تحلیل نکرده است؛ این خروجی یک چک‌لیست بازبینی محلی است.`,
+  }
+  return (
+    header +
+    bodies[id] +
+    "\n\n— نمونه محلی قابل ویرایش؛ صحت علمی و تناسب آموزشی باید توسط مدرس بررسی شود. —"
+  )
+}
+
+export function ToolPage() {
+  const { toolId } = useParams()
+  const tool = tools.find((t) => t.id === toolId)
+  const { save, notify } = useWorkspace()
+  const [topic, setTopic] = useState("")
+  const [level, setLevel] = useState("متوسطه اول")
+  const [duration, setDuration] = useState("۴۵")
+  const [objective, setObjective] = useState("")
+  const [result, setResult] = useState("")
+  const [status, setStatus] = useState<"idle" | "loading" | "ready">("idle")
+  const [error, setError] = useState("")
+  const [contentId, setContentId] = useState("")
+  const [generatedTitle, setGeneratedTitle] = useState("")
+  const generationTimer = useRef<number | undefined>(undefined)
+  useEffect(() => {
+    setTopic("")
+    setObjective("")
+    setResult("")
+    setStatus("idle")
+    setError("")
+    return () => window.clearTimeout(generationTimer.current)
+  }, [toolId])
+  if (!tool) return <SectionPage section="not-found" />
+  const Icon = tool.icon
+  return (
+    <>
+      <Link className="back-link" to="/tools">
+        <ArrowRight size={16} />
+        همه ابزارها
+      </Link>
+      <div className="page-heading">
+        <span className={`icon-tile ${tool.color}`}>
+          <Icon />
+        </span>
+        <h1>{tool.title}</h1>
+        <p>{tool.desc}</p>
+      </div>
+      <div className="info-banner">
+        <ShieldCheck size={20} />
+        این ابزار به مدل AI متصل نیست. یک الگوی محلی با اطلاعات شما ساخته می‌شود؛
+        هیچ داده‌ای به سرویس خارجی ارسال نمی‌شود.
+      </div>
+      <div className="tool-workspace">
+        <form
+          className="panel tool-form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (topic.trim().length < 3) {
+              setError("موضوع را با حداقل ۳ نویسه وارد کنید.")
+              return
+            }
+            setError("")
+            setStatus("loading")
+            generationTimer.current = window.setTimeout(() => {
+              setResult(buildSample(tool.id, topic, level, duration, objective))
+              setGeneratedTitle(topic.trim())
+              setContentId(crypto.randomUUID())
+              setStatus("ready")
+            }, 650)
+          }}
+        >
+          <h2>
+            <span className="step-number">۱</span>موضوع و تنظیمات
+          </h2>
+          <label>
+            موضوع آموزشی <span className="required">*</span>
+            <textarea
+              required
+              minLength={3}
+              maxLength={500}
+              value={topic}
+              aria-invalid={!!error}
+              aria-describedby={error ? "topic-error" : undefined}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="مثلاً: چرخه آب و نقش آن در طبیعت"
+              rows={3}
+            />
+          </label>
+          {error && (
+            <p className="field-error" id="topic-error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="form-grid">
+            <label>
+              گروه مخاطب
+              <select value={level} onChange={(e) => setLevel(e.target.value)}>
+                <option>دبستان</option>
+                <option>متوسطه اول</option>
+                <option>متوسطه دوم</option>
+                <option>دانشگاه</option>
+                <option>آموزش بزرگسالان</option>
+              </select>
+            </label>
+            <label>
+              زمان در دسترس
+              <select
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+              >
+                <option value="۳۰">۳۰ دقیقه</option>
+                <option value="۴۵">۴۵ دقیقه</option>
+                <option value="۶۰">۶۰ دقیقه</option>
+                <option value="۹۰">۹۰ دقیقه</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            هدف یادگیری <small>اختیاری</small>
+            <textarea
+              value={objective}
+              maxLength={500}
+              onChange={(e) => setObjective(e.target.value)}
+              placeholder="یادگیرنده در پایان چه کاری می‌تواند انجام دهد؟"
+              rows={3}
+            />
+          </label>
+          <p className="form-note">
+            اطلاعات شخصی یا محرمانه دانش‌آموزان را وارد نکنید.
+          </p>
+          <button
+            className="button primary full"
+            disabled={status === "loading"}
+          >
+            {status === "loading" ? (
+              <>
+                <LoaderCircle size={17} className="spinner" />
+                آماده‌سازی الگو...
+              </>
+            ) : (
+              <>
+                <Sparkles size={17} />
+                {result ? "ساخت نمونه تازه" : "ساخت نمونه قابل ویرایش"}
+              </>
+            )}
+          </button>
+        </form>
+        <section
+          className="panel result-panel"
+          aria-live="polite"
+          aria-busy={status === "loading"}
+        >
+          <h2>
+            <span className="step-number">۲</span>بررسی، ویرایش و دریافت
+          </h2>
+          {status === "loading" ? (
+            <div className="empty-state">
+              <LoaderCircle className="spinner" size={32} />
+              <h3>در حال آماده‌سازی الگوی شما</h3>
+              <p>موضوع و تنظیمات در ساختار آموزشی قرار می‌گیرند.</p>
+            </div>
+          ) : result ? (
+            <>
+              <div className="result-status">
+                <CheckCircle2 size={16} />
+                نمونه آماده است؛ با نگاه تخصصی خودت کاملش کن.
+              </div>
+              <label className="sr-only" htmlFor="editable-result">
+                ویرایش خروجی
+              </label>
+              <textarea
+                id="editable-result"
+                className="result-editor"
+                value={result}
+                onChange={(e) => setResult(e.target.value)}
+              />
+              <div className="button-row">
+                <button
+                  className="button primary"
+                  disabled={!result.trim()}
+                  onClick={() =>
+                    save({
+                      id: contentId,
+                      title: generatedTitle,
+                      body: result,
+                      type: tool.title,
+                      date: new Date().toLocaleDateString("fa-IR"),
+                    })
+                  }
+                >
+                  <FolderOpen size={16} />
+                  نگه‌داری در این نشست
+                </button>
+                <button
+                  className="button secondary"
+                  onClick={() => downloadText(generatedTitle, result)}
+                >
+                  <Download size={16} />
+                  دانلود
+                </button>
+                <button
+                  className="icon-button"
+                  aria-label="کپی خروجی"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(result)
+                      notify("متن کپی شد.")
+                    } catch {
+                      notify(
+                        "کپی خودکار ممکن نشد؛ متن خروجی را انتخاب و کپی کنید.",
+                      )
+                    }
+                  }}
+                >
+                  <Copy size={18} />
+                </button>
+              </div>
+              <p className="form-note">
+                نگه‌داری نشست دائمی نیست. برای حفظ نتیجه، فایل را دانلود کنید.
+              </p>
+            </>
+          ) : (
+            <div className="empty-state tool-empty">
+              <span className="result-illustration">
+                <WandSparkles size={42} />
+              </span>
+              <h3>ایده از تو، ساختار از ما</h3>
+              <p>
+                اطلاعات سمت راست را تکمیل کن.
+                <br />
+                نمونه‌ات اینجا آماده ویرایش می‌شود.
+              </p>
+              <div className="mini-steps">
+                <span>اطلاعات</span>
+                <ChevronLeft size={13} />
+                <span>نمونه</span>
+                <ChevronLeft size={13} />
+                <span>ویرایش</span>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </>
+  )
+}
+
+function SettingsForm() {
+  const { notify } = useWorkspace()
+  const [name, setName] = useState("ارشا احمدی")
+  return (
+    <div className="settings-layout">
+      <nav className="settings-menu">
+        <a href="#profile" className="active">
+          اطلاعات شخصی
+        </a>
+        <a href="#preferences">ترجیحات</a>
+        <Link to="/pricing">
+          مدیریت اشتراک
+          <ChevronLeft size={15} />
+        </Link>
+      </nav>
+      <form
+        className="panel settings-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          notify(
+            "تغییرات فقط در فرم این نشست اعمال شد؛ حساب واقعی به سرور متصل نیست.",
+          )
+        }}
+      >
+        <section id="profile">
+          <SectionHeading
+            title="اطلاعات شخصی"
+            subtitle="این فرم، نمونه رابط تنظیمات است و اطلاعاتی به سرور ارسال نمی‌کند."
+          />
+          <div className="profile-form-head">
+            <span className="avatar large">{name[0] || "ا"}</span>
+            <div>
+              <strong>{name}</strong>
+              <p>مدرس و خالق محتوای آموزشی</p>
+            </div>
+            <span className="badge">حساب نمونه</span>
+          </div>
+          <div className="form-grid">
+            <label>
+              نام و نام خانوادگی
+              <input
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <label>
+              ایمیل
+              <input
+                dir="ltr"
+                type="email"
+                required
+                defaultValue="arsha@example.com"
+              />
+            </label>
+            <label>
+              حوزه تدریس
+              <input defaultValue="آموزش و تولید محتوا" />
+            </label>
+            <label>
+              مقطع آموزشی
+              <select>
+                <option>متوسطه اول</option>
+                <option>دبستان</option>
+                <option>متوسطه دوم</option>
+                <option>دانشگاه</option>
+              </select>
+            </label>
+          </div>
+        </section>
+        <section id="preferences">
+          <SectionHeading title="ترجیحات فضای کار" />
+          <label className="checkbox-row">
+            <span>
+              <strong>یادآوری مسیر یادگیری</strong>
+              <small>نمونه تنظیم ترجیحات اعلان‌ها</small>
+            </span>
+            <input type="checkbox" defaultChecked />
+          </label>
+          <label className="checkbox-row">
+            <span>
+              <strong>ایده‌های آموزشی هفتگی</strong>
+              <small>خبرنامه در این پیش‌نمایش ارسال نمی‌شود.</small>
+            </span>
+            <input type="checkbox" />
+          </label>
+        </section>
+        <div className="button-row">
+          <button className="button primary">اعمال در فرم</button>
+          <Link className="button secondary" to="/">
+            بازگشت
+          </Link>
+        </div>
+      </form>
+    </div>
+  )
+}
+function Pricing() {
+  const [annual, setAnnual] = useState(false)
+  return (
+    <>
+      <div className="pricing-toggle">
+        <button
+          className={!annual ? "active" : ""}
+          onClick={() => setAnnual(false)}
+        >
+          ماهانه
+        </button>
+        <button
+          className={annual ? "active" : ""}
+          onClick={() => setAnnual(true)}
+        >
+          سالانه <span>۲ ماه هدیه</span>
+        </button>
+      </div>
+      <div className="pricing-grid">
+        {[
+          {
+            title: "Starter",
+            sub: "برای آشنایی و شروع",
+            price: "رایگان",
+            features: [
+              "آشنایی با فضای کار",
+              "قالب‌های متنی آماده",
+              "مطالعه راهنماهای آموزشی",
+            ],
+          },
+          {
+            title: "Pro",
+            sub: "برای تدریس حرفه‌ای‌تر",
+            price: annual ? "۴٬۹۰۰٬۰۰۰" : "۴۹۰٬۰۰۰",
+            features: [
+              "ابزارهای تخصصی آموزشی",
+              "کتابخانه محتوای شخصی",
+              "مسیرهای یادگیری کاربردی",
+              "پشتیبانی در اولویت",
+            ],
+          },
+          {
+            title: "مشاوره تخصصی",
+            sub: "برای مسیر اختصاصی شما",
+            price: "توافقی",
+            features: [
+              "نیازسنجی آموزشی",
+              "طراحی جریان کاری پیشنهادی",
+              "راهنمای انتخاب ابزار مناسب",
+            ],
+          },
+        ].map((plan, i) => (
+          <article
+            className={`panel pricing-card ${i === 1 ? "recommended" : ""}`}
+            key={plan.title}
+          >
+            {i === 1 && (
+              <span className="pricing-ribbon">پیشنهاد برای مدرسان</span>
+            )}
+            <span className="icon-tile purple">
+              {i === 0 ? (
+                <BookOpen />
+              ) : i === 1 ? (
+                <Sparkles />
+              ) : (
+                <GraduationCap />
+              )}
+            </span>
+            <h2>{plan.title}</h2>
+            <p>{plan.sub}</p>
+            <strong className="price">{plan.price}</strong>
+            <small>
+              {i === 1
+                ? `تومان / ${annual ? "سال" : "ماه"} · قیمت پیشنهادی`
+                : "ساختار پیشنهادی محصول"}
+            </small>
+            <ul>
+              {plan.features.map((f) => (
+                <li key={f}>
+                  <Check size={16} />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <button
+              className={`button ${i === 1 ? "primary" : "secondary"} full`}
+              disabled
+            >
+              {i === 0 ? "پلن فعلی پیش‌نمایش" : "به‌زودی؛ هنوز فعال نیست"}
+            </button>
+          </article>
+        ))}
+      </div>
+      <p className="pricing-disclaimer">
+        <ShieldCheck size={18} />
+        قیمت‌ها و امکانات این صفحه پیشنهادی‌اند؛ پرداخت، اشتراک و رزرو مشاوره متصل
+        نیستند.
+      </p>
+    </>
+  )
+}
+const faqs = [
+  [
+    "از کجا شروع کنم؟",
+    "از بخش ابزارهای هوشمند، «طراح درس هوشمند» را انتخاب کنید. موضوع، مخاطب و زمان را مشخص کنید و نمونه را بسازید. خروجی را بخوانید، ویرایش کنید و برای نگه‌داری دائمی دانلود کنید.",
+  ],
+  [
+    "آیا خروجی‌ها واقعاً با هوش مصنوعی ساخته می‌شوند؟",
+    "در نسخه فعلی خیر. این محیط مرجع طراحی و پیش‌نمایش تعاملی است. ابزارها با الگوهای محلی کار می‌کنند و به هیچ مدل هوش مصنوعی متصل نیستند.",
+  ],
+  [
+    "محتوای من کجا نگه‌داری می‌شود؟",
+    "محتوایی که به کتابخانه اضافه می‌کنید فقط در حافظه همین نشست قرار می‌گیرد و با بارگذاری مجدد پاک می‌شود. از دکمه دانلود برای دریافت فایل متنی واقعی استفاده کنید.",
+  ],
+  [
+    "چگونه کیفیت خروجی را بررسی کنم؟",
+    "هدف یادگیری، تناسب سنی، صحت علمی و دسترس‌پذیری را بازبینی کنید. قالب چک‌لیست کنترل کیفیت در کتابخانه قرار دارد. هیچ خروجی را بدون بررسی تخصصی در کلاس استفاده نکنید.",
+  ],
+  [
+    "آیا می‌توانم اشتراک بخرم یا در دوره ثبت‌نام کنم؟",
+    "هنوز نه. پلن‌ها و مسیرها برای نمایش ساختار محصول ارائه شده‌اند. پرداخت، ثبت‌نام، ویدیو و گواهی در این نسخه فعال نیستند.",
+  ],
+]
+function Help() {
+  return (
+    <div className="help-layout">
+      <section className="panel faq-panel">
+        <SectionHeading title="پرسش‌های پرتکرار" />
+        {faqs.map(([q, a], i) => (
+          <details key={q} open={i === 0}>
+            <summary>
+              {q}
+              <Plus size={17} />
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </section>
+      <aside className="panel help-aside">
+        <span className="icon-tile purple">
+          <ShieldCheck />
+        </span>
+        <h2>شفاف و مسئولانه</h2>
+        <p>
+          نسخه فعلی، محیط پیش‌نمایش است. از وارد کردن اطلاعات شخصی دانش‌آموزان
+          خودداری کنید و فایل‌های مهم را دانلود کنید.
+        </p>
+        <Link className="button primary" to="/tools">
+          کشف ابزارها
+          <ArrowLeft size={16} />
+        </Link>
+        <Link className="text-link" to="/welcome">
+          آشنایی با اسمارت‌تیچر
+          <ArrowLeft size={15} />
+        </Link>
+      </aside>
+    </div>
+  )
+}
+
+export function CoursePage() {
+  const { courseId } = useParams()
+  const course = courses.find((c) => c.id === courseId)
+  if (!course) return <SectionPage section="not-found" />
+  const lessons =
+    course.id === "ai-teachers"
+      ? [
+          "هوش مصنوعی چه می‌کند و چه نمی‌کند؟",
+          "شناخت فرصت‌ها در جریان تدریس",
+          "نوشتن درخواست شفاف و قابل ارزیابی",
+          "بررسی صحت و شناسایی خطا",
+          "حریم خصوصی و استفاده مسئولانه",
+          "طراحی یک فعالیت کلاسی",
+        ]
+      : course.id === "creative-content"
+        ? [
+            "تعریف مخاطب و هدف یادگیری",
+            "تبدیل هدف به ساختار محتوایی",
+            "ساخت مثال و تمرین",
+            "بازبینی و دسترس‌پذیری",
+            "طراحی یک بسته آموزشی کوچک",
+          ]
+        : [
+            "ساختار یک درخواست مؤثر",
+            "تعیین زمینه و محدودیت‌ها",
+            "گفت‌وگوی چندمرحله‌ای و بازخورد",
+            "ارزیابی و اصلاح خروجی",
+          ]
+  return (
+    <>
+      <Link className="back-link" to="/courses">
+        <ArrowRight size={16} />
+        همه مسیرها
+      </Link>
+      <div className="course-detail-hero">
+        <div>
+          <span className="badge">پیش‌نمایش مسیر آموزشی</span>
+          <h1>{course.title}</h1>
+          <p>
+            یک مسیر پیشنهادی برای تبدیل ابزارهای تازه به تصمیم‌های آموزشی بهتر.
+          </p>
+          <div className="course-details-meta">
+            <span>
+              <BookOpen size={17} />
+              {fa(course.sessions)} سرفصل پیشنهادی
+            </span>
+            <span>
+              <GraduationCap size={17} />
+              سطح مقدماتی
+            </span>
+          </div>
+        </div>
+        <img src={course.image} alt="" />
+      </div>
+      <div className="help-layout">
+        <section className="panel syllabus">
+          <SectionHeading
+            title="در این مسیر چه یاد می‌گیریم؟"
+            subtitle="برای هر سرفصل، یک تمرین کاربردی پیشنهاد شده است."
+          />
+          {lessons.map((lesson, i) => (
+            <details key={lesson}>
+              <summary>
+                <span className="step-number">{fa(i + 1)}</span>
+                {lesson}
+                <Plus size={16} />
+              </summary>
+              <p>
+                تمرین پیشنهادی: موضوع «{lesson}» را در یکی از درس‌های خود بررسی
+                کنید. یک مثال عملی بنویسید، نتیجه را با معیارهای علمی درس مقایسه
+                و یک محدودیت یا ریسک احتمالی را ثبت کنید.
+              </p>
+            </details>
+          ))}
+        </section>
+        <aside className="panel help-aside">
+          <span className="icon-tile green">
+            <BookOpen />
+          </span>
+          <h2>یادگیری با انجام دادن</h2>
+          <p>
+            در حال حاضر سرفصل‌ها و تمرین پیشنهادی در دسترس‌اند؛ محتوای ویدیویی و
+            ثبت‌نام هنوز فعال نیست.
+          </p>
+          <Link to="/tools/lesson" className="button primary">
+            یک تمرین عملی شروع کن
+            <ArrowLeft size={16} />
+          </Link>
+          <button
+            className="button secondary"
+            onClick={() =>
+              downloadText(
+                course.title,
+                lessons.map((l, i) => `${i + 1}. ${l}`).join("\n"),
+              )
+            }
+          >
+            <Download size={16} />
+            دریافت سرفصل‌ها
+          </button>
+        </aside>
+      </div>
+    </>
+  )
 }

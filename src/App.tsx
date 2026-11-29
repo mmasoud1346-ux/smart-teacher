@@ -1,513 +1,768 @@
-import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
-import Modal from './Modal'
-import ToolWorkspace from './ToolWorkspace'
-import LearningCourse from './LearningCourse'
-import { assetUrl, downloadText, normalizeSearch, resolveTool, learningCourses } from './content'
-import { defaultProfile, defaultPreferences, isProfile, isPreferences, isBoolean, isDrafts, isStringArray, useLocalState, type Draft } from './storage'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router"
 import {
   ArrowLeft,
-  BarChart3,
+  ArrowUpLeft,
   Bell,
   BookOpen,
-  Bot,
+  Check,
   ChevronDown,
   ChevronLeft,
-  CircleUserRound,
+  CircleHelp,
   Clock3,
   Crown,
   FileText,
+  FolderOpen,
   GraduationCap,
+  History,
   LayoutDashboard,
   Menu,
-  Megaphone,
+  MessageCircle,
+  Plus,
   Search,
   Settings,
   Sparkles,
-  Star,
-  Users,
-  Video,
   WandSparkles,
   X,
-} from 'lucide-react'
+  Zap,
+} from "lucide-react"
+import { assetUrl } from "./assets"
 
-type DialogState =
-  | { type: 'search' | 'notifications' | 'profile' | 'video' | 'settings' }
-  | { type: 'tool'; title: string }
-  | { type: 'course'; title: string; meta: string; image: string }
-  | { type: 'upgrade' }
-  | { type: 'consult' }
-  | null
+export type SavedContent = {
+  id: string
+  title: string
+  body: string
+  type: string
+  date: string
+}
+type AppContext = {
+  saved: SavedContent[]
+  save: (item: SavedContent) => void
+  remove: (id: string) => void
+  notify: (message: string) => void
+}
+export const WorkspaceContext = createContext<AppContext>(null!)
+export const useWorkspace = () => useContext(WorkspaceContext)
+export const fa = (value: number) =>
+  new Intl.NumberFormat("fa-IR").format(value)
 
-const sidebarItems = [
-  { label: 'داشبورد', icon: LayoutDashboard },
-  { label: 'ابزارهای AI', icon: WandSparkles },
-  { label: 'دوره‌ها', icon: GraduationCap },
-  { label: 'منابع آموزشی', icon: BookOpen },
-  { label: 'پروفایل', icon: CircleUserRound },
-  { label: 'تنظیمات', icon: Settings },
-]
-
-const featureCards = [
+export const tools = [
   {
-    title: 'تولید محتوای درسی',
-    text: 'ساخت اسلاید، جزوه و متن درس با کمک هوش مصنوعی',
+    id: "lesson",
+    title: "طراح درس هوشمند",
+    desc: "از یک ایده، به یک طرح درس کامل برسید.",
+    icon: BookOpen,
+    color: "purple",
+    label: "محبوب",
+  },
+  {
+    id: "content",
+    title: "تولید محتوای آموزشی",
+    desc: "محتوای خلاقانه، متناسب با کلاس شما.",
     icon: FileText,
-    tone: 'blue',
+    color: "blue",
+    label: "",
   },
   {
-    title: 'طراحی آزمون و سؤال',
-    text: 'ایجاد آزمون، تمرین و بانک سؤالات استاندارد',
-    icon: FileText,
-    tone: 'green',
+    id: "quiz",
+    title: "سازنده آزمون",
+    desc: "سؤال‌های هدفمند برای یادگیری عمیق‌تر.",
+    icon: GraduationCap,
+    color: "orange",
+    label: "",
   },
   {
-    title: 'سناریوی ویدیوی آموزشی',
-    text: 'طراحی ساختار و متن ویدیو؛ بدون تولید فایل ویدیو',
-    icon: Video,
-    tone: 'purple',
+    id: "exercise",
+    title: "طراحی تمرین و تکلیف",
+    desc: "یادگیری را با تمرین‌های جذاب ماندگار کنید.",
+    icon: WandSparkles,
+    color: "green",
+    label: "جدید",
   },
   {
-    title: 'بازاریابی آموزشی',
-    text: 'ایده‌دهی تبلیغات، شبکه‌های اجتماعی و جذب دانشجو',
-    icon: Megaphone,
-    tone: 'pink',
+    id: "project",
+    title: "طراح پروژه آموزشی",
+    desc: "دانش را به تجربه‌ای عملی تبدیل کنید.",
+    icon: FolderOpen,
+    color: "pink",
+    label: "",
+  },
+  {
+    id: "improve",
+    title: "بازبینی محتوای درسی",
+    desc: "ساختار و کیفیت محتوایتان را بازبینی کنید.",
+    icon: Sparkles,
+    color: "purple",
+    label: "",
   },
 ]
-
-const popularTools = [
-  { title: 'تولید طرح درس با AI', desc: 'سریع و حرفه‌ای', icon: Bot },
-  { title: 'طراحی آزمون', desc: 'سؤالات متنوع و استاندارد', icon: FileText },
-  { title: 'ایجاد جزوه و منابع', desc: 'مطابق با سرفصل دلخواه', icon: BookOpen },
-  { title: 'آنالیز و بهینه‌سازی محتوا', desc: 'با تحلیل داده و پیشنهادهای AI', icon: BarChart3 },
+export const courses = [
+  {
+    id: "ai-teachers",
+    title: "هوش مصنوعی؛ دستیار جدید شما در کلاس",
+    category: "شروع مسیر",
+    sessions: 6,
+    color: "purple",
+    subtitle: "AI FOR EDUCATORS",
+    image: assetUrl("/images/course-ai.jpg"),
+  },
+  {
+    id: "creative-content",
+    title: "خلق محتوای آموزشی با هوش مصنوعی",
+    category: "تولید محتوا",
+    sessions: 5,
+    color: "green",
+    subtitle: "CREATE. TEACH. INSPIRE.",
+    image: assetUrl("/images/course-content.jpg"),
+  },
+  {
+    id: "prompting",
+    title: "هنر گفت‌وگو با هوش مصنوعی",
+    category: "مهارت‌های کاربردی",
+    sessions: 4,
+    color: "orange",
+    subtitle: "THE ART OF PROMPTING",
+    image: assetUrl("/images/course-growth.jpg"),
+  },
 ]
-
-const courses = [
-  {
-    title: 'مقدمه‌ای بر هوش مصنوعی برای مدرسان',
-    meta: '۳ درس متنی  •  سطح مقدماتی',
-    image: '/images/course-ai.jpg',
-  },
-  {
-    title: 'تولید محتوای آموزشی با AI',
-    meta: '۳ درس متنی  •  سطح متوسط',
-    image: '/images/course-content.jpg',
-  },
-  {
-    title: 'بازاریابی و رشد کسب‌وکار آموزشی',
-    meta: '۳ درس متنی  •  سطح پیشرفته',
-    image: '/images/course-growth.jpg',
-  },
-]
-
-function Logo() {
+export function Brand() {
   return (
-    <div className="logo" aria-label="Arsha">
-      <span className="logo-mark">
-        <GraduationCap size={28} strokeWidth={2.4} />
+    <Link to="/" className="brand" aria-label="SmartTeacherAI، داشبورد">
+      <span className="brand-mark">
+        <Sparkles size={23} />
       </span>
-      <span className="logo-text">Arsha</span>
+      <span dir="ltr">
+        SmartTeacher<span>AI</span>
+        <small>همراه هوشمندِ تدریس شما</small>
+      </span>
+    </Link>
+  )
+}
+export function SectionHeading({
+  title,
+  subtitle,
+  to,
+  action = "مشاهده همه",
+}: {
+  title: string
+  subtitle?: string
+  to?: string
+  action?: string
+}) {
+  return (
+    <div className="section-heading">
+      <div>
+        <h2>{title}</h2>
+        {subtitle && <p>{subtitle}</p>}
+      </div>
+      {to && (
+        <Link className="text-link" to={to}>
+          {action}
+          <ArrowLeft size={15} />
+        </Link>
+      )}
     </div>
   )
 }
-
-export default function App() {
-  const navigate = useNavigate()
-  const [activeItem, setActiveItem] = useState('داشبورد')
-  const [mobileMenu, setMobileMenu] = useState(false)
-  const [notice, setNotice] = useState('')
-  const [dialog, setDialog] = useState<DialogState>(null)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [profile, setProfile, profileError] = useLocalState('profile', defaultProfile, isProfile)
-  const [profileDraft, setProfileDraft] = useState(profile)
-  const [preferences, setPreferences, preferencesError] = useLocalState('preferences', defaultPreferences, isPreferences)
-  const [notificationsRead, setNotificationsRead] = useLocalState('notifications-read', false, isBoolean)
-  const [drafts] = useLocalState<Draft[]>('drafts', [], isDrafts)
-  const [completedLessons] = useLocalState<string[]>('lessons', [], isStringArray)
-
-  const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => () => clearTimeout(noticeTimer.current), [])
-  useEffect(() => {
-    if (!mobileMenu) return
-    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileMenu(false) }
-    window.addEventListener('keydown', close)
-    return () => window.removeEventListener('keydown', close)
-  }, [mobileMenu])
-  const showNotice = (message: string) => {
-    clearTimeout(noticeTimer.current)
-    setNotice(message)
-    noticeTimer.current = setTimeout(() => setNotice(''), 2600)
-  }
-
-  const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  const openTool = (title: string) => setDialog({ type: 'tool', title })
-  const openProfile = () => {
-    setProfileDraft(profile)
-    setDialog({ type: 'profile' })
-  }
-
-  const handleTopNavigation = (item: string) => {
-    const paths: Record<string, string> = {
-      خانه: '/',
-      ابزارها: '/tools',
-      'دوره‌های آموزشی': '/courses',
-      منابع: '/resources',
-      بلاگ: '/blog',
-    }
-    navigate(paths[item])
-  }
-
-  const handleSidebarNavigation = (label: string) => {
-    setActiveItem(label)
-    setMobileMenu(false)
-    if (label === 'داشبورد') navigate('/')
-    if (label === 'ابزارهای AI') navigate('/tools')
-    if (label === 'دوره‌ها') navigate('/courses')
-    if (label === 'منابع آموزشی') navigate('/resources')
-    if (label === 'پروفایل') openProfile()
-    if (label === 'تنظیمات') setDialog({ type: 'settings' })
-  }
-
-  const searchResults = [
-    ...featureCards.map(item => ({ title: item.title, type: 'ابزار' })),
-    ...courses.map(item => ({ title: item.title, type: 'دوره' })),
-  ].filter(item => normalizeSearch(item.title).includes(normalizeSearch(searchQuery)))
-
+export function ToolCard({ tool }: { tool: typeof tools[number] }) {
+  const Icon = tool.icon
   return (
-    <div className="app-shell" dir="rtl">
-      <header className="topbar">
-        <button className="user-block" onClick={openProfile}>
-          <div className="avatar">ا</div>
-          <div className="user-copy">
-            <strong>سلام {profile.name}!</strong>
-            <span>{profile.specialty}</span>
-          </div>
-          <ChevronDown size={16} />
+    <Link to={`/tools/${tool.id}`} className="tool-card">
+      <div className="card-top">
+        <span className={`icon-tile ${tool.color}`}>
+          <Icon size={23} />
+        </span>
+        {tool.label && (
+          <span className={`badge ${tool.label === "جدید" ? "green" : ""}`}>
+            {tool.label}
+          </span>
+        )}
+      </div>
+      <h3>{tool.title}</h3>
+      <p>{tool.desc}</p>
+      <span className="tool-card-action">
+        شروع ساختن
+        <ArrowLeft size={16} />
+      </span>
+    </Link>
+  )
+}
+export function CourseCard({ course }: { course: typeof courses[number] }) {
+  return (
+    <Link to={`/courses/${course.id}`} className="course-card">
+      <div className={`course-art ${course.color}`}>
+        <span className="course-art-label" dir="ltr">
+          {course.subtitle}
+        </span>
+        <div className="course-symbol">
+          {course.color === "purple" ? (
+            <Sparkles />
+          ) : course.color === "green" ? (
+            <BookOpen />
+          ) : (
+            <MessageCircle />
+          )}
+        </div>
+        <span className="course-art-bottom">
+          SMART TEACHER ACADEMY <span>↗</span>
+        </span>
+      </div>
+      <div className="course-info">
+        <small>
+          {course.category} <span>• مقدماتی</span>
+        </small>
+        <h3>{course.title}</h3>
+        <div>
+          <span>
+            <Clock3 size={13} />
+            {fa(course.sessions)} جلسه آموزشی
+          </span>
+          <span className="text-link">
+            مشاهده مسیر
+            <ChevronLeft size={14} />
+          </span>
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+export function Modal({
+  title,
+  children,
+  onClose,
+}: {
+  title: string
+  children: ReactNode
+  onClose: () => void
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    // Some in-app webviews lack the <dialog> modal API; fall back to an
+    // inline panel instead of throwing during render.
+    const dialog = ref.current as (HTMLDialogElement & { showModal?: () => void }) | null
+    const canUseModal = !!dialog && typeof dialog.showModal === "function"
+    const overflow = document.body.style.overflow
+    if (dialog && canUseModal) dialog.showModal()
+    else dialog?.setAttribute("open", "")
+    document.body.style.overflow = "hidden"
+    return () => {
+      if (dialog && canUseModal && dialog.open) dialog.close()
+      document.body.style.overflow = overflow
+    }
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      className="modal"
+      aria-labelledby="modal-title"
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div className="modal-top">
+        <h2 id="modal-title">{title}</h2>
+        <button
+          autoFocus
+          className="icon-button"
+          onClick={onClose}
+          aria-label="بستن"
+        >
+          <X size={20} />
         </button>
+      </div>
+      {children}
+    </dialog>
+  )
+}
 
-        <nav className="main-nav" aria-label="منوی اصلی">
-          {['خانه', 'ابزارها', 'دوره‌های آموزشی', 'منابع', 'بلاگ'].map((item) => (
-            <button
-              className={item === 'خانه' ? 'active' : ''}
-              key={item}
-              onClick={() => handleTopNavigation(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </nav>
+const nav = [
+  { to: "/", label: "داشبورد", icon: LayoutDashboard },
+  { to: "/tools", label: "ابزارهای هوشمند", icon: WandSparkles },
+  { to: "/courses", label: "مسیر یادگیری", icon: GraduationCap },
+  { to: "/resources", label: "کتابخانه محتوا", icon: FolderOpen },
+  { to: "/history", label: "تاریخچه فعالیت‌ها", icon: History },
+]
 
-        <div className="top-actions">
-          <button aria-label="جستجو" onClick={() => setDialog({ type: 'search' })}>
-            <Search size={20} />
-          </button>
-          <button aria-label="اعلان‌ها" onClick={() => setDialog({ type: 'notifications' })}>
-            <Bell size={20} />
-            {!notificationsRead && <span className="notification-dot" />}
-          </button>
-          <div className="top-divider" />
-          <Logo />
+export default function Workspace() {
+  const [saved, setSaved] = useState<SavedContent[]>([])
+  const [notice, setNotice] = useState("")
+  const [mobile, setMobile] = useState(false)
+  const [dialog, setDialog] = useState<"search" | "notifications" | null>(null)
+  const [query, setQuery] = useState("")
+  const location = useLocation()
+  const navigate = useNavigate()
+  useEffect(() => {
+    setMobile(false)
+    setDialog(null)
+    window.scrollTo(0, 0)
+  }, [location.pathname])
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault()
+        setQuery("")
+        setDialog((current) => (current === "search" ? null : "search"))
+      }
+      if (event.key === "Escape") setMobile(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(""), 4000)
+    return () => clearTimeout(timer)
+  }, [notice])
+  const active = [
+    ...nav,
+    { to: "/blog", label: "مجله اسمارت‌تیچر" },
+    { to: "/settings", label: "تنظیمات حساب" },
+    { to: "/pricing", label: "مدیریت اشتراک" },
+    { to: "/help", label: "راهنما و پشتیبانی" },
+  ].find((n) =>
+    n.to === "/"
+      ? location.pathname === "/"
+      : location.pathname.startsWith(n.to),
+  )
+  return (
+    <WorkspaceContext.Provider
+      value={{
+        saved,
+        save: (item) => {
+          setSaved((items) => [item, ...items.filter((i) => i.id !== item.id)])
+          setNotice(
+            "در کتابخانهٔ این نشست نگه‌داری شد؛ با بارگذاری مجدد پاک می‌شود.",
+          )
+        },
+        remove: (id) => setSaved((items) => items.filter((i) => i.id !== id)),
+        notify: setNotice,
+      }}
+    >
+      <div className="workspace" dir="rtl">
+        <a href="#main" className="skip-link">
+          رفتن به محتوای اصلی
+        </a>
+        {mobile && (
           <button
-            className="mobile-menu-button"
-            aria-label="باز کردن منو"
-            aria-expanded={mobileMenu}
-            aria-controls="dashboard-sidebar"
-            onClick={() => setMobileMenu(true)}
-          >
-            <Menu size={24} />
-          </button>
-        </div>
-      </header>
-
-      <aside id="dashboard-sidebar" className={`sidebar ${mobileMenu ? 'open' : ''}`}>
-        <button className="close-menu" aria-label="بستن منو" onClick={() => setMobileMenu(false)}>
-          <X size={22} />
-        </button>
-        <div className="mobile-logo">
-          <Logo />
-        </div>
-        <div className="sidebar-menu">
-          {sidebarItems.map(({ label, icon: Icon }) => (
+            className="sidebar-shade"
+            aria-label="بستن منو"
+            onClick={() => setMobile(false)}
+          />
+        )}
+        <aside className={`sidebar ${mobile ? "open" : ""}`}>
+          <div className="sidebar-brand">
+            <Brand />
             <button
-              className={activeItem === label ? 'active' : ''}
-              key={label}
-              onClick={() => handleSidebarNavigation(label)}
+              className="icon-button mobile-only"
+              aria-label="بستن منو"
+              onClick={() => setMobile(false)}
             >
-              <Icon size={22} />
-              <span>{label}</span>
+              <X size={20} />
             </button>
+          </div>
+          <div className="workspace-switch">
+            <span className="workspace-icon">ا</span>
+            <div>
+              <strong>فضای کار ارشا</strong>
+              <small>حساب شخصی</small>
+            </div>
+            <span className="badge neutral">Starter</span>
+          </div>
+          <p className="nav-label">فضای کاری</p>
+          <nav aria-label="منوی اصلی" className="sidebar-nav">
+            {nav.map(({ to, label, icon: Icon }) => (
+              <NavLink end={to === "/"} key={to} to={to}>
+                <Icon size={19} />
+                <span>{label}</span>
+                {to === "/tools" && <span className="nav-count">۶</span>}
+              </NavLink>
+            ))}
+          </nav>
+          <p className="nav-label second-label">یادگیری و همراهی</p>
+          <nav aria-label="منابع و حساب" className="sidebar-nav">
+            <NavLink to="/blog">
+              <BookOpen size={19} />
+              مجله اسمارت‌تیچر
+              <span className="new-dot" />
+            </NavLink>
+            <NavLink to="/help">
+              <CircleHelp size={19} />
+              راهنما و پشتیبانی
+            </NavLink>
+            <NavLink to="/settings">
+              <Settings size={19} />
+              تنظیمات حساب
+            </NavLink>
+          </nav>
+          <div className="sidebar-bottom">
+            <div className="upgrade-card">
+              <span className="upgrade-symbol">
+                <Zap size={20} />
+              </span>
+              <strong>ایده‌های بزرگ‌تر، بدون مرز</strong>
+              <p>با پلن Pro، یک قدم جلوتر تدریس کنید.</p>
+              <Link to="/pricing">
+                آشنایی با پلن حرفه‌ای
+                <ArrowUpLeft size={16} />
+              </Link>
+            </div>
+            <Link to="/settings" className="sidebar-profile">
+              <span className="avatar">ا</span>
+              <div>
+                <strong>ارشا احمدی</strong>
+                <small>مدرس و خالق محتوا</small>
+              </div>
+              <ChevronLeft size={17} />
+            </Link>
+          </div>
+        </aside>
+        <div className="workspace-main">
+          <header className="topbar">
+            <div className="breadcrumb">
+              <button
+                className="icon-button mobile-only"
+                onClick={() => setMobile(true)}
+                aria-label="باز کردن منو"
+                aria-expanded={mobile}
+              >
+                <Menu size={22} />
+              </button>
+              <span className="desktop-only">فضای کار</span>
+              <ChevronLeft size={13} className="desktop-only" />
+              <strong>{active?.label || "اسمارت‌تیچر"}</strong>
+            </div>
+            <div className="topbar-actions">
+              <button
+                className="header-search"
+                onClick={() => {
+                  setQuery("")
+                  setDialog("search")
+                }}
+              >
+                <Search size={17} />
+                <span>جستجو در اسمارت‌تیچر...</span>
+                <kbd>⌘ K</kbd>
+              </button>
+              <span className="top-separator" />
+              <button
+                className="icon-button notification-button"
+                aria-label="اعلان‌ها"
+                onClick={() => setDialog("notifications")}
+              >
+                <Bell size={20} />
+                <i />
+              </button>
+              <Link
+                className="avatar small"
+                to="/settings"
+                aria-label="حساب ارشا احمدی"
+              >
+                ا
+              </Link>
+            </div>
+          </header>
+          <main id="main" className="page-content">
+            <Outlet />
+          </main>
+          <footer className="workspace-footer">
+            <span>با فکرهای بزرگ، آموزش را بهتر بسازیم.</span>
+            <span dir="ltr">
+              SmartTeacherAI © 2026 <i /> نسخه پیش‌نمایش
+            </span>
+          </footer>
+        </div>
+        {dialog === "search" && (
+          <Modal title="چه چیزی نیاز دارید؟" onClose={() => setDialog(null)}>
+            <label className="search-field">
+              <Search size={19} />
+              <input
+                autoFocus
+                placeholder="ابزار، مسیر یادگیری یا صفحه..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+            <div className="search-results">
+              {[
+                ...tools.map((t) => ({
+                  title: t.title,
+                  path: `/tools/${t.id}`,
+                })),
+                ...nav.map((n) => ({ title: n.label, path: n.to })),
+                { title: "مجله اسمارت‌تیچر", path: "/blog" },
+              ]
+                .filter((item) => item.title.includes(query))
+                .map((item) => (
+                  <button
+                    key={item.path + item.title}
+                    onClick={() => {
+                      navigate(item.path)
+                      setDialog(null)
+                    }}
+                  >
+                    {item.title}
+                    <ArrowLeft size={16} />
+                  </button>
+                ))}
+              {query &&
+                ![
+                  ...tools.map((t) => t.title),
+                  ...nav.map((n) => n.label),
+                  "مجله اسمارت‌تیچر",
+                ].some((t) => t.includes(query)) && (
+                  <div className="empty-state">
+                    نتیجه‌ای پیدا نشد. عبارت کوتاه‌تری را امتحان کنید.
+                  </div>
+                )}
+            </div>
+          </Modal>
+        )}
+        {dialog === "notifications" && (
+          <Modal title="اعلان‌های شما" onClose={() => setDialog(null)}>
+            <div className="empty-state">
+              <Bell size={32} />
+              <h3>همه‌چیز به‌روز است</h3>
+              <p>در این پیش‌نمایش اعلان جدیدی وجود ندارد.</p>
+            </div>
+          </Modal>
+        )}
+        {notice && (
+          <div className="toast" role="status">
+            <Check size={18} />
+            {notice}
+            <button aria-label="بستن پیام" onClick={() => setNotice("")}>
+              <X size={15} />
+            </button>
+          </div>
+        )}
+      </div>
+    </WorkspaceContext.Provider>
+  )
+}
+
+export function Dashboard() {
+  const { saved } = useWorkspace()
+  return (
+    <>
+      <div className="page-heading dashboard-heading">
+        <div>
+          <div className="eyebrow">هر روز، فرصتی برای بهتر آموزش دادن</div>
+          <h1>
+            سلام ارشا، به فضای خودت خوش اومدی
+            <span className="greeting-dot">.</span>
+          </h1>
+          <p>
+            کارهای تکراری رو به ما بسپار؛ روی چیزی تمرکز کن که عاشقشی: تدریس.
+          </p>
+        </div>
+        <span className="date-label">
+          <span className="status-dot" />
+          فضای کار شخصی شما
+        </span>
+      </div>
+      <section className="dashboard-hero">
+        <div className="hero-copy">
+          <span className="hero-eyebrow">
+            <span className="tiny-star">
+              <Sparkles size={14} />
+            </span>
+            یک دستیار خلاق، کنار یک مدرس الهام‌بخش
+          </span>
+          <h2>
+            تدریس تو،
+            <br />
+            یک قدم <span>هوشمندانه‌تر.</span>
+          </h2>
+          <p>
+            از اولین ایده تا یک کلاس به‌یادماندنی؛
+            <br />
+            ابزارها و مهارت‌های لازم، همین‌جا در کنار توست.
+          </p>
+          <div className="hero-buttons">
+            <Link to="/tools/lesson" className="button primary">
+              <Sparkles size={17} />
+              اولین طرح درسم رو بسازم
+              <ArrowLeft size={17} />
+            </Link>
+            <Link to="/courses" className="hero-secondary">
+              کشف مسیر یادگیری
+              <ChevronLeft size={16} />
+            </Link>
+          </div>
+          <small className="hero-footnote">
+            <span className="status-dot" />
+            برای شروع، فقط یک ایده کافی‌ست.
+          </small>
+        </div>
+        <div className="hero-visual">
+          <img
+            src={assetUrl("/images/learning-book.png")}
+            alt="کتاب باز با حلقه‌ای از ایده‌ها؛ تصویر اختصاصی اسمارت‌تیچر"
+          />
+          <span className="floating-label top">
+            <span className="icon-tile green">
+              <Check size={17} />
+            </span>
+            <span>
+              ایده‌ات رو به یادگیری تبدیل کن
+              <small>از خلاقیت تو، با همراهی ما</small>
+            </span>
+          </span>
+          <span className="floating-label bottom">
+            <Sparkles size={19} />
+            <span>فضای بیشتر برای خلاقیت</span>
+            <span className="mini-avatars">
+              <i>آ</i>
+              <i>م</i>
+              <i>س</i>
+            </span>
+          </span>
+        </div>
+      </section>
+      <section className="stats-grid" aria-label="خلاصه فضای کار">
+        {[
+          {
+            icon: FileText,
+            value: fa(saved.length),
+            title: "محتوای این نشست",
+            detail: "آماده برای ادامه کار",
+            color: "purple",
+          },
+          {
+            icon: WandSparkles,
+            value: "۶",
+            title: "دستیار تخصصی",
+            detail: "برای ایده‌های آموزشی شما",
+            color: "blue",
+          },
+          {
+            icon: GraduationCap,
+            value: "۳",
+            title: "مسیر پیشنهادی",
+            detail: "یادگیری، قدم‌به‌قدم",
+            color: "orange",
+          },
+          {
+            icon: Zap,
+            value: "Starter",
+            title: "پلن فعلی شما",
+            detail: "آشنایی با محیط محصول",
+            color: "green",
+          },
+        ].map(({ icon: Icon, value, title, detail, color }) => (
+          <div className="stat-card" key={title}>
+            <span className={`stat-icon ${color}`}>
+              <Icon size={20} />
+            </span>
+            <div>
+              <strong>{value}</strong>
+              <span>{title}</span>
+              <small>{detail}</small>
+            </div>
+            <span className="stat-decoration">↗</span>
+          </div>
+        ))}
+      </section>
+      <section className="quick-tools">
+        <SectionHeading
+          title="امروز چی می‌خوای خلق کنی؟"
+          subtitle="یک ابزار انتخاب کن و از ایده به اجرا برس."
+          to="/tools"
+          action="همه ابزارهای هوشمند"
+        />
+        <div className="tools-grid dashboard-tools">
+          {tools.slice(0, 4).map((tool) => (
+            <ToolCard key={tool.id} tool={tool} />
           ))}
         </div>
-        <div className="pro-card">
-          <div className="crown">
-            <Crown size={20} fill="currentColor" />
+      </section>
+      <div className="dashboard-lower">
+        <section className="learning-section">
+          <SectionHeading
+            title="قدم بعدی در مسیر یادگیری"
+            subtitle="مهارت‌های کوچک، تغییرهای بزرگ در کلاس."
+            to="/courses"
+          />
+          <div className="courses-grid">
+            {courses.slice(0, 2).map((course) => (
+              <CourseCard key={course.id} course={course} />
+            ))}
           </div>
-          <strong>نسخه Pro</strong>
-          <p>نسخهٔ محلی رایگان؛ امکانات حرفه‌ای در آینده</p>
-          <button onClick={() => setDialog({ type: 'upgrade' })}>وضعیت نسخه حرفه‌ای</button>
-        </div>
-      </aside>
-
-      {mobileMenu && <div className="menu-backdrop" onClick={() => setMobileMenu(false)} />}
-
-      <main className="dashboard">
-        <section className="hero">
-          <div className="hero-photo">
-            <img src={assetUrl('/images/arsha-poster.png')} alt="پوستر انتزاعی هوش مصنوعی Arsha" />
-            <div className="ai-badge">AI</div>
-            <div className="ai-menu" dir="ltr">
-              <span><Bot size={16} /> Create Lesson</span>
-              <span><FileText size={16} /> Generate Quiz</span>
-              <span><BookOpen size={16} /> Build Content</span>
-              <span><Megaphone size={16} /> Marketing</span>
+        </section>
+        <section className="recent-panel">
+          <SectionHeading
+            title="تازه‌های فضای کار"
+            to="/history"
+            action="تاریخچه"
+          />
+          {saved.length ? (
+            saved.slice(0, 3).map((item) => (
+              <Link className="recent-item" key={item.id} to="/resources">
+                <span className="icon-tile purple">
+                  <FileText size={18} />
+                </span>
+                <div>
+                  <strong>{item.title}</strong>
+                  <small>
+                    {item.type} · {item.date}
+                  </small>
+                </div>
+                <ChevronLeft size={16} />
+              </Link>
+            ))
+          ) : (
+            <div className="recent-empty">
+              <span className="empty-art">
+                <FileText size={29} />
+                <Plus size={13} />
+              </span>
+              <h3>جای اولین ایده‌ات اینجاست</h3>
+              <p>
+                اولین محتوایت را بساز و اینجا
+                <br />
+                به آن برگرد.
+              </p>
+              <Link to="/tools" className="text-link">
+                شروع یک محتوای جدید
+                <ArrowLeft size={14} />
+              </Link>
             </div>
-          </div>
-          <div className="hero-copy">
-            <span className="eyebrow"><Sparkles size={16} /> آینده تدریس از همین‌جا شروع می‌شود</span>
-            <h1>هوش مصنوعی، دستیار حرفه‌ای مدرسان آینده</h1>
+          )}
+          <div className="daily-tip">
+            <span>
+              <Sparkles size={16} />
+              نکته امروز
+            </span>
             <p>
-              با Arsha به ابزارها، آموزش‌های کاربردی و منابع آماده دسترسی پیدا کنید و
-              تدریس، تولید محتوا، طراحی منابع آموزشی و بازاریابی کسب‌وکار خود را به سطح بالاتری
-              ببرید.
+              در پرامپت بعدی، سن مخاطب و هدف یادگیری را مشخص کن؛ تفاوت را در
+              نتیجه می‌بینی.
             </p>
-            <div className="hero-actions">
-              <button className="primary" onClick={() => scrollToSection('features')}>
-                شروع کنید <ArrowLeft size={18} />
-              </button>
-              <button className="secondary" onClick={() => setDialog({ type: 'video' })}>
-                مشاهده راهنما <BookOpen size={16} />
-              </button>
-            </div>
           </div>
         </section>
-
-        <div className="local-mode version-banner"><strong>نسخهٔ اولیهٔ SmartTeacherAI</strong><p>ابزارها فعلاً با قالب‌های محلی کار می‌کنند؛ اتصال مدل هوش مصنوعی، حساب آنلاین و پرداخت فعال نیست. برای نگه‌داری مطمئن پیش‌نویس‌ها، فایل خروجی را دانلود کنید.</p></div>
-        <div className="content-grid">
-          <div className="main-column">
-            <section className="welcome-card">
-              <div>
-                <h2>سلام {profile.name}!</h2>
-                <p>خوش آمدی به Arsha. امروز چه کمکی از ما می‌خواهی؟</p>
-              </div>
-              <div className="welcome-quote">
-                <Sparkles size={27} />
-                <span>«آموزش بهتر، آینده‌ای روشن‌تر می‌سازد»</span>
-              </div>
-            </section>
-
-            <section className="features-grid" id="features">
-              {featureCards.map(({ title, text, icon: Icon, tone }) => (
-                <button className="feature-card" key={title} onClick={() => openTool(title)}>
-                  <span className={`icon-tile ${tone}`}><Icon size={24} /></span>
-                  <strong>{title}</strong>
-                  <p>{text}</p>
-                  <ArrowLeft className="card-arrow" size={20} />
-                </button>
-              ))}
-            </section>
-
-            {preferences.personalized && <section className="courses-section" id="courses">
-              <div className="section-heading">
-                <h2>دوره‌های پیشنهادی برای شما</h2>
-                <button onClick={() => navigate('/courses')}>
-                  مشاهده همه <ArrowLeft size={15} />
-                </button>
-              </div>
-              <div className="courses-grid">
-                {courses.map((course) => (
-                  <button
-                    className="course-card"
-                    key={course.title}
-                    onClick={() => setDialog({ type: 'course', ...course })}
-                  >
-                    <img src={assetUrl(course.image)} alt="" />
-                    <span className="course-copy">
-                      <strong>{course.title}</strong>
-                      <small><Clock3 size={14} /> {course.meta}</small>
-                    </span>
-                    <span className="course-arrow"><ArrowLeft size={18} /></span>
-                  </button>
-                ))}
-              </div>
-            </section>}
-          </div>
-
-          <div className="side-column">
-            <section className="tools-panel">
-              <div className="section-heading">
-                <h2>ابزارهای پرکاربرد</h2>
-                <button onClick={() => navigate('/tools')}>همه ابزارها</button>
-              </div>
-              <div className="tool-list">
-                {popularTools.map(({ title, desc, icon: Icon }) => (
-                  <button key={title} onClick={() => openTool(title)}>
-                    <span className="tool-icon"><Icon size={21} /></span>
-                    <span>
-                      <strong>{title}</strong>
-                      <small>{desc}</small>
-                    </span>
-                    <ChevronLeft size={19} />
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            <section className="mentor-card">
-              <div className="mentor-art">
-                <CircleUserRound size={66} />
-                <Sparkles size={26} />
-              </div>
-              <div>
-                <h2>منتورینگ و مشاوره تخصصی</h2>
-                <p>برای تعریف مسئله و نیازهای آموزشی، فرم آمادگی جلسه را دانلود کنید. رزرو آنلاین هنوز فعال نیست.</p>
-                <button onClick={() => setDialog({ type: 'consult' })}>
-                  فرم آمادگی جلسه <ArrowLeft size={16} />
-                </button>
-              </div>
-            </section>
-          </div>
+      </div>
+      <section className="mentor-banner">
+        <div className="mentor-icon">
+          <MessageCircle size={25} />
+          <Sparkles size={13} />
         </div>
-
-        <section className="stats-bar" aria-label="وضعیت فضای آموزشی شما">
-          <div><GraduationCap /><span><strong>{learningCourses.length.toLocaleString('fa-IR')}</strong><small>مسیر یادگیری رایگان</small></span></div>
-          <div><Star /><span><strong>{completedLessons.length.toLocaleString('fa-IR')}</strong><small>درس تکمیل‌شده</small></span></div>
-          <div><Clock3 /><span><strong>{drafts.length.toLocaleString('fa-IR')}</strong><small>پیش‌نویس ذخیره‌شده</small></span></div>
-          <div><Users /><span><strong>۶</strong><small>ابزار آموزشی محلی</small></span></div>
-          <blockquote>داده‌های این نسخه در مرورگر شما ذخیره می‌شوند.</blockquote>
-        </section>
-      </main>
-
-      {dialog && (
-        <Modal title="پنجرهٔ داشبورد" onClose={() => setDialog(null)}>
-
-            {dialog.type === 'search' && (
-              <>
-                <div className="dialog-heading">
-                  <span className="dialog-icon"><Search /></span>
-                  <div><h2>جستجوی هوشمند</h2><p>میان ابزارها، دوره‌ها و منابع جستجو کنید.</p></div>
-                </div>
-                <label className="search-field">
-                  <Search size={19} />
-                  <input
-                    autoFocus
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder="مثلاً تولید محتوا یا طراحی آزمون..."
-                  />
-                </label>
-                <div className="search-results">
-                  {!searchResults.length && <p className="dialog-description" role="status">نتیجه‌ای پیدا نشد؛ با واژه‌ای کوتاه‌تر جستجو کنید.</p>}
-                  {searchResults.map((item) => (
-                      <button
-                        key={item.title}
-                        onClick={() => {
-                          setDialog(null)
-                          item.type === 'ابزار'
-                            ? openTool(item.title)
-                            : setDialog({
-                                type: 'course',
-                                ...(courses.find((course) => course.title === item.title) ?? courses[0]),
-                              })
-                        }}
-                      >
-                        <span><strong>{item.title}</strong><small>{item.type}</small></span>
-                        <ChevronLeft size={18} />
-                      </button>
-                    ))}
-                </div>
-              </>
-            )}
-
-            {dialog.type === 'notifications' && (
-              <>
-                <div className="dialog-heading">
-                  <span className="dialog-icon"><Bell /></span>
-                  <div><h2>اعلان‌ها</h2><p>تازه‌ترین رویدادهای حساب شما</p></div>
-                </div>
-                <div className="notification-list">
-                  <div><Sparkles /><strong>نسخهٔ محلی SmartTeacherAI آمادهٔ استفاده است</strong><small>راهنمای شروع</small></div>
-                  {preferences.courseAlerts && <div><BookOpen /><strong>سه مسیر متنی رایگان در بخش دوره‌ها در دسترس است</strong><small>یادگیری</small></div>}
-                  <div><FileText /><strong>{drafts.length.toLocaleString('fa-IR')} پیش‌نویس در این مرورگر دارید</strong><small>فضای من</small></div>
-                </div>
-                <button
-                  className="dialog-primary full"
-                  onClick={() => {
-                    setNotificationsRead(true)
-                    showNotice('همه اعلان‌ها خوانده شدند')
-                    setDialog(null)
-                  }}
-                >
-                  علامت‌گذاری همه به‌عنوان خوانده‌شده
-                </button>
-              </>
-            )}
-
-            {dialog.type === 'profile' && (
-              <form onSubmit={event => { event.preventDefault(); setProfile({ name: profileDraft.name.trim(), specialty: profileDraft.specialty.trim() }); showNotice('پروفایل در این مرورگر ذخیره شد') }}>
-                <div className="profile-summary"><div className="profile-avatar">{profile.name.charAt(0)}</div><div><h2>پروفایل مدرس</h2><p>اطلاعات فقط در این دستگاه ذخیره می‌شود.</p></div></div>
-                <div className="profile-info">
-                  <label>نام نمایشی<input required maxLength={60} pattern=".*\S.*" value={profileDraft.name} onChange={event => setProfileDraft({ ...profileDraft, name: event.target.value })} /></label>
-                  <label>تخصص<input required maxLength={100} pattern=".*\S.*" value={profileDraft.specialty} onChange={event => setProfileDraft({ ...profileDraft, specialty: event.target.value })} /></label>
-                </div>
-                <button className="dialog-primary full" type="submit">ذخیره تغییرات</button>
-                {profileError && <p role="alert">ذخیره‌سازی مرورگر در دسترس نیست.</p>}
-              </form>
-            )}
-
-            {dialog.type === 'video' && (
-              <>
-                <img className="course-cover" src={assetUrl('/images/arsha-poster.png')} alt="پوستر معرفی دستیار مدرس" />
-                <h2>تدریس منظم‌تر در سه قدم</h2>
-                <p className="dialog-description">۱. موضوع و مخاطب را در ابزارها وارد کنید. ۲. پیش‌نویس را بازبینی و ویرایش کنید. ۳. نتیجه را ذخیره یا دانلود کنید.</p>
-                <p className="local-mode">ویدیوی معرفی هنوز ارائه نشده است؛ راهنمای متنی در دسترس است.</p>
-                <button className="dialog-primary full" onClick={() => navigate('/tools')}>رفتن به ابزارها <ArrowLeft size={18} /></button>
-              </>
-            )}
-
-            {dialog.type === 'tool' && <ToolWorkspace key={dialog.title} id={resolveTool(dialog.title)} />}
-
-            {dialog.type === 'course' && <LearningCourse key={dialog.title} courseId={learningCourses.find(course => course.image === dialog.image)?.id ?? 'ai'} />}
-
-            {dialog.type === 'upgrade' && (
-              <>
-                <div className="dialog-heading"><span className="dialog-icon purple"><Crown /></span><div><h2>نسخه حرفه‌ای</h2><p>پرداخت و اشتراک هنوز فعال نشده‌اند.</p></div></div>
-                <p className="dialog-description">امکانات محلی این نسخه رایگان هستند. اتصال مدل هوش مصنوعی، حساب کاربری و اشتراک نیازمند سرویس سمت سرور است. در این صفحه مبلغی دریافت نمی‌شود.</p>
-                <button className="dialog-primary full" onClick={() => navigate('/tools')}>استفاده از ابزارهای رایگان</button>
-              </>
-            )}
-
-            {dialog.type === 'consult' && (
-              <>
-                <div className="dialog-heading"><span className="dialog-icon purple"><Users /></span><div><h2>آماده‌سازی جلسهٔ مشاوره</h2><p>در این نسخه درخواست به کارشناسی ارسال نمی‌شود.</p></div></div>
-                <p className="dialog-description">برای جلسهٔ آینده، موضوع، مخاطب، چالش فعلی و نتیجهٔ مورد انتظار را مشخص کنید. می‌توانید فرم خام را دانلود و تکمیل کنید.</p>
-                <button className="dialog-primary full" onClick={() => downloadText('consultation-brief.txt', 'فرم آمادگی مشاوره\n\nموضوع:\nمخاطب آموزشی:\nچالش فعلی:\nابزارهای مورد استفاده:\nنتیجه مورد انتظار:\nپرسش‌های من:\n\nاین فایل فقط برای آماده‌سازی است و به کسی ارسال نشده است.')}>دانلود فرم آمادگی جلسه</button>
-              </>
-            )}
-
-            {dialog.type === 'settings' && (
-              <>
-                <div className="dialog-heading"><span className="dialog-icon"><Settings /></span><div><h2>تنظیمات</h2><p>تجربه کاربری خود را شخصی‌سازی کنید.</p></div></div>
-                <div className="settings-list">
-                  <label><span><strong>نمایش اعلان‌های آموزشی</strong><small>نمایش یادآوری در داشبورد</small></span><input type="checkbox" checked={preferences.courseAlerts} onChange={event => setPreferences({ ...preferences, courseAlerts: event.target.checked })} /></label>
-                  <label><span><strong>خبرنامه هفتگی</strong><small>فعلاً ارسال ایمیل فعال نیست؛ فقط ترجیح شما ذخیره می‌شود.</small></span><input type="checkbox" checked={preferences.newsletter} onChange={event => setPreferences({ ...preferences, newsletter: event.target.checked })} /></label>
-                  <label><span><strong>پیشنهاد دوره در داشبورد</strong><small>نمایش یا پنهان‌کردن دوره‌های پیشنهادی</small></span><input type="checkbox" checked={preferences.personalized} onChange={event => setPreferences({ ...preferences, personalized: event.target.checked })} /></label>
-                </div>
-                <p className="dialog-description" role="status">{preferencesError ? 'ذخیره در مرورگر امکان‌پذیر نیست.' : 'تغییرات به‌صورت خودکار در همین مرورگر ذخیره می‌شوند.'}</p>
-                <button className="dialog-primary full" onClick={() => setDialog(null)}>انجام شد</button>
-              </>
-            )}
-        </Modal>
-      )}
-
-      {notice && (
-        <div className="toast" role="status">
-          <Sparkles size={17} />
-          {notice}
+        <div>
+          <h3>برای قدم بعدی، تنها نیستی.</h3>
+          <p>راهنمای شروع و پاسخ سؤال‌هایت را در مرکز راهنما پیدا کن.</p>
         </div>
-      )}
-    </div>
+        <Link to="/help" className="button secondary">
+          بریم به مرکز راهنما
+          <ArrowLeft size={16} />
+        </Link>
+      </section>
+    </>
   )
 }

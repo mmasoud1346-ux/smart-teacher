@@ -1,0 +1,172 @@
+import { Link } from "react-router"
+import { ArrowLeft, BookOpen, Check, ShieldCheck, Sparkles } from "lucide-react"
+import { Brand, ToolCard, tools } from "../App"
+import { assetUrl } from "../assets"
+
+export default function WelcomePage() {
+  return (
+    <div className="welcome-page" dir="rtl">
+      <header className="welcome-header">
+        <Brand />
+        <nav>
+          <a href="#capabilities">قابلیت‌ها</a>
+          <a href="#how">چطور کار می‌کند؟</a>
+          <Link to="/blog">مجله</Link>
+          <Link to="/pricing">پلن‌ها</Link>
+          <Link to="/login">ورود / ثبت‌نام</Link>
+        </nav>
+        <Link to="/" className="button primary">
+          ورود به پیش‌نمایش
+          <ArrowLeft size={16} />
+        </Link>
+      </header>
+      <main>
+        <section className="welcome-hero">
+          <span className="eyebrow">
+            <Sparkles size={16} />
+            آموزش انسانی‌تر، با همراهی هوش مصنوعی
+          </span>
+          <h1>
+            وقتت برای تدریس است،
+            <br />
+            نه کارهای تکراری.
+          </h1>
+          <p>
+            اسمارت‌تیچر، فضای یکپارچه طراحی درس، ساخت محتوای آموزشی و یادگیری
+            مهارت‌های تازه برای مدرس‌های فرداست.
+          </p>
+          <div className="button-row">
+            <Link to="/" className="button primary">
+              کشف فضای کار
+              <ArrowLeft size={17} />
+            </Link>
+            <Link to="/tools/lesson" className="button secondary">
+              امتحان یک نمونه
+            </Link>
+          </div>
+          <span className="welcome-note">
+            <ShieldCheck size={15} />
+            پیش‌نمایش تعاملی؛ بدون ثبت‌نام و بدون ارسال داده به مدل AI
+          </span>
+          <div className="product-preview">
+            <img
+              src={assetUrl("/images/arsha-poster.png")}
+              alt="پوستر اصلی؛ موج‌های ایده و خلاقیت در فضای شیشه‌ای"
+            />
+            <div>
+              <span>
+                <BookOpen size={24} />
+                یک فضای آرام برای ایده‌های بزرگ
+              </span>
+              <h2>
+                ایده، طرح درس، تمرین.
+                <br />
+                همه در یک مسیر روشن.
+              </h2>
+              <Link to="/" className="button primary">
+                ببین چطور کار می‌کند
+                <ArrowLeft size={17} />
+              </Link>
+            </div>
+          </div>
+        </section>
+        <section id="capabilities">
+          <div className="page-heading">
+            <span className="eyebrow">ابزارهایی با هدف روشن</span>
+            <h2>کمک به کار واقعی یک مدرس</h2>
+            <p>از طراحی یک جلسه تا آماده‌سازی تمرین و ارزشیابی.</p>
+          </div>
+          <div className="tools-grid">
+            {tools.slice(0, 4).map((t) => (
+              <ToolCard key={t.id} tool={t} />
+            ))}
+          </div>
+        </section>
+        <section id="how" className="how-section">
+          <h2>از ایده تا کلاس، در سه قدم</h2>
+          <div>
+            {[
+              ["۱", "زمینه را مشخص کن", "موضوع، مخاطب و هدف آموزشی را بنویس."],
+              [
+                "۲",
+                "نمونه را شکل بده",
+                "ساختار پیشنهادی را بخوان و با نگاه خودت ویرایش کن.",
+              ],
+              [
+                "۳",
+                "برای کلاس آماده کن",
+                "صحت علمی را بررسی و نتیجه را دریافت کن.",
+              ],
+            ].map(([n, title, text]) => (
+              <article key={n}>
+                <span className="step-number">{n}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="trust-section">
+          <ShieldCheck size={28} />
+          <h2>اعتماد، از شفافیت شروع می‌شود.</h2>
+          <p>
+            این نسخه، مرجع طراحی تعاملی است. اتصال مدل، حساب واقعی، ذخیره دائمی
+            و پرداخت هنوز فعال نیست. کنترل کیفیت و تصمیم آموزشی همیشه در اختیار
+            مدرس است.
+          </p>
+          <div>
+            <span>
+              <Check size={16} />
+              بدون آمار ساختگی
+            </span>
+            <span>
+              <Check size={16} />
+              خروجی قابل ویرایش
+            </span>
+            <span>
+              <Check size={16} />
+              کنترل در دست شما
+            </span>
+          </div>
+        </section>
+        <section className="landing-faq">
+          <h2>پیش از شروع</h2>
+          <details>
+            <summary>آیا این نسخه رایگان است؟</summary>
+            <p>
+              پیش‌نمایش بدون ثبت‌نام قابل استفاده است و هیچ پرداختی انجام نمی‌شود.
+            </p>
+          </details>
+          <details>
+            <summary>آیا هوش مصنوعی به محصول متصل است؟</summary>
+            <p>
+              هنوز خیر؛ ابزارها نمونه‌های ساختاریافته محلی ارائه می‌کنند تا جریان
+              کار قابل ارزیابی باشد.
+            </p>
+          </details>
+          <details>
+            <summary>چگونه خروجی را نگه دارم؟</summary>
+            <p>
+              از دکمه دانلود استفاده کنید؛ کتابخانه فعلی فقط تا پایان نشست باقی
+              می‌ماند.
+            </p>
+          </details>
+        </section>
+        <section className="landing-cta">
+          <Sparkles size={30} />
+          <h2>کلاس بعدی تو، می‌تونه متفاوت باشه.</h2>
+          <Link className="button primary" to="/">
+            اولین قدم رو بردار
+            <ArrowLeft size={17} />
+          </Link>
+        </section>
+      </main>
+      <footer className="welcome-footer">
+        <Brand />
+        <span>برای معلم‌ها، مربی‌ها و همه آن‌ها که الهام می‌بخشند.</span>
+        <Link to="/help">راهنما</Link>
+        <Link to="/blog">مجله</Link>
+      </footer>
+    </div>
+  )
+}
