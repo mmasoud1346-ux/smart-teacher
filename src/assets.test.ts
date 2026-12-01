@@ -15,6 +15,15 @@ test('every referenced image exists in public', async () => {
   }
 })
 
+test('large hero images ship a WebP source next to the PNG fallback', async () => {
+  const { existsSync, statSync } = await import('node:fs')
+  for (const file of ['arsha-poster.webp', 'learning-book.webp']) {
+    const path = new URL(`../public/images/${file}`, import.meta.url)
+    assert.ok(existsSync(path), file)
+    assert.ok(statSync(path).size < 120_000, `${file} should stay under 120 KB`)
+  }
+})
+
 test('every self-hosted font weight referenced by the stylesheet exists', async () => {
   const { readFileSync, existsSync } = await import('node:fs')
   const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
@@ -32,6 +41,11 @@ test('site files are published for GitHub Pages and stale configs are gone', asy
   assert.ok(existsSync(new URL('../public/404.html', import.meta.url)), '404.html fallback is required')
   const fallback = readFileSync(new URL('../public/404.html', import.meta.url), 'utf8')
   assert.ok(fallback.includes('#/'), 'fallback must map paths to a hash route')
+  assert.ok(fallback.includes('__BASE__'), 'fallback base must be substituted at build time')
+  assert.ok(existsSync(new URL('../public/robots.txt', import.meta.url)), 'robots.txt is required')
+  assert.ok(existsSync(new URL('../public/sitemap.xml', import.meta.url)), 'sitemap.xml is required')
+  const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
+  assert.ok(robots.includes('Sitemap:'), 'robots.txt must point at the sitemap')
   assert.ok(!existsSync(new URL('../vercel.json', import.meta.url)), 'vercel.json is unused on GitHub Pages')
   assert.ok(!existsSync(new URL('../public/_redirects', import.meta.url)), '_redirects is not read by GitHub Pages')
 })
@@ -45,6 +59,21 @@ test('muted text meets WCAG AA contrast on white', async () => {
   const f = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
   const ratio = 1.05 / (0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b) + 0.05)
   assert.ok(ratio >= 4.5, `muted contrast ${ratio.toFixed(2)} below 4.5`)
+})
+
+test('the document ships social preview and canonical metadata', async () => {
+  const { readFileSync } = await import('node:fs')
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  for (const marker of [
+    'rel="canonical"',
+    'property="og:title"',
+    'property="og:image"',
+    'name="twitter:card"',
+    'name="description"',
+  ]) {
+    assert.ok(html.includes(marker), marker)
+  }
+  assert.ok(html.includes('og:image:alt'), 'social image needs alternative text')
 })
 
 test('closed mobile drawer is removed from the tab order', async () => {

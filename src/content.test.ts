@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs'
 import { articles } from './data/articles'
 
 const appSource = readFileSync(new URL('./App.tsx', import.meta.url), 'utf8')
+const catalogSource = readFileSync(new URL('./data/catalog.ts', import.meta.url), 'utf8')
 const sectionSource = readFileSync(new URL('./pages/SectionPage.tsx', import.meta.url), 'utf8')
 
-const toolIds = [...appSource.matchAll(/^\s+id: "([a-z-]+)",$/gm)].map(match => match[1])
+const toolIds = [...catalogSource.matchAll(/^\s+id: "([a-z-]+)",$/gm)].map(match => match[1])
   .filter(id => ['lesson', 'content', 'quiz', 'exercise', 'project', 'improve'].includes(id))
 
 test('tool catalog exposes six distinct tools', () => {
@@ -34,7 +35,7 @@ test('articles have unique slugs, categories and substantive bodies', () => {
 })
 
 test('product copy never claims a fabricated live integration', () => {
-  const combined = appSource + sectionSource + articles.map(article => article.title + article.intro).join(' ')
+  const combined = appSource + catalogSource + sectionSource + articles.map(article => article.title + article.intro).join(' ')
   for (const claim of ['۹۸٪', '۳,۵۰۰', 'پرداخت موفق', 'ثبت‌نام شد']) {
     assert.ok(!combined.includes(claim), `unexpected claim: ${claim}`)
   }
@@ -46,12 +47,14 @@ test('product is branded Menvio everywhere users can see it', async () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
   assert.ok(html.includes('<title>Menvio'))
   assert.ok(html.includes('منویو'))
-  const pages = ['App.tsx', 'pages/SectionPage.tsx', 'pages/WelcomePage.tsx', 'pages/AuthPage.tsx', 'pages/ArticlePage.tsx']
+  const pages = ['App.tsx', 'pages/SectionPage.tsx', 'pages/WelcomePage.tsx', 'pages/AuthPage.tsx', 'pages/ArticlePage.tsx', 'data/catalog.ts']
   for (const page of pages) {
     const source = readFileSync(new URL(page, new URL('./', import.meta.url)), 'utf8')
     assert.ok(!source.includes('SmartTeacher'), `stale brand in ${page}`)
+    assert.ok(!source.includes('SMART TEACHER'), `stale brand in ${page}`)
     assert.ok(!source.includes('اسمارت‌تیچر'), `stale brand in ${page}`)
   }
+  assert.ok(appSource.includes('MENVIO ACADEMY'), 'course artwork must carry the Menvio wordmark')
 })
 
 test('in-page anchors never replace the hash route', async () => {
