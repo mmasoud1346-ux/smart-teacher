@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# The app is served from a GitHub Pages subpath; only the entry document is
+# indexable because the rest of the product uses hash routes.
+Sitemap: https://mmasoud1346-ux.github.io/smart-teacher/sitemap.xml

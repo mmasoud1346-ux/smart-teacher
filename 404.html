@@ -7,9 +7,12 @@
     <script>
       // GitHub Pages serves this file for unknown paths such as
       // /smart-teacher/tools. The app uses hash routes, so map the path to one
-      // instead of showing the platform 404 page.
+      // instead of showing the platform 404 page. The build step replaces
+      // /smart-teacher/ with the configured base path.
       (function () {
         var base = "/smart-teacher/";
+        if (!base || base.charAt(0) !== "/" || base === "/smart-teacher/") base = "/";
+        if (base.charAt(base.length - 1) !== "/") base += "/";
         var path = window.location.pathname;
         var rest = path.indexOf(base) === 0 ? path.slice(base.length) : path.replace(/^\/+/, "");
         rest = rest.replace(/^\/+|\/+$/g, "");
