@@ -33,7 +33,7 @@ import {
 } from "../App"
 import { articles } from "../data/articles"
 import { matchesQuery, safeFilename, scrollToId, uid } from "../utils"
-import { aiEnabled, generateWithAi } from "../ai"
+import { aiEnabled, aiErrorMessage, generateWithAi } from "../ai"
 
 export type Section = "tools" | "courses" | "resources" | "blog" | "history" | "settings" | "pricing" | "help" | "not-found"
 const copy: Record<Section, [string, string, string]> = {
@@ -464,15 +464,23 @@ export function ToolPage() {
   const [error, setError] = useState("")
   const [contentId, setContentId] = useState("")
   const [generatedTitle, setGeneratedTitle] = useState("")
-  const [useAi, setUseAi] = useState(aiEnabled)
+  // AI is opt-in: teaching material can contain student details, so the local
+  // template stays the default even when a proxy is configured.
+  const [useAi, setUseAi] = useState(false)
   const generationTimer = useRef<number | undefined>(undefined)
+  const abortRef = useRef<AbortController | null>(null)
   useEffect(() => {
     setTopic("")
     setObjective("")
     setResult("")
     setStatus("idle")
     setError("")
-    return () => window.clearTimeout(generationTimer.current)
+    return () => {
+      window.clearTimeout(generationTimer.current)
+      // Leaving the tool must not let a late answer land in the next tool's
+      // editor, so the in-flight request is cancelled.
+      abortRef.current?.abort()
+    }
   }, [toolId])
   if (!tool) return <SectionPage section="not-found" />
   const Icon = tool.icon
@@ -483,6 +491,8 @@ export function ToolPage() {
     }
     setError("")
     setStatus("loading")
+    window.clearTimeout(generationTimer.current)
+    abortRef.current?.abort()
     if (!useAi) {
       generationTimer.current = window.setTimeout(() => {
         setResult(buildSample(tool.id, topic, level, duration, objective))
@@ -492,21 +502,28 @@ export function ToolPage() {
       }, 650)
       return
     }
+    const controller = new AbortController()
+    abortRef.current = controller
     try {
-      const text = await generateWithAi({
-        task: tool.id,
-        topic,
-        audience: level,
-        duration,
-        objective,
-      })
+      const text = await generateWithAi(
+        {
+          task: tool.id,
+          topic,
+          audience: level,
+          duration,
+          objective,
+        },
+        controller.signal,
+      )
+      if (controller.signal.aborted) return
       setResult(text)
       setGeneratedTitle(topic.trim())
       setContentId(uid())
       setStatus("ready")
     } catch (err) {
+      if (controller.signal.aborted) return
       setStatus("idle")
-      setError((err as Error).message)
+      setError(aiErrorMessage(err))
     }
   }
   return (
@@ -547,7 +564,13 @@ export function ToolPage() {
                 disabled={status === "loading"}
                 onChange={(e) => setUseAi(e.target.checked)}
               />
-              استفاده از هوش مصنوعی برای تولید متن
+              <span>
+                <strong>استفاده از هوش مصنوعی برای تولید متن</strong>
+                <small>
+                  پیش‌فرض خاموش است؛ با روشن کردن، متن درخواست به سرویس بیرونی
+                  ارسال می‌شود.
+                </small>
+              </span>
             </label>
           )}
           <label>
@@ -1049,7 +1072,14 @@ export function CoursePage() {
             </span>
           </div>
         </div>
-        <img src={course.image} alt="" />
+        <img
+          src={course.image}
+          alt=""
+          width={900}
+          height={506}
+          loading="lazy"
+          decoding="async"
+        />
       </div>
       <div className="help-layout">
         <section className="panel syllabus">

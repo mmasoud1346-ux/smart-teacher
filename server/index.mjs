@@ -49,6 +49,13 @@ const buckets = new Map()
 
 function rateLimit(ip) {
   const now = Date.now()
+  // Expired entries are dropped so a long-running process does not keep one
+  // bucket per address forever.
+  if (buckets.size > 5_000) {
+    for (const [key, entry] of buckets) {
+      if (now - entry.start > RATE_WINDOW_MS) buckets.delete(key)
+    }
+  }
   const entry = buckets.get(ip)
   if (!entry || now - entry.start > RATE_WINDOW_MS) {
     buckets.set(ip, { start: now, count: 1 })
@@ -138,8 +145,10 @@ async function callProvider(messages) {
       signal: controller.signal,
     })
     if (!response.ok) {
-      const detail = await response.text()
-      console.error('provider_error', response.status, detail.slice(0, 500))
+      // Only the status is logged: provider error bodies can echo the user's
+      // text, which may contain details about students.
+      console.error('provider_error', response.status)
+      await response.body?.cancel().catch(() => {})
       throw Object.assign(new Error('provider_error'), { status: 502 })
     }
     const data = await response.json()

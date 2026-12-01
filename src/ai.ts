@@ -18,14 +18,43 @@ export type AiRequest = {
   objective: string
 }
 
+export function isAbortError(error: unknown): boolean {
+  return (
+    (error instanceof DOMException && error.name === "AbortError") ||
+    (typeof error === "object" && error !== null && (error as { name?: string }).name === "AbortError")
+  )
+}
+
+const NETWORK_FAILURE = /failed to fetch|networkerror|load failed|network request failed|fetch failed/i
+
+/**
+ * `fetch` rejects with a generic English `TypeError` when the network is down,
+ * the proxy is unreachable or CORS is misconfigured. Visitors should never see
+ * that raw string, so every failure is mapped to one Persian sentence.
+ */
+export function aiErrorMessage(error: unknown): string {
+  if (isAbortError(error)) return ""
+  const message = error instanceof Error ? error.message.trim() : ""
+  if (!message || NETWORK_FAILURE.test(message)) {
+    return "ارتباط با سرویس هوش مصنوعی برقرار نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کنید."
+  }
+  return message
+}
+
 export async function generateWithAi(input: AiRequest, signal?: AbortSignal): Promise<string> {
   if (!ENDPOINT) throw new Error("سرویس هوش مصنوعی تنظیم نشده است.")
-  const response = await fetch(ENDPOINT, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-    signal,
-  })
+  let response: Response
+  try {
+    response = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+      signal,
+    })
+  } catch (error) {
+    if (isAbortError(error)) throw error
+    throw new Error(aiErrorMessage(error))
+  }
   let payload: { text?: unknown; message?: unknown } = {}
   try {
     payload = await response.json()
