@@ -134,12 +134,12 @@ export const courses = [
 ]
 export function Brand() {
   return (
-    <Link to="/" className="brand" aria-label="SmartTeacherAI، داشبورد">
+    <Link to="/" className="brand" aria-label="Menvio، داشبورد">
       <span className="brand-mark">
         <Sparkles size={23} />
       </span>
       <span dir="ltr">
-        SmartTeacher<span>AI</span>
+        Men<span>vio</span>
         <small>همراه هوشمندِ تدریس شما</small>
       </span>
     </Link>
@@ -324,7 +324,7 @@ export default function Workspace() {
   }, [notice])
   const active = [
     ...nav,
-    { to: "/blog", label: "مجله اسمارت‌تیچر" },
+    { to: "/blog", label: "مجله منویو" },
     { to: "/settings", label: "تنظیمات حساب" },
     { to: "/pricing", label: "مدیریت اشتراک" },
     { to: "/help", label: "راهنما و پشتیبانی" },
@@ -391,7 +391,7 @@ export default function Workspace() {
           <nav aria-label="منابع و حساب" className="sidebar-nav">
             <NavLink to="/blog">
               <BookOpen size={19} />
-              مجله اسمارت‌تیچر
+              مجله منویو
               <span className="new-dot" />
             </NavLink>
             <NavLink to="/help">
@@ -438,7 +438,7 @@ export default function Workspace() {
               </button>
               <span className="desktop-only">فضای کار</span>
               <ChevronLeft size={13} className="desktop-only" />
-              <strong>{active?.label || "اسمارت‌تیچر"}</strong>
+              <strong>{active?.label || "منویو"}</strong>
             </div>
             <div className="topbar-actions">
               <button
@@ -449,7 +449,7 @@ export default function Workspace() {
                 }}
               >
                 <Search size={17} />
-                <span>جستجو در اسمارت‌تیچر...</span>
+                <span>جستجو در منویو...</span>
                 <kbd>⌘ K</kbd>
               </button>
               <span className="top-separator" />
@@ -476,7 +476,7 @@ export default function Workspace() {
           <footer className="workspace-footer">
             <span>با فکرهای بزرگ، آموزش را بهتر بسازیم.</span>
             <span dir="ltr">
-              SmartTeacherAI © 2026 <i /> نسخه پیش‌نمایش
+              Menvio © 2026 <i /> نسخه پیش‌نمایش
             </span>
           </footer>
         </div>
@@ -498,7 +498,7 @@ export default function Workspace() {
                   path: `/tools/${t.id}`,
                 })),
                 ...nav.map((n) => ({ title: n.label, path: n.to })),
-                { title: "مجله اسمارت‌تیچر", path: "/blog" },
+                { title: "مجله منویو", path: "/blog" },
               ]
                 .filter((item) => item.title.includes(query))
                 .map((item) => (
@@ -517,7 +517,7 @@ export default function Workspace() {
                 ![
                   ...tools.map((t) => t.title),
                   ...nav.map((n) => n.label),
-                  "مجله اسمارت‌تیچر",
+                  "مجله منویو",
                 ].some((t) => t.includes(query)) && (
                   <div className="empty-state">
                     نتیجه‌ای پیدا نشد. عبارت کوتاه‌تری را امتحان کنید.
@@ -606,7 +606,7 @@ export function Dashboard() {
         <div className="hero-visual">
           <img
             src={assetUrl("/images/learning-book.png")}
-            alt="کتاب باز با حلقه‌ای از ایده‌ها؛ تصویر اختصاصی اسمارت‌تیچر"
+            alt="کتاب باز با حلقه‌ای از ایده‌ها؛ تصویر اختصاصی منویو"
           />
           <span className="floating-label top">
             <span className="icon-tile green">

@@ -1,5 +1,5 @@
 /**
- * SmartTeacherAI AI proxy.
+ * Menvio AI proxy.
  *
  * The browser never sees the provider API key: the static site calls
  * POST /api/ai and this server forwards the request to an OpenAI-compatible

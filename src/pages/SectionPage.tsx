@@ -41,7 +41,7 @@ const copy: Record<Section, [string, string, string]> = {
     "دستیار تخصصی‌ات را انتخاب کن و ساختن را شروع کن.",
   ],
   courses: [
-    "آکادمی اسمارت‌تیچر",
+    "آکادمی منویو",
     "یادگیری امروز، تدریس بهتر فردا",
     "مسیرهای پیشنهادی برای استفاده آگاهانه از هوش مصنوعی در آموزش.",
   ],
@@ -51,7 +51,7 @@ const copy: Record<Section, [string, string, string]> = {
     "قالب‌های کاربردی و محتوایی که در همین نشست ساخته‌اید.",
   ],
   blog: [
-    "مجله اسمارت‌تیچر",
+    "مجله منویو",
     "ایده‌های تازه، برای کلاس‌های فردا",
     "تجربه‌ها، راهنماها و نگاه‌های کاربردی به آینده آموزش.",
   ],
@@ -322,7 +322,7 @@ export default function SectionPage({ section }: { section: Section }) {
                     <h2>{a.title}</h2>
                     <p>{a.intro}</p>
                     <div className="article-meta">
-                      <span>تحریریه اسمارت‌تیچر</span>
+                      <span>تحریریه منویو</span>
                       <span>
                         <Clock3 size={13} />
                         {a.time} دقیقه
@@ -935,7 +935,7 @@ function Help() {
           <ArrowLeft size={16} />
         </Link>
         <Link className="text-link" to="/welcome">
-          آشنایی با اسمارت‌تیچر
+          آشنایی با منویو
           <ArrowLeft size={15} />
         </Link>
       </aside>

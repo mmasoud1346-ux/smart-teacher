@@ -1,4 +1,4 @@
-# SmartTeacherAI — Design & implementation specification
+# Menvio — Design & implementation specification
 
 ## Product boundary
 This is a Persian-first interactive design reference, not a connected SaaS service. No authentication, model API, database, email, checkout, subscription, enrollment or booking is active. Never display a success message for a nonexistent integration. Tool outputs are visibly labeled local templates, not model-generated answers. Library data lives in React state across workspace navigation and is cleared on reload. Download produces a real UTF-8 TXT file.

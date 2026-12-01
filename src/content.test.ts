@@ -40,3 +40,16 @@ test('product copy never claims a fabricated live integration', () => {
   }
   assert.ok(sectionSource.includes('به مدل AI متصل نیست'))
 })
+
+test('product is branded Menvio everywhere users can see it', async () => {
+  const { readFileSync } = await import('node:fs')
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  assert.ok(html.includes('<title>Menvio'))
+  assert.ok(html.includes('منویو'))
+  const pages = ['App.tsx', 'pages/SectionPage.tsx', 'pages/WelcomePage.tsx', 'pages/AuthPage.tsx', 'pages/ArticlePage.tsx']
+  for (const page of pages) {
+    const source = readFileSync(new URL(page, new URL('./', import.meta.url)), 'utf8')
+    assert.ok(!source.includes('SmartTeacher'), `stale brand in ${page}`)
+    assert.ok(!source.includes('اسمارت‌تیچر'), `stale brand in ${page}`)
+  }
+})

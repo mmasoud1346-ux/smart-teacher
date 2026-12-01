@@ -22,7 +22,7 @@ export default function ArticlePage() {
           <span className="avatar small">
             <BookOpen size={18} />
           </span>
-          <strong>تحریریه اسمارت‌تیچر</strong>
+          <strong>تحریریه منویو</strong>
           <span>۲۵ آبان ۱۴۰۵</span>
           <span>
             <Clock3 size={14} />

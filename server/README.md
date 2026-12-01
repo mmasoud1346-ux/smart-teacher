@@ -1,4 +1,4 @@
-# دستیار هوش مصنوعی SmartTeacherAI
+# دستیار هوش مصنوعی Menvio
 
 سایت روی GitHub Pages فقط فایل‌های استاتیک را میزبانی می‌کند و کلید API نباید داخل
 آن قرار بگیرد (هر بازدیدکننده می‌توانست آن را بردارد). بنابراین پرسش‌های هوش مصنوعی از
@@ -15,7 +15,7 @@
 
 ```bash
 # روی سرور
-mkdir -p /srv/smartteacher && cd /srv/smartteacher
+mkdir -p /srv/menvio && cd /srv/menvio
 # فایل server/index.mjs را از مخزن کپی کنید (scp یا git clone)
 AI_API_KEY='کلید-محرمانه' \
 AI_BASE_URL='https://api.openai.com/v1' \

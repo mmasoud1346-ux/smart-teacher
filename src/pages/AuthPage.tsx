@@ -152,7 +152,7 @@ export default function AuthPage() {
           </Link>
         </div>
         <small className="auth-footer">
-          SmartTeacherAI · آموزش انسانی، ابزارهای هوشمند
+          Menvio · آموزش انسانی، ابزارهای هوشمند
         </small>
       </section>
       <aside className="auth-art-side">
