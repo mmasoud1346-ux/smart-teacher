@@ -4,7 +4,7 @@ export const articles = [
   {
     slug: "ai-and-teaching",
     category: "آینده آموزش",
-    color: "purple",
+    color: "brand",
     icon: Sparkles,
     time: "۷",
     title: "هوش مصنوعی چگونه نقش معلم را تغییر می‌دهد؟",
@@ -38,7 +38,7 @@ export const articles = [
   {
     slug: "lesson-design-guide",
     category: "راهنمای عملی",
-    color: "green",
+    color: "sky",
     icon: BookOpen,
     time: "۸",
     title: "از یک ایده تا یک درس حرفه‌ای با کمک هوش مصنوعی",
@@ -72,7 +72,7 @@ export const articles = [
   {
     slug: "assessment-with-ai",
     category: "ارزشیابی",
-    color: "orange",
+    color: "navy",
     icon: GraduationCap,
     time: "۷",
     title: "تمرین و آزمون طراحی کنیم؛ نه فقط فهرستی از سؤال‌ها",

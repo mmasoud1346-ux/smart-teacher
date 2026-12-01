@@ -107,7 +107,7 @@ export function ToolCard({ tool }: { tool: Tool }) {
           <Icon size={23} />
         </span>
         {tool.label && (
-          <span className={`badge ${tool.label === "جدید" ? "green" : ""}`}>
+          <span className={`badge ${tool.label === "جدید" ? "success" : ""}`}>
             {tool.label}
           </span>
         )}
@@ -129,9 +129,9 @@ export function CourseCard({ course }: { course: Course }) {
           {course.subtitle}
         </span>
         <div className="course-symbol">
-          {course.color === "purple" ? (
+          {course.color === "brand" ? (
             <Sparkles />
-          ) : course.color === "green" ? (
+          ) : course.color === "navy" ? (
             <BookOpen />
           ) : (
             <MessageCircle />
@@ -556,7 +556,7 @@ export function Dashboard() {
             />
           </picture>
           <span className="floating-label top">
-            <span className="icon-tile green">
+            <span className="icon-tile success">
               <Check size={17} />
             </span>
             <span>
@@ -582,28 +582,28 @@ export function Dashboard() {
             value: fa(saved.length),
             title: "محتوای این نشست",
             detail: "آماده برای ادامه کار",
-            color: "purple",
+            color: "brand",
           },
           {
             icon: WandSparkles,
             value: "۶",
             title: "دستیار تخصصی",
             detail: "برای ایده‌های آموزشی شما",
-            color: "blue",
+            color: "sky",
           },
           {
             icon: GraduationCap,
             value: "۳",
             title: "مسیر پیشنهادی",
             detail: "یادگیری، قدم‌به‌قدم",
-            color: "orange",
+            color: "navy",
           },
           {
             icon: Zap,
             value: "Starter",
             title: "پلن فعلی شما",
             detail: "آشنایی با محیط محصول",
-            color: "green",
+            color: "success",
           },
         ].map(({ icon: Icon, value, title, detail, color }) => (
           <div className="stat-card" key={title}>
@@ -654,7 +654,7 @@ export function Dashboard() {
           {saved.length ? (
             saved.slice(0, 3).map((item) => (
               <Link className="recent-item" key={item.id} to="/resources">
-                <span className="icon-tile purple">
+                <span className="icon-tile brand">
                   <FileText size={18} />
                 </span>
                 <div>

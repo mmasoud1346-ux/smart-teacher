@@ -53,7 +53,15 @@ test('site files are published for GitHub Pages and stale configs are gone', asy
 test('muted text meets WCAG AA contrast on white', async () => {
   const { readFileSync } = await import('node:fs')
   const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
-  const hex = css.match(/--muted:\s*(#[0-9a-fA-F]{6})/)?.[1]
+  // `--muted` is an alias of `--text-muted`, so one level of indirection is
+  // resolved before the colour is measured.
+  const declared = new Map([...css.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(match => [match[1], match[2].trim()]))
+  const resolve = (name: string): string | undefined => {
+    const value = declared.get(name)
+    const alias = value?.match(/^var\((--[a-z0-9-]+)\)$/)
+    return alias ? resolve(alias[1]) : value
+  }
+  const hex = resolve('--muted')?.match(/^#[0-9a-fA-F]{6}$/)?.[0]
   assert.ok(hex, 'muted token must exist')
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
   const f = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)

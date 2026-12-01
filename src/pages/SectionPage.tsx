@@ -186,7 +186,7 @@ export default function SectionPage({ section }: { section: Section }) {
       {section === "courses" && (
         <>
           <div className="learning-feature">
-            <span className="icon-tile purple">
+            <span className="icon-tile brand">
               <GraduationCap size={26} />
             </span>
             <div>
@@ -218,7 +218,7 @@ export default function SectionPage({ section }: { section: Section }) {
                   .filter((t) => matchesQuery(t.title, query))
                   .map((t) => (
                     <article className="template-card panel" key={t.title}>
-                      <span className="icon-tile purple">
+                      <span className="icon-tile brand">
                         <FileText />
                       </span>
                       <span className="eyebrow">{t.type} · TXT</span>
@@ -919,7 +919,7 @@ function Pricing() {
             {i === 1 && (
               <span className="pricing-ribbon">پیشنهاد برای مدرسان</span>
             )}
-            <span className="icon-tile purple">
+            <span className="icon-tile brand">
               {i === 0 ? (
                 <BookOpen />
               ) : i === 1 ? (
@@ -999,7 +999,7 @@ function Help() {
         ))}
       </section>
       <aside className="panel help-aside">
-        <span className="icon-tile purple">
+        <span className="icon-tile brand">
           <ShieldCheck />
         </span>
         <h2>شفاف و مسئولانه</h2>
@@ -1103,7 +1103,7 @@ export function CoursePage() {
           ))}
         </section>
         <aside className="panel help-aside">
-          <span className="icon-tile green">
+          <span className="icon-tile success">
             <BookOpen />
           </span>
           <h2>یادگیری با انجام دادن</h2>
