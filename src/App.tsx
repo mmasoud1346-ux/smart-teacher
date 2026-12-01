@@ -13,11 +13,9 @@ import {
   Bell,
   BookOpen,
   Check,
-  ChevronDown,
   ChevronLeft,
   CircleHelp,
   Clock3,
-  Crown,
   FileText,
   FolderOpen,
   GraduationCap,
@@ -34,7 +32,13 @@ import {
   Zap,
 } from "lucide-react"
 import { assetUrl } from "./assets"
-import { matchesQuery, scrollToId } from "./utils"
+import { courses, tools } from "./data/catalog"
+import type { Course, Tool } from "./data/catalog"
+import { buildSearchIndex, searchIndex } from "./search"
+import { scrollToId } from "./utils"
+
+export { courses, tools } from "./data/catalog"
+export type { Course, Tool } from "./data/catalog"
 
 export type SavedContent = {
   id: string
@@ -54,85 +58,6 @@ export const useWorkspace = () => useContext(WorkspaceContext)
 export const fa = (value: number) =>
   new Intl.NumberFormat("fa-IR").format(value)
 
-export const tools = [
-  {
-    id: "lesson",
-    title: "طراح درس هوشمند",
-    desc: "از یک ایده، به یک طرح درس کامل برسید.",
-    icon: BookOpen,
-    color: "purple",
-    label: "محبوب",
-  },
-  {
-    id: "content",
-    title: "تولید محتوای آموزشی",
-    desc: "محتوای خلاقانه، متناسب با کلاس شما.",
-    icon: FileText,
-    color: "blue",
-    label: "",
-  },
-  {
-    id: "quiz",
-    title: "سازنده آزمون",
-    desc: "سؤال‌های هدفمند برای یادگیری عمیق‌تر.",
-    icon: GraduationCap,
-    color: "orange",
-    label: "",
-  },
-  {
-    id: "exercise",
-    title: "طراحی تمرین و تکلیف",
-    desc: "یادگیری را با تمرین‌های جذاب ماندگار کنید.",
-    icon: WandSparkles,
-    color: "green",
-    label: "جدید",
-  },
-  {
-    id: "project",
-    title: "طراح پروژه آموزشی",
-    desc: "دانش را به تجربه‌ای عملی تبدیل کنید.",
-    icon: FolderOpen,
-    color: "pink",
-    label: "",
-  },
-  {
-    id: "improve",
-    title: "بازبینی محتوای درسی",
-    desc: "ساختار و کیفیت محتوایتان را بازبینی کنید.",
-    icon: Sparkles,
-    color: "purple",
-    label: "",
-  },
-]
-export const courses = [
-  {
-    id: "ai-teachers",
-    title: "هوش مصنوعی؛ دستیار جدید شما در کلاس",
-    category: "شروع مسیر",
-    sessions: 6,
-    color: "purple",
-    subtitle: "AI FOR EDUCATORS",
-    image: assetUrl("/images/course-ai.jpg"),
-  },
-  {
-    id: "creative-content",
-    title: "خلق محتوای آموزشی با هوش مصنوعی",
-    category: "تولید محتوا",
-    sessions: 5,
-    color: "green",
-    subtitle: "CREATE. TEACH. INSPIRE.",
-    image: assetUrl("/images/course-content.jpg"),
-  },
-  {
-    id: "prompting",
-    title: "هنر گفت‌وگو با هوش مصنوعی",
-    category: "مهارت‌های کاربردی",
-    sessions: 4,
-    color: "orange",
-    subtitle: "THE ART OF PROMPTING",
-    image: assetUrl("/images/course-growth.jpg"),
-  },
-]
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Menvio، داشبورد">
@@ -172,7 +97,7 @@ export function SectionHeading({
     </div>
   )
 }
-export function ToolCard({ tool }: { tool: typeof tools[number] }) {
+export function ToolCard({ tool }: { tool: Tool }) {
   const Icon = tool.icon
   return (
     <Link to={`/tools/${tool.id}`} className="tool-card">
@@ -195,7 +120,7 @@ export function ToolCard({ tool }: { tool: typeof tools[number] }) {
     </Link>
   )
 }
-export function CourseCard({ course }: { course: typeof courses[number] }) {
+export function CourseCard({ course }: { course: Course }) {
   return (
     <Link to={`/courses/${course.id}`} className="course-card">
       <div className={`course-art ${course.color}`}>
@@ -212,7 +137,7 @@ export function CourseCard({ course }: { course: typeof courses[number] }) {
           )}
         </div>
         <span className="course-art-bottom">
-          SMART TEACHER ACADEMY <span>↗</span>
+          MENVIO ACADEMY <span>↗</span>
         </span>
       </div>
       <div className="course-info">
@@ -301,6 +226,7 @@ export default function Workspace() {
   const [query, setQuery] = useState("")
   const location = useLocation()
   const navigate = useNavigate()
+  const results = searchIndex(buildSearchIndex(saved), query)
   useEffect(() => {
     setMobile(false)
     setDialog(null)
@@ -494,43 +420,32 @@ export default function Workspace() {
               <Search size={19} />
               <input
                 autoFocus
-                placeholder="ابزار، مسیر یادگیری یا صفحه..."
+                placeholder="ابزار، مسیر یادگیری، مقاله یا محتوای من..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
             <div className="search-results">
-              {[
-                ...tools.map((t) => ({
-                  title: t.title,
-                  path: `/tools/${t.id}`,
-                })),
-                ...nav.map((n) => ({ title: n.label, path: n.to })),
-                { title: "مجله منویو", path: "/blog" },
-              ]
-                .filter((item) => matchesQuery(item.title, query))
-                .map((item) => (
-                  <button
-                    key={item.path + item.title}
-                    onClick={() => {
-                      navigate(item.path)
-                      setDialog(null)
-                    }}
-                  >
+              {results.map((item) => (
+                <button
+                  key={item.path + item.title}
+                  onClick={() => {
+                    navigate(item.path)
+                    setDialog(null)
+                  }}
+                >
+                  <span>
                     {item.title}
-                    <ArrowLeft size={16} />
-                  </button>
-                ))}
-              {query &&
-                ![
-                  ...tools.map((t) => t.title),
-                  ...nav.map((n) => n.label),
-                  "مجله منویو",
-                ].some((t) => matchesQuery(t, query)) && (
-                  <div className="empty-state">
-                    نتیجه‌ای پیدا نشد. عبارت کوتاه‌تری را امتحان کنید.
-                  </div>
-                )}
+                    <small>{item.hint}</small>
+                  </span>
+                  <ArrowLeft size={16} />
+                </button>
+              ))}
+              {query.trim() && !results.length && (
+                <div className="empty-state">
+                  نتیجه‌ای پیدا نشد. عبارت کوتاه‌تری را امتحان کنید.
+                </div>
+              )}
             </div>
           </Modal>
         )}
