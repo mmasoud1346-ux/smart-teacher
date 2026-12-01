@@ -165,10 +165,16 @@ export default function AuthPage() {
           <br />
           آغاز یادگیری‌های بزرگ.
         </h2>
-        <img
-          src={assetUrl("/images/learning-book.png")}
-          alt="کتاب باز؛ نماد یادگیری و خلق ایده"
-        />
+        <picture>
+          <source srcSet={assetUrl("/images/learning-book.webp")} type="image/webp" />
+          <img
+            src={assetUrl("/images/learning-book.png")}
+            alt="کتاب باز؛ نماد یادگیری و خلق ایده"
+            width={760}
+            height={760}
+            decoding="async"
+          />
+        </picture>
         <p>
           تو الهام‌بخش کلاس هستی.
           <br />

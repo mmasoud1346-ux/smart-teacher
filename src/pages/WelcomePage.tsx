@@ -50,10 +50,17 @@ export default function WelcomePage() {
             پیش‌نمایش تعاملی؛ بدون ثبت‌نام و بدون ارسال داده به مدل AI
           </span>
           <div className="product-preview">
-            <img
-              src={assetUrl("/images/arsha-poster.png")}
-              alt="پوستر اصلی؛ موج‌های ایده و خلاقیت در فضای شیشه‌ای"
-            />
+            <picture>
+              <source srcSet={assetUrl("/images/arsha-poster.webp")} type="image/webp" />
+              <img
+                src={assetUrl("/images/arsha-poster.png")}
+                alt="پوستر اصلی؛ موج‌های ایده و خلاقیت در فضای شیشه‌ای"
+                width={1280}
+                height={720}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
             <div>
               <span>
                 <BookOpen size={24} />

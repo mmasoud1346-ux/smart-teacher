@@ -544,10 +544,17 @@ export function Dashboard() {
           </small>
         </div>
         <div className="hero-visual">
-          <img
-            src={assetUrl("/images/learning-book.png")}
-            alt="کتاب باز با حلقه‌ای از ایده‌ها؛ تصویر اختصاصی منویو"
-          />
+          <picture>
+            <source srcSet={assetUrl("/images/learning-book.webp")} type="image/webp" />
+            <img
+              src={assetUrl("/images/learning-book.png")}
+              alt="کتاب باز با حلقه‌ای از ایده‌ها؛ تصویر اختصاصی منویو"
+              width={760}
+              height={760}
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
           <span className="floating-label top">
             <span className="icon-tile green">
               <Check size={17} />
