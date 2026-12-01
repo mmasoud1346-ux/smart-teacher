@@ -32,6 +32,7 @@ import {
   useWorkspace,
 } from "../App"
 import { articles } from "../data/articles"
+import { toolCategories } from "../data/catalog"
 import { matchesQuery, safeFilename, scrollToId, uid } from "../utils"
 import { aiEnabled, aiErrorMessage, generateWithAi } from "../ai"
 
@@ -106,11 +107,8 @@ export default function SectionPage({ section }: { section: Section }) {
   const c = copy[section]
   const filteredTools = tools.filter(
     (t) =>
-      matchesQuery(t.title, query) &&
-      (filter === "همه" ||
-        (filter === "تولید محتوا"
-          ? ["content", "improve"].includes(t.id)
-          : !["content", "improve"].includes(t.id))),
+      matchesQuery(t.title + " " + t.desc, query) &&
+      (filter === "همه" || t.category === filter),
   )
   const templates = [
     {
@@ -129,6 +127,23 @@ export default function SectionPage({ section }: { section: Section }) {
       body: "نقش: به‌عنوان یک طراح آموزشی کمک کن.\nمخاطب: سن، پایه، دانش قبلی و نیازها را مشخص کنید.\nهدف: یک نتیجه قابل مشاهده تعیین کنید.\nزمینه: زمان، ابزارهای در دسترس و اندازه کلاس.\nخروجی: ساختار، تعداد بخش‌ها و طول مورد نظر.\nکنترل کیفیت: ابهام‌ها را بپرس و منابع نامطمئن را مشخص کن.\nاطلاعات شناسایی دانش‌آموزان را وارد نکنید.",
     },
   ]
+  const visibleArticles = articles.filter(
+    (a) =>
+      (filter === "همه" || a.category === filter) &&
+      matchesQuery(a.title + " " + a.intro, query),
+  )
+  const visibleSaved = saved.filter((i) => matchesQuery(i.title, query))
+  const visibleTemplates = templates.filter((t) => matchesQuery(t.title, query))
+  const filterCount =
+    section === "tools"
+      ? filteredTools.length
+      : section === "blog"
+        ? visibleArticles.length
+        : filter === "قالب‌های آماده"
+          ? visibleTemplates.length
+          : filter === "محتوای من"
+            ? visibleSaved.length
+            : visibleTemplates.length + visibleSaved.length
   return (
     <>
       <div className="page-heading">
@@ -138,12 +153,12 @@ export default function SectionPage({ section }: { section: Section }) {
       </div>
       {["tools", "blog", "resources"].includes(section) && (
         <div className="filter-bar">
-          <div className="filter-tabs" aria-label="دسته‌بندی">
+          <div className="filter-tabs" role="group" aria-label="دسته‌بندی">
             {(section === "blog"
               ? ["همه", "آینده آموزش", "راهنمای عملی", "ارزشیابی"]
               : section === "resources"
                 ? ["همه", "قالب‌های آماده", "محتوای من"]
-                : ["همه", "طراحی آموزش", "تولید محتوا"]
+                : ["همه", ...toolCategories]
             ).map((tab) => (
               <button
                 key={tab}
@@ -155,6 +170,10 @@ export default function SectionPage({ section }: { section: Section }) {
               </button>
             ))}
           </div>
+          <span className="filter-count" aria-live="polite">
+            {fa(filterCount)}{" "}
+            {section === "blog" ? "مقاله" : section === "tools" ? "ابزار" : "مورد"}
+          </span>
           <label className="search-field">
             <Search size={17} />
             <input
@@ -205,47 +224,43 @@ export default function SectionPage({ section }: { section: Section }) {
           </div>
         </>
       )}
-      {(section === "resources" || section === "history") && (
+      {section === "resources" && (
         <>
-          {section === "resources" && filter !== "محتوای من" && (
+          {filter !== "محتوای من" && (
             <section>
               <SectionHeading
                 title="برای شروع، از یک قالب کمک بگیر"
                 subtitle="فایل‌های متنی واقعی، قابل ویرایش در هر ویرایشگر."
               />
               <div className="templates-grid">
-                {templates
-                  .filter((t) => matchesQuery(t.title, query))
-                  .map((t) => (
-                    <article className="template-card panel" key={t.title}>
-                      <span className="icon-tile brand">
-                        <FileText />
-                      </span>
-                      <span className="eyebrow">{t.type} · TXT</span>
-                      <h3>{t.title}</h3>
-                      <button
-                        className="text-link"
-                        onClick={() => downloadText(t.title, t.body)}
-                      >
-                        دریافت قالب
-                        <Download size={16} />
-                      </button>
-                    </article>
-                  ))}
+                {visibleTemplates.map((t) => (
+                  <article className="template-card panel" key={t.title}>
+                    <span className="icon-tile brand">
+                      <FileText />
+                    </span>
+                    <span className="eyebrow">{t.type} · TXT</span>
+                    <h3>{t.title}</h3>
+                    <button
+                      className="text-link"
+                      onClick={() => downloadText(t.title, t.body)}
+                    >
+                      دریافت قالب
+                      <Download size={16} />
+                    </button>
+                  </article>
+                ))}
               </div>
             </section>
           )}
           {filter !== "قالب‌های آماده" && (
             <section className="saved-section">
               <SectionHeading
-                title={
-                  section === "history" ? "محتوای نگه‌داری‌شده" : "محتوای من"
-                }
+                title="محتوای من"
                 subtitle="فقط در همین نشست مرورگر؛ برای نگه‌داری دائمی، فایل را دانلود کنید."
                 to="/tools"
                 action="محتوای جدید"
               />
-              {!saved.filter((i) => matchesQuery(i.title, query)).length ? (
+              {!visibleSaved.length ? (
                 <Empty
                   title="هنوز محتوایی اینجا نیست"
                   text="از ابزارهای هوشمند یک نمونه بسازید و به کتابخانه اضافه کنید."
@@ -259,53 +274,100 @@ export default function SectionPage({ section }: { section: Section }) {
                     <span>تاریخ</span>
                     <span>عملیات</span>
                   </div>
-                  {saved
-                    .filter((i) => matchesQuery(i.title, query))
-                    .map((item) => (
-                      <div className="table-row" key={item.id}>
+                  {visibleSaved.map((item) => (
+                    <div className="table-row" key={item.id}>
+                      <button
+                        className="table-title"
+                        onClick={() => setSelected(item.id)}
+                      >
+                        <FileText size={18} />
+                        {item.title}
+                      </button>
+                      <span className="badge neutral">{item.type}</span>
+                      <small>{item.date}</small>
+                      <span className="row-actions">
                         <button
-                          className="table-title"
-                          onClick={() => setSelected(item.id)}
+                          className="icon-button"
+                          aria-label={`دانلود ${item.title}`}
+                          onClick={() => downloadText(item.title, item.body)}
                         >
-                          <FileText size={18} />
-                          {item.title}
+                          <Download size={17} />
                         </button>
-                        <span className="badge neutral">{item.type}</span>
-                        <small>{item.date}</small>
-                        <span className="row-actions">
-                          <button
-                            className="icon-button"
-                            aria-label={`دانلود ${item.title}`}
-                            onClick={() => downloadText(item.title, item.body)}
-                          >
-                            <Download size={17} />
-                          </button>
-                          <button
-                            className="icon-button danger"
-                            aria-label={`حذف ${item.title}`}
-                            onClick={() => setSelected(`delete:${item.id}`)}
-                          >
-                            <Trash2 size={17} />
-                          </button>
-                        </span>
-                      </div>
-                    ))}
+                        <button
+                          className="icon-button danger"
+                          aria-label={`حذف ${item.title}`}
+                          onClick={() => setSelected(`delete:${item.id}`)}
+                        >
+                          <Trash2 size={17} />
+                        </button>
+                      </span>
+                    </div>
+                  ))}
                 </div>
               )}
             </section>
           )}
         </>
       )}
+      {section === "history" && (
+        <section className="activity-section">
+          <SectionHeading
+            title="فعالیت‌های این نشست"
+            subtitle="هر محتوا با زمان ساخت؛ ترتیب زمانی از تازه به قدیم."
+            to="/tools"
+            action="محتوای جدید"
+          />
+          {!visibleSaved.length ? (
+            <Empty
+              title="هنوز فعالیتی ثبت نشده"
+              text="هر محتوایی که بسازید و نگه دارید، اینجا با ترتیب زمانی فهرست می‌شود."
+              link
+            />
+          ) : (
+            <ol className="activity-timeline">
+              {visibleSaved.map((item) => (
+                <li className="activity-item" key={item.id}>
+                  <span className="activity-node" aria-hidden="true">
+                    <FileText size={15} />
+                  </span>
+                  <div className="activity-body">
+                    <div className="activity-head">
+                      <button
+                        className="activity-title"
+                        onClick={() => setSelected(item.id)}
+                      >
+                        {item.title}
+                      </button>
+                      <span className="badge neutral">{item.type}</span>
+                    </div>
+                    <small className="activity-date">{item.date}</small>
+                    <div className="activity-actions">
+                      <button
+                        className="text-link"
+                        onClick={() => downloadText(item.title, item.body)}
+                      >
+                        <Download size={15} />
+                        دانلود
+                      </button>
+                      <button
+                        className="text-link danger"
+                        onClick={() => setSelected(`delete:${item.id}`)}
+                      >
+                        <Trash2 size={15} />
+                        حذف
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
       {section === "blog" && (
         <>
           <div className="articles-grid">
-            {articles
-              .filter(
-                (a) =>
-                  (filter === "همه" || a.category === filter) &&
-                  matchesQuery(a.title + " " + a.intro, query),
-              )
-              .map((a, index) => (
+            {visibleArticles.map((a, index) => (
                 <Link
                   className={`article-card ${
                     index === 0 && filter === "همه" && !query ? "featured" : ""
@@ -338,11 +400,7 @@ export default function SectionPage({ section }: { section: Section }) {
                 </Link>
               ))}
           </div>
-          {!articles.some(
-            (a) =>
-              (filter === "همه" || a.category === filter) &&
-              matchesQuery(a.title + " " + a.intro, query),
-          ) && <Empty />}
+          {!visibleArticles.length && <Empty />}
         </>
       )}
       {section === "settings" && <SettingsForm />}
@@ -451,6 +509,19 @@ export function buildSample(
   )
 }
 
+/**
+ * Ready-made topics lower the blank-page cost of the first run without
+ * pretending to be model output: the teacher still edits every field.
+ */
+const topicExamples: Record<string, string[]> = {
+  lesson: ["چرخه آب و نقش آن در طبیعت", "کسرهای مساوی", "انرژی‌های تجدیدپذیر"],
+  content: ["مقدمه‌ای بر فتوسنتز", "نقشه‌خوانی برای پایه ششم", "قصه‌نویسی خلاق"],
+  quiz: ["آزمون فصل جریان الکتریکی", "درک مطلب متن ادبی", "اعداد اعشاری"],
+  exercise: ["تمرین‌های تنوع زیستی", "نوشتن نامه رسمی", "مساحت شکل‌های مرکب"],
+  project: ["پروژه صرفه‌جویی آب مدرسه", "طراحی بازی آموزشی", "کاوش اقلیم محلی"],
+  improve: ["بازبینی طرح درس نور", "بهبود آزمون ریاضی", "ویرایش محتوای تاریخ"],
+}
+
 export function ToolPage() {
   const { toolId } = useParams()
   const tool = tools.find((t) => t.id === toolId)
@@ -469,6 +540,7 @@ export function ToolPage() {
   const [useAi, setUseAi] = useState(false)
   const generationTimer = useRef<number | undefined>(undefined)
   const abortRef = useRef<AbortController | null>(null)
+  const resultRef = useRef<HTMLElement>(null)
   useEffect(() => {
     setTopic("")
     setObjective("")
@@ -482,7 +554,21 @@ export function ToolPage() {
       abortRef.current?.abort()
     }
   }, [toolId])
+  // On a phone the editor sits below the form, so a finished result would
+  // otherwise appear off-screen with no sign that anything happened.
+  useEffect(() => {
+    if (status === "ready") {
+      resultRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" })
+    }
+  }, [status])
   if (!tool) return <SectionPage section="not-found" />
+  const resetForm = () => {
+    setTopic("")
+    setObjective("")
+    setResult("")
+    setStatus("idle")
+    setError("")
+  }
   const Icon = tool.icon
   const start = async () => {
     if (topic.trim().length < 3) {
@@ -586,7 +672,25 @@ export function ToolPage() {
               placeholder="مثلاً: چرخه آب و نقش آن در طبیعت"
               rows={3}
             />
+            <span className="field-counter">
+              {fa(topic.length)} از ۵۰۰ نویسه
+            </span>
           </label>
+          <div className="example-chips" role="group" aria-label="نمونه موضوع">
+            <span>شروع سریع:</span>
+            {(topicExamples[tool.id] ?? []).map((example) => (
+              <button
+                type="button"
+                key={example}
+                onClick={() => {
+                  setTopic(example)
+                  setError("")
+                }}
+              >
+                {example}
+              </button>
+            ))}
+          </div>
           {error && (
             <p className="field-error" id="topic-error" role="alert">
               {error}
@@ -629,24 +733,36 @@ export function ToolPage() {
           <p className="form-note">
             اطلاعات شخصی یا محرمانه دانش‌آموزان را وارد نکنید.
           </p>
-          <button
-            className="button primary full"
-            disabled={status === "loading"}
-          >
-            {status === "loading" ? (
-              <>
-                <LoaderCircle size={17} className="spinner" />
-                آماده‌سازی الگو...
-              </>
-            ) : (
-              <>
-                <Sparkles size={17} />
-                {result ? "ساخت نمونه تازه" : "ساخت نمونه قابل ویرایش"}
-              </>
+          <div className="form-actions">
+            <button
+              className="button primary"
+              disabled={status === "loading"}
+            >
+              {status === "loading" ? (
+                <>
+                  <LoaderCircle size={17} className="spinner" />
+                  آماده‌سازی الگو...
+                </>
+              ) : (
+                <>
+                  <Sparkles size={17} />
+                  {result ? "ساخت نمونه تازه" : "ساخت نمونه قابل ویرایش"}
+                </>
+              )}
+            </button>
+            {(topic || objective || result) && (
+              <button
+                type="button"
+                className="button secondary"
+                onClick={resetForm}
+              >
+                پاک کردن
+              </button>
             )}
-          </button>
+          </div>
         </form>
         <section
+          ref={resultRef}
           className="panel result-panel"
           aria-live="polite"
           aria-busy={status === "loading"}
@@ -667,6 +783,11 @@ export function ToolPage() {
                 {useAi
                   ? "پاسخ هوش مصنوعی آماده است؛ صحت علمی آن را بررسی و ویرایش کنید."
                   : "نمونه آماده است؛ با نگاه تخصصی خودت کاملش کن."}
+              </div>
+              <div className="result-meta">
+                <span>{level}</span>
+                <span>{duration} دقیقه</span>
+                {objective.trim() && <span>هدف یادگیری ثبت شد</span>}
               </div>
               <label className="sr-only" htmlFor="editable-result">
                 ویرایش خروجی
@@ -751,12 +872,33 @@ export function ToolPage() {
 function SettingsForm() {
   const { notify } = useWorkspace()
   const [name, setName] = useState("مدرس مهمان")
+  const [activeSection, setActiveSection] = useState("profile")
+  // The menu used to highlight the first item forever; it now follows the
+  // section that is actually on screen.
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return
+    const targets = ["profile", "preferences"]
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el))
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+        if (visible) setActiveSection(visible.target.id)
+      },
+      { rootMargin: "-15% 0px -55% 0px", threshold: [0.15, 0.5, 1] },
+    )
+    targets.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
   return (
     <div className="settings-layout">
-      <nav className="settings-menu">
+      <nav className="settings-menu" aria-label="بخش‌های تنظیمات">
         <a
           href="#profile"
-          className="active"
+          className={activeSection === "profile" ? "active" : ""}
+          aria-current={activeSection === "profile" ? "true" : undefined}
           onClick={(e) => {
             e.preventDefault()
             scrollToId("profile")
@@ -766,6 +908,8 @@ function SettingsForm() {
         </a>
         <a
           href="#preferences"
+          className={activeSection === "preferences" ? "active" : ""}
+          aria-current={activeSection === "preferences" ? "true" : undefined}
           onClick={(e) => {
             e.preventDefault()
             scrollToId("preferences")
@@ -864,15 +1008,17 @@ function Pricing() {
   const [annual, setAnnual] = useState(false)
   return (
     <>
-      <div className="pricing-toggle">
+      <div className="pricing-toggle" role="group" aria-label="دوره پرداخت">
         <button
           className={!annual ? "active" : ""}
+          aria-pressed={!annual}
           onClick={() => setAnnual(false)}
         >
           ماهانه
         </button>
         <button
           className={annual ? "active" : ""}
+          aria-pressed={annual}
           onClick={() => setAnnual(true)}
         >
           سالانه <span>۲ ماه هدیه</span>
