@@ -17,7 +17,7 @@
 npm ci
 npm run dev        # محیط توسعه
 npm run typecheck  # بررسی نوع‌ها
-npm test           # ۳۹ تست واحد
+npm test           # ۴۸ تست واحد
 npm run build      # typecheck + vite build + جانشینی مسیر پایه در 404.html
 ```
 

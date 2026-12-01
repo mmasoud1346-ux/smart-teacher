@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 
 const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
 const rootStart = css.indexOf(':root {')
-const rootBlock = css.slice(rootStart, css.indexOf('\n}', rootStart))
+const rootEnd = css.indexOf('\n}\n', rootStart) + 3
+const rootBlock = css.slice(rootStart, rootEnd)
 const declared = new Map([...rootBlock.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(match => [match[1], match[2].trim()]))
 const used = new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map(match => match[1]))
 
@@ -72,6 +73,14 @@ test('the identity keeps blue as the only interactive accent', () => {
   assert.ok(contrast(resolveHex('--on-navy-muted'), resolveHex('--navy')) >= 4.5, 'muted text on navy')
   assert.ok(contrast(resolveHex('--danger'), resolveHex('--danger-soft')) >= 4.5, 'error text on error tint')
   assert.ok(contrast(resolveHex('--success'), resolveHex('--success-soft')) >= 4.5, 'success text on success tint')
+  assert.ok(contrast(resolveHex('--warning'), resolveHex('--warning-soft')) >= 4.5, 'warning text on warning tint')
+})
+
+test('colours are declared only in the token block', () => {
+  const outsideTokens = css.slice(0, rootStart) + css.slice(rootEnd)
+  const raw = [...outsideTokens.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map(match => match[0])
+  assert.deepEqual(raw, [], 'component rules must use var(--token), never a raw colour')
+  assert.ok(!/background:\s*white\b/.test(outsideTokens), 'use var(--surface) instead of the white keyword')
 })
 
 test('every token is declared once and every token is used', () => {
