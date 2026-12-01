@@ -2,6 +2,7 @@ import { Link } from "react-router"
 import { ArrowLeft, BookOpen, Check, ShieldCheck, Sparkles } from "lucide-react"
 import { Brand, ToolCard, tools } from "../App"
 import { assetUrl } from "../assets"
+import { scrollToId } from "../utils"
 
 export default function WelcomePage() {
   return (
@@ -9,8 +10,8 @@ export default function WelcomePage() {
       <header className="welcome-header">
         <Brand />
         <nav>
-          <a href="#capabilities">قابلیت‌ها</a>
-          <a href="#how">چطور کار می‌کند؟</a>
+          <a href="#capabilities" onClick={(e) => { e.preventDefault(); scrollToId("capabilities") }}>قابلیت‌ها</a>
+          <a href="#how" onClick={(e) => { e.preventDefault(); scrollToId("how") }}>چطور کار می‌کند؟</a>
           <Link to="/blog">مجله</Link>
           <Link to="/pricing">پلن‌ها</Link>
           <Link to="/login">ورود / ثبت‌نام</Link>

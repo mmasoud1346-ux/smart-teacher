@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Menvio | در حال انتقال</title>
+    <script>
+      // GitHub Pages serves this file for unknown paths such as
+      // /smart-teacher/tools. The app uses hash routes, so map the path to one
+      // instead of showing the platform 404 page.
+      (function () {
+        var base = "/smart-teacher/";
+        var path = window.location.pathname;
+        var rest = path.indexOf(base) === 0 ? path.slice(base.length) : path.replace(/^\/+/, "");
+        rest = rest.replace(/^\/+|\/+$/g, "");
+        window.location.replace(base + (rest ? "#/" + rest : "#/") + window.location.search);
+      })();
+    </script>
+  </head>
+  <body>
+    <p>در حال انتقال به منویو… <a href="/smart-teacher/">ادامه</a></p>
+  </body>
+</html>

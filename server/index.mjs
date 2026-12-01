@@ -30,9 +30,19 @@ const TASKS = {
   lesson: 'یک طرح درس کامل با هدف قابل سنجش، مراحل زمان‌بندی‌شده، تمرین و ارزیابی بنویس.',
   quiz: 'یک برگه آزمون همراه با راهنمای تصحیح و امتیاز هر سؤال بنویس.',
   content: 'یک چارچوب جزوه یا اسلاید آموزشی با بخش‌های مشخص بنویس.',
+  exercise: 'یک تمرین سه‌سطحی همراه با معیار بازخورد و سنجش یادگیری بنویس.',
+  project: 'یک پروژه آموزشی کوتاه با مراحل، نقش‌ها و روبریک ارزیابی بنویس.',
+  improve: 'محتوای داده‌شده را از نظر هم‌راستایی با هدف، صحت، بار شناختی و دسترس‌پذیری بررسی کن و نسخهٔ بهبودیافته بده.',
   video: 'یک سناریوی ویدیوی آموزشی با پلان‌ها و متن گفتار بنویس. فایل ویدیو تولید نکن.',
   analysis: 'متن را از نظر ساختار آموزشی، وضوح هدف، وجود مثال و تمرین و ارزیابی بررسی کن و پیشنهاد اصلاح بده.',
   marketing: 'یک برنامه محتوایی و بازاریابی برای مدرس بنویس، بدون وعده درآمد یا نتیجه تضمینی.',
+}
+
+/** Persian and Arabic-Indic digits must become Latin before validation. */
+function toLatinDigits(value) {
+  return String(value ?? '')
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
 }
 
 const buckets = new Map()
@@ -100,19 +110,21 @@ function validate(input) {
   if (!topic) return 'موضوع یا متن را وارد کنید.'
   if (topic.length > MAX_TOPIC_CHARS) return 'متن بیش از حد طولانی است.'
   const audience = typeof input.audience === 'string' ? input.audience.trim().slice(0, 120) : ''
-  const duration = Number(input.duration)
+  const objective = typeof input.objective === 'string' ? input.objective.trim().slice(0, 300) : ''
+  const duration = Number(toLatinDigits(input.duration))
   if (!Number.isInteger(duration) || duration < 10 || duration > 180) return 'زمان باید بین ۱۰ تا ۱۸۰ دقیقه باشد.'
-  return { task, topic, audience, duration }
+  return { task, topic, audience, duration, objective }
 }
 
-function buildPrompt({ task, topic, audience, duration }) {
+function buildPrompt({ task, topic, audience, duration, objective }) {
   return [
     TASKS[task],
     `مخاطب: ${audience || 'یادگیرندگان عمومی'}`,
     `زمان جلسه: ${duration} دقیقه`,
+    objective ? `هدف یادگیری: ${objective}` : '',
     task === 'analysis' ? `متن برای بررسی:\n${topic}` : `موضوع:\n${topic}`,
     'پاسخ را فارسی، ساختارمند و آمادهٔ ویرایش توسط مدرس بنویس. اطلاعات شخصی یا دادهٔ دانش‌آموزان را درخواست نکن.',
-  ].join('\n\n')
+  ].filter(Boolean).join('\n\n')
 }
 
 async function callProvider(messages) {

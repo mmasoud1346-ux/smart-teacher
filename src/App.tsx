@@ -34,6 +34,7 @@ import {
   Zap,
 } from "lucide-react"
 import { assetUrl } from "./assets"
+import { matchesQuery, scrollToId } from "./utils"
 
 export type SavedContent = {
   id: string
@@ -348,7 +349,14 @@ export default function Workspace() {
       }}
     >
       <div className="workspace" dir="rtl">
-        <a href="#main" className="skip-link">
+        <a
+          href="#main"
+          className="skip-link"
+          onClick={(e) => {
+            e.preventDefault()
+            scrollToId("main")
+          }}
+        >
           رفتن به محتوای اصلی
         </a>
         {mobile && (
@@ -370,9 +378,9 @@ export default function Workspace() {
             </button>
           </div>
           <div className="workspace-switch">
-            <span className="workspace-icon">ا</span>
+            <span className="workspace-icon">م</span>
             <div>
-              <strong>فضای کار ارشا</strong>
+              <strong>فضای کار شما</strong>
               <small>حساب شخصی</small>
             </div>
             <span className="badge neutral">Starter</span>
@@ -416,9 +424,9 @@ export default function Workspace() {
               </Link>
             </div>
             <Link to="/settings" className="sidebar-profile">
-              <span className="avatar">ا</span>
+              <span className="avatar">م</span>
               <div>
-                <strong>ارشا احمدی</strong>
+                <strong>مدرس مهمان</strong>
                 <small>مدرس و خالق محتوا</small>
               </div>
               <ChevronLeft size={17} />
@@ -464,9 +472,9 @@ export default function Workspace() {
               <Link
                 className="avatar small"
                 to="/settings"
-                aria-label="حساب ارشا احمدی"
+                aria-label="حساب کاربری"
               >
-                ا
+                م
               </Link>
             </div>
           </header>
@@ -500,7 +508,7 @@ export default function Workspace() {
                 ...nav.map((n) => ({ title: n.label, path: n.to })),
                 { title: "مجله منویو", path: "/blog" },
               ]
-                .filter((item) => item.title.includes(query))
+                .filter((item) => matchesQuery(item.title, query))
                 .map((item) => (
                   <button
                     key={item.path + item.title}
@@ -518,7 +526,7 @@ export default function Workspace() {
                   ...tools.map((t) => t.title),
                   ...nav.map((n) => n.label),
                   "مجله منویو",
-                ].some((t) => t.includes(query)) && (
+                ].some((t) => matchesQuery(t, query)) && (
                   <div className="empty-state">
                     نتیجه‌ای پیدا نشد. عبارت کوتاه‌تری را امتحان کنید.
                   </div>
@@ -557,7 +565,7 @@ export function Dashboard() {
         <div>
           <div className="eyebrow">هر روز، فرصتی برای بهتر آموزش دادن</div>
           <h1>
-            سلام ارشا، به فضای خودت خوش اومدی
+            سلام، به فضای خودت خوش اومدی
             <span className="greeting-dot">.</span>
           </h1>
           <p>

@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router"
 import { ArrowLeft, ArrowRight, BookOpen, Clock3, Sparkles } from "lucide-react"
 import { articles } from "../data/articles"
+import { scrollToId } from "../utils"
 import SectionPage from "./SectionPage"
 
 export default function ArticlePage() {
@@ -43,7 +44,14 @@ export default function ArticlePage() {
         <aside className="article-toc">
           <strong>در این مقاله می‌خوانید</strong>
           {article.sections.map((s, i) => (
-            <a href={`#part-${i}`} key={s.title}>
+            <a
+              href={`#part-${i}`}
+              key={s.title}
+              onClick={(e) => {
+                e.preventDefault()
+                scrollToId(`part-${i}`)
+              }}
+            >
               {s.title}
             </a>
           ))}

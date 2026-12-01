@@ -53,3 +53,24 @@ test('product is branded Menvio everywhere users can see it', async () => {
     assert.ok(!source.includes('اسمارت‌تیچر'), `stale brand in ${page}`)
   }
 })
+
+test('in-page anchors never replace the hash route', async () => {
+  const { readFileSync } = await import('node:fs')
+  const files = ['App.tsx', 'pages/SectionPage.tsx', 'pages/WelcomePage.tsx', 'pages/ArticlePage.tsx']
+  for (const file of files) {
+    const source = readFileSync(new URL(file, new URL('./', import.meta.url)), 'utf8')
+    const anchors = [...source.matchAll(/<a\b[^>]*href="#[^"]*"[^>]*>/g)].map(m => m[0])
+    for (const anchor of anchors) {
+      assert.ok(anchor.includes('onClick'), `anchor without scroll handler in ${file}: ${anchor.slice(0, 80)}`)
+    }
+  }
+})
+
+test('no package is installed without a consumer', async () => {
+  const { readFileSync } = await import('node:fs')
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  const deps = { ...pkg.dependencies, ...pkg.devDependencies }
+  for (const unused of ['react-test-renderer', '@types/react-test-renderer']) {
+    assert.equal(deps[unused], undefined, `${unused} is not used by any test`)
+  }
+})

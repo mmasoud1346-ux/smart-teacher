@@ -32,6 +32,8 @@ import {
   useWorkspace,
 } from "../App"
 import { articles } from "../data/articles"
+import { matchesQuery, safeFilename, scrollToId, uid } from "../utils"
+import { aiEnabled, generateWithAi } from "../ai"
 
 export type Section = "tools" | "courses" | "resources" | "blog" | "history" | "settings" | "pricing" | "help" | "not-found"
 const copy: Record<Section, [string, string, string]> = {
@@ -87,7 +89,7 @@ export function downloadText(title: string, text: string) {
   )
   const a = document.createElement("a")
   a.href = url
-  a.download = `${title}.txt`
+  a.download = `${safeFilename(title)}.txt`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
@@ -104,7 +106,7 @@ export default function SectionPage({ section }: { section: Section }) {
   const c = copy[section]
   const filteredTools = tools.filter(
     (t) =>
-      t.title.includes(query) &&
+      matchesQuery(t.title, query) &&
       (filter === "همه" ||
         (filter === "تولید محتوا"
           ? ["content", "improve"].includes(t.id)
@@ -213,7 +215,7 @@ export default function SectionPage({ section }: { section: Section }) {
               />
               <div className="templates-grid">
                 {templates
-                  .filter((t) => t.title.includes(query))
+                  .filter((t) => matchesQuery(t.title, query))
                   .map((t) => (
                     <article className="template-card panel" key={t.title}>
                       <span className="icon-tile purple">
@@ -243,7 +245,7 @@ export default function SectionPage({ section }: { section: Section }) {
                 to="/tools"
                 action="محتوای جدید"
               />
-              {!saved.filter((i) => i.title.includes(query)).length ? (
+              {!saved.filter((i) => matchesQuery(i.title, query)).length ? (
                 <Empty
                   title="هنوز محتوایی اینجا نیست"
                   text="از ابزارهای هوشمند یک نمونه بسازید و به کتابخانه اضافه کنید."
@@ -258,7 +260,7 @@ export default function SectionPage({ section }: { section: Section }) {
                     <span>عملیات</span>
                   </div>
                   {saved
-                    .filter((i) => i.title.includes(query))
+                    .filter((i) => matchesQuery(i.title, query))
                     .map((item) => (
                       <div className="table-row" key={item.id}>
                         <button
@@ -301,7 +303,7 @@ export default function SectionPage({ section }: { section: Section }) {
               .filter(
                 (a) =>
                   (filter === "همه" || a.category === filter) &&
-                  (a.title + a.intro).includes(query),
+                  matchesQuery(a.title + " " + a.intro, query),
               )
               .map((a, index) => (
                 <Link
@@ -339,7 +341,7 @@ export default function SectionPage({ section }: { section: Section }) {
           {!articles.some(
             (a) =>
               (filter === "همه" || a.category === filter) &&
-              (a.title + a.intro).includes(query),
+              matchesQuery(a.title + " " + a.intro, query),
           ) && <Empty />}
         </>
       )}
@@ -462,6 +464,7 @@ export function ToolPage() {
   const [error, setError] = useState("")
   const [contentId, setContentId] = useState("")
   const [generatedTitle, setGeneratedTitle] = useState("")
+  const [useAi, setUseAi] = useState(aiEnabled)
   const generationTimer = useRef<number | undefined>(undefined)
   useEffect(() => {
     setTopic("")
@@ -473,6 +476,39 @@ export function ToolPage() {
   }, [toolId])
   if (!tool) return <SectionPage section="not-found" />
   const Icon = tool.icon
+  const start = async () => {
+    if (topic.trim().length < 3) {
+      setError("موضوع را با حداقل ۳ نویسه وارد کنید.")
+      return
+    }
+    setError("")
+    setStatus("loading")
+    if (!useAi) {
+      generationTimer.current = window.setTimeout(() => {
+        setResult(buildSample(tool.id, topic, level, duration, objective))
+        setGeneratedTitle(topic.trim())
+        setContentId(uid())
+        setStatus("ready")
+      }, 650)
+      return
+    }
+    try {
+      const text = await generateWithAi({
+        task: tool.id,
+        topic,
+        audience: level,
+        duration,
+        objective,
+      })
+      setResult(text)
+      setGeneratedTitle(topic.trim())
+      setContentId(uid())
+      setStatus("ready")
+    } catch (err) {
+      setStatus("idle")
+      setError((err as Error).message)
+    }
+  }
   return (
     <>
       <Link className="back-link" to="/tools">
@@ -488,31 +524,32 @@ export function ToolPage() {
       </div>
       <div className="info-banner">
         <ShieldCheck size={20} />
-        این ابزار به مدل AI متصل نیست. یک الگوی محلی با اطلاعات شما ساخته می‌شود؛
-        هیچ داده‌ای به سرویس خارجی ارسال نمی‌شود.
+        {useAi
+          ? "متن درخواست برای ساخت پیش‌نویس به سرویس هوش مصنوعی منویو ارسال می‌شود. اطلاعات شناسایی‌کنندهٔ دانش‌آموزان را وارد نکنید و خروجی را پیش از استفاده بررسی کنید."
+          : "این ابزار به مدل AI متصل نیست. یک الگوی محلی با اطلاعات شما ساخته می‌شود؛ هیچ داده‌ای به سرویس خارجی ارسال نمی‌شود."}
       </div>
       <div className="tool-workspace">
         <form
           className="panel tool-form"
           onSubmit={(e) => {
             e.preventDefault()
-            if (topic.trim().length < 3) {
-              setError("موضوع را با حداقل ۳ نویسه وارد کنید.")
-              return
-            }
-            setError("")
-            setStatus("loading")
-            generationTimer.current = window.setTimeout(() => {
-              setResult(buildSample(tool.id, topic, level, duration, objective))
-              setGeneratedTitle(topic.trim())
-              setContentId(crypto.randomUUID())
-              setStatus("ready")
-            }, 650)
+            void start()
           }}
         >
           <h2>
             <span className="step-number">۱</span>موضوع و تنظیمات
           </h2>
+          {aiEnabled && (
+            <label className="ai-toggle">
+              <input
+                type="checkbox"
+                checked={useAi}
+                disabled={status === "loading"}
+                onChange={(e) => setUseAi(e.target.checked)}
+              />
+              استفاده از هوش مصنوعی برای تولید متن
+            </label>
+          )}
           <label>
             موضوع آموزشی <span className="required">*</span>
             <textarea
@@ -597,14 +634,16 @@ export function ToolPage() {
           {status === "loading" ? (
             <div className="empty-state">
               <LoaderCircle className="spinner" size={32} />
-              <h3>در حال آماده‌سازی الگوی شما</h3>
-              <p>موضوع و تنظیمات در ساختار آموزشی قرار می‌گیرند.</p>
+              <h3>{useAi ? "در حال تولید با هوش مصنوعی" : "در حال آماده‌سازی الگوی شما"}</h3>
+              <p>{useAi ? "پاسخ سرویس معمولاً چند ثانیه طول می‌کشد." : "موضوع و تنظیمات در ساختار آموزشی قرار می‌گیرند."}</p>
             </div>
           ) : result ? (
             <>
               <div className="result-status">
                 <CheckCircle2 size={16} />
-                نمونه آماده است؛ با نگاه تخصصی خودت کاملش کن.
+                {useAi
+                  ? "پاسخ هوش مصنوعی آماده است؛ صحت علمی آن را بررسی و ویرایش کنید."
+                  : "نمونه آماده است؛ با نگاه تخصصی خودت کاملش کن."}
               </div>
               <label className="sr-only" htmlFor="editable-result">
                 ویرایش خروجی
@@ -688,14 +727,29 @@ export function ToolPage() {
 
 function SettingsForm() {
   const { notify } = useWorkspace()
-  const [name, setName] = useState("ارشا احمدی")
+  const [name, setName] = useState("مدرس مهمان")
   return (
     <div className="settings-layout">
       <nav className="settings-menu">
-        <a href="#profile" className="active">
+        <a
+          href="#profile"
+          className="active"
+          onClick={(e) => {
+            e.preventDefault()
+            scrollToId("profile")
+          }}
+        >
           اطلاعات شخصی
         </a>
-        <a href="#preferences">ترجیحات</a>
+        <a
+          href="#preferences"
+          onClick={(e) => {
+            e.preventDefault()
+            scrollToId("preferences")
+          }}
+        >
+          ترجیحات
+        </a>
         <Link to="/pricing">
           مدیریت اشتراک
           <ChevronLeft size={15} />
@@ -716,7 +770,7 @@ function SettingsForm() {
             subtitle="این فرم، نمونه رابط تنظیمات است و اطلاعاتی به سرور ارسال نمی‌کند."
           />
           <div className="profile-form-head">
-            <span className="avatar large">{name[0] || "ا"}</span>
+            <span className="avatar large">{name.trim()[0] || "م"}</span>
             <div>
               <strong>{name}</strong>
               <p>مدرس و خالق محتوای آموزشی</p>
@@ -738,7 +792,7 @@ function SettingsForm() {
                 dir="ltr"
                 type="email"
                 required
-                defaultValue="arsha@example.com"
+                defaultValue="guest@example.com"
               />
             </label>
             <label>

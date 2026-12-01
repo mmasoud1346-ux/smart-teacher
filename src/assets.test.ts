@@ -26,3 +26,30 @@ test('every self-hosted font weight referenced by the stylesheet exists', async 
   assert.ok(!css.includes('fonts.googleapis.com'), 'stylesheet must not depend on Google Fonts')
   assert.ok(!css.includes("'tailwindcss'"), 'unused Tailwind import should stay removed')
 })
+
+test('site files are published for GitHub Pages and stale configs are gone', async () => {
+  const { existsSync, readFileSync } = await import('node:fs')
+  assert.ok(existsSync(new URL('../public/404.html', import.meta.url)), '404.html fallback is required')
+  const fallback = readFileSync(new URL('../public/404.html', import.meta.url), 'utf8')
+  assert.ok(fallback.includes('#/'), 'fallback must map paths to a hash route')
+  assert.ok(!existsSync(new URL('../vercel.json', import.meta.url)), 'vercel.json is unused on GitHub Pages')
+  assert.ok(!existsSync(new URL('../public/_redirects', import.meta.url)), '_redirects is not read by GitHub Pages')
+})
+
+test('muted text meets WCAG AA contrast on white', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
+  const hex = css.match(/--muted:\s*(#[0-9a-fA-F]{6})/)?.[1]
+  assert.ok(hex, 'muted token must exist')
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+  const f = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  const ratio = 1.05 / (0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b) + 0.05)
+  assert.ok(ratio >= 4.5, `muted contrast ${ratio.toFixed(2)} below 4.5`)
+})
+
+test('closed mobile drawer is removed from the tab order', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
+  assert.match(css, /\.sidebar\s*\{[^}]*visibility:\s*hidden/)
+  assert.match(css, /\.sidebar\.open\s*\{[^}]*visibility:\s*visible/)
+})
