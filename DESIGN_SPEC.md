@@ -6,7 +6,7 @@ This is a Persian-first interactive design reference, not a connected SaaS servi
 ## Design audit and resolution
 - Replaced duplicated dashboard/section headers with one nested-route workspace.
 - Moved the left-side navigation to the right, matching the Persian reading direction.
-- Replaced competing blue gradients, heavy shadows and inconsistent typography with a calm violet identity and white/neutral surfaces.
+- Replaced the earlier violet identity and competing blue gradients with the approved Menvio palette: electric blue `#087BFF` for identity, deep navy `#101B35` for dark sections, light white `#F5F7FA` for the canvas, deep black `#080A0F` reserved for one floating surface, and electric red `#FF1738` for small accents only. Full reference: `DESIGN_SYSTEM.md`.
 - Removed unsubstantiated user counts, satisfaction claims, course availability, enrollment, video playback and payment-success simulations.
 - Replaced toast-only tool, article and download actions with real navigation, editable local outputs, full article bodies and downloadable text templates.
 - Added session library, activity list, destructive-action confirmation, no-results states, loading, disabled controls, and explicit integration limitations.
@@ -15,27 +15,36 @@ This is a Persian-first interactive design reference, not a connected SaaS servi
 ## Identity
 Promise: “تدریس تو، یک قدم هوشمندانه‌تر.”
 Tone: warm, clear, professional; informal encouragement on the dashboard, precise labels and limitations in workflows.
-Mark: offset violet tile with Lucide Sparkles; avoid robot and brain imagery.
+Mark: offset blue tile (`--brand`) with Lucide Sparkles in `--brand-line`; avoid robot and brain imagery. Wordmark sits in `--ink`, never in violet.
 
 ## Tokens
+The single source of truth is the `:root` block in `src/index.css`; every value below is a token there and nowhere re-declared. The complete list with roles lives in `DESIGN_SYSTEM.md`.
+
 | Token | Value | Role |
 |---|---|---|
-| `--brand` | `#7956b5` | Primary actions, active navigation |
-| `--brand-dark` | `#65449d` | Hover and emphasis |
-| `--brand-soft` | `#f0eafa` | Selected and supporting surfaces |
+| `--brand` | `#087bff` | Identity mark, icons, decoration (not text: 3.97:1) |
+| `--brand-strong` | `#0067d1` | Blue text, filled buttons, active links (5.44:1) |
+| `--brand-hover` | `#004f9e` | Hover and pressed blue |
+| `--brand-soft` | `#edf4ff` | Selected and supporting surfaces |
+| `--brand-line` | `#dceaff` | Blue borders and separators |
 | `--surface` | `#ffffff` | Cards and dialogs |
-| `--canvas` | `#f8f9fb` | Workspace background |
-| `--ink` | `#282635` | Core text |
-| `--muted` | `#888691` | Supporting text |
-| `--line` | `#eeedf2` | Neutral borders |
-| `--success` | `#428c75` | Positive state |
-| `--danger` | `#be495b` | Destructive/error state |
-| `--warning` | `#b77b32` | Caution |
-| `--info` | `#527da9` | Informational state |
+| `--canvas` | `#f5f7fa` | Workspace background |
+| `--navy` | `#101b35` | Dark sections and product preview |
+| `--navy-deep` | `#080a0f` | Deep black detail, floating toast only |
+| `--ink` | `#0d1526` | Core headings |
+| `--text` | `#24334f` | Body text |
+| `--text-muted` | `#4a5872` | Supporting text |
+| `--text-subtle` | `#5d6b85` | Lowest-contrast text allowed (AA floor) |
+| `--line` / `--line-strong` | `#e4e9f1` / `#d2dae6` | Neutral and input borders |
+| `--success` | `#0b6b4a` | Positive state |
+| `--danger` | `#c40d26` | Destructive/error state |
+| `--warning` | `#8a5a00` | Caution |
+| `--info` | `var(--brand-strong)` | Informational state |
+| `--accent` | `#ff1738` | Electric red, small accents only |
 
-Typography: Vazirmatn, loaded in `src/index.css`, weights 300–900. UI headings 18–27px, hero 31–47px, reading headings 20–21px, article body 14px/2.35–2.4. Supporting captions 8–11px, body 11–14px. Latin labels use the same coordinated family; brand and identifiers isolate LTR direction. All dynamic counts use `Intl.NumberFormat('fa-IR')`.
+Typography: Vazirmatn, loaded from `public/fonts` in `src/index.css`, weights 300–900. One scale for every screen: `--fs-2xs` 10px through `--fs-3xl` 27px, with `--lh-tight` 1.6 for headings, `--lh-body` 1.9 for UI copy and `--lh-relaxed` 2.2 for article reading. Hero headlines move between two points with `clamp(30px, 3vw, 43px)`. No caption ships below 10px. Latin labels use the same family; brand and identifiers isolate LTR direction. All dynamic counts use `Intl.NumberFormat('fa-IR')`.
 
-Spacing scale: 4, 8, 12, 16, 20, 24, 32, 40px. Cards 10–16px radius, controls 7–9px, dialogs 18px. Default 1px borders; shadows restrained to primary action, floating illustration labels and modal.
+Spacing scale: `--space-1`…`--space-8` (4, 8, 12, 16, 20, 24, 32, 40px). Radii `--radius-xs` 5px to `--radius-lg` 18px; controls use `--radius-sm`, panels `--radius`, dialogs `--radius-lg`. Default 1px borders; shadows restrained to primary action, floating illustration labels and modal.
 
 ## Shared components
 - `Workspace`: fixed RTL sidebar, shared header, page outlet, footer, search and notifications.
@@ -79,7 +88,7 @@ Inputs: labeled, focus rings, required and length constraints. Tool flow: native
 - Logical inline properties preserve RTL positioning. Reduced-motion preference disables animated transitions and spinner rotation.
 
 ## Graphics
-`public/images/learning-book.png`: generated, self-hosted illustration of a frosted lilac book and an orbital path. No expiring URL used at runtime. Course covers are coordinated CSS/Lucide compositions, while the existing uploaded poster is preserved. Existing course photographs are retained for course-detail contextual covers.
+`public/images/learning-book.png` (+ WebP): generated, self-hosted illustration of an open book and an orbital path, recoloured from its earlier lilac palette to the brand blue ramp so the hero belongs to the approved identity. No expiring URL used at runtime. Course covers are coordinated CSS/Lucide compositions on the brand/sky/navy tones; the uploaded poster is preserved unchanged, and course photographs are retained for course-detail contextual covers.
 
 ## Future implementation requirements
 Before introducing real auth, persistence, model generation, managed articles or commerce, connect a backend and define ownership/access rules. Add request cancellation, rate limits, server-side validation, provider-specific errors, durable status, quota metering and user consent. Proposed pricing is not a binding offer. Do not add fabricated testimonials, supported-model logos or guaranteed outcomes.
