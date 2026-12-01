@@ -4,6 +4,7 @@ export const articles = [
   {
     slug: "ai-and-teaching",
     category: "آینده آموزش",
+    date: "۲۵ آبان ۱۴۰۵",
     color: "brand",
     icon: Sparkles,
     time: "۷",
@@ -38,6 +39,7 @@ export const articles = [
   {
     slug: "lesson-design-guide",
     category: "راهنمای عملی",
+    date: "۲ آذر ۱۴۰۵",
     color: "sky",
     icon: BookOpen,
     time: "۸",
@@ -72,6 +74,7 @@ export const articles = [
   {
     slug: "assessment-with-ai",
     category: "ارزشیابی",
+    date: "۹ آذر ۱۴۰۵",
     color: "navy",
     icon: GraduationCap,
     time: "۷",

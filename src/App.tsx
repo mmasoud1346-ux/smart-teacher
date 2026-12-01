@@ -241,14 +241,21 @@ export default function Workspace() {
   const [mobile, setMobile] = useState(false)
   const [dialog, setDialog] = useState<"search" | "notifications" | null>(null)
   const [query, setQuery] = useState("")
+  const [activeResult, setActiveResult] = useState(0)
   const location = useLocation()
   const navigate = useNavigate()
   const results = searchIndex(buildSearchIndex(saved), query)
+  // The dialog shows the strongest matches; the rest stay one query away.
+  const visibleResults = results.slice(0, 8)
   useEffect(() => {
     setMobile(false)
     setDialog(null)
+    setActiveResult(0)
     window.scrollTo(0, 0)
   }, [location.pathname])
+  useEffect(() => {
+    setActiveResult(0)
+  }, [query])
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -334,7 +341,9 @@ export default function Workspace() {
               <NavLink end={to === "/"} key={to} to={to}>
                 <Icon size={19} />
                 <span>{label}</span>
-                {to === "/tools" && <span className="nav-count">۶</span>}
+                {to === "/tools" && (
+                  <span className="nav-count">{fa(tools.length)}</span>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -439,13 +448,41 @@ export default function Workspace() {
                 autoFocus
                 placeholder="ابزار، مسیر یادگیری، مقاله یا محتوای من..."
                 value={query}
+                aria-controls="search-result-list"
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (!visibleResults.length) return
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault()
+                    setActiveResult((i) => (i + 1) % visibleResults.length)
+                  }
+                  if (e.key === "ArrowUp") {
+                    e.preventDefault()
+                    setActiveResult(
+                      (i) => (i - 1 + visibleResults.length) % visibleResults.length,
+                    )
+                  }
+                  if (e.key === "Enter") {
+                    e.preventDefault()
+                    navigate(visibleResults[activeResult].path)
+                    setDialog(null)
+                  }
+                }}
               />
             </label>
-            <div className="search-results">
-              {results.map((item) => (
+            <div className="search-meta">
+              <span>{fa(results.length)} نتیجه</span>
+              {visibleResults.length > 1 && (
+                <span className="search-hint">↑ ↓ برای جابه‌جایی، Enter برای انتخاب</span>
+              )}
+            </div>
+            <div className="search-results" id="search-result-list">
+              {visibleResults.map((item, index) => (
                 <button
                   key={item.path + item.title}
+                  className={index === activeResult ? "active" : ""}
+                  aria-current={index === activeResult ? "true" : undefined}
+                  onMouseEnter={() => setActiveResult(index)}
                   onClick={() => {
                     navigate(item.path)
                     setDialog(null)
@@ -504,10 +541,16 @@ export function Dashboard() {
             کارهای تکراری رو به ما بسپار؛ روی چیزی تمرکز کن که عاشقشی: تدریس.
           </p>
         </div>
-        <span className="date-label">
-          <span className="status-dot" />
-          فضای کار شخصی شما
-        </span>
+        <div className="dashboard-actions">
+          <span className="date-label">
+            <span className="status-dot" />
+            فضای کار شخصی شما
+          </span>
+          <Link to="/tools/lesson" className="button primary">
+            <Sparkles size={16} />
+            شروع یک محتوا
+          </Link>
+        </div>
       </div>
       <section className="dashboard-hero">
         <div className="hero-copy">
@@ -538,10 +581,6 @@ export function Dashboard() {
               <ChevronLeft size={16} />
             </Link>
           </div>
-          <small className="hero-footnote">
-            <span className="status-dot" />
-            برای شروع، فقط یک ایده کافی‌ست.
-          </small>
         </div>
         <div className="hero-visual">
           <picture>
@@ -555,24 +594,6 @@ export function Dashboard() {
               decoding="async"
             />
           </picture>
-          <span className="floating-label top">
-            <span className="icon-tile success">
-              <Check size={17} />
-            </span>
-            <span>
-              ایده‌ات رو به یادگیری تبدیل کن
-              <small>از خلاقیت تو، با همراهی ما</small>
-            </span>
-          </span>
-          <span className="floating-label bottom">
-            <Sparkles size={19} />
-            <span>فضای بیشتر برای خلاقیت</span>
-            <span className="mini-avatars">
-              <i>آ</i>
-              <i>م</i>
-              <i>س</i>
-            </span>
-          </span>
         </div>
       </section>
       <section className="stats-grid" aria-label="خلاصه فضای کار">
@@ -581,32 +602,41 @@ export function Dashboard() {
             icon: FileText,
             value: fa(saved.length),
             title: "محتوای این نشست",
-            detail: "آماده برای ادامه کار",
+            detail: saved.length ? "در کتابخانه ببین" : "هنوز چیزی نساخته‌ای",
             color: "brand",
+            to: "/resources",
           },
           {
             icon: WandSparkles,
-            value: "۶",
-            title: "دستیار تخصصی",
-            detail: "برای ایده‌های آموزشی شما",
+            value: fa(tools.length),
+            title: "ابزار آماده",
+            detail: "از ایده تا خروجی قابل ویرایش",
             color: "sky",
+            to: "/tools",
           },
           {
             icon: GraduationCap,
-            value: "۳",
-            title: "مسیر پیشنهادی",
-            detail: "یادگیری، قدم‌به‌قدم",
+            value: fa(courses.length),
+            title: "مسیر یادگیری",
+            detail: "سرفصل و تمرین پیشنهادی",
             color: "navy",
+            to: "/courses",
           },
           {
             icon: Zap,
             value: "Starter",
-            title: "پلن فعلی شما",
-            detail: "آشنایی با محیط محصول",
+            title: "پلن فعلی",
+            detail: "پیش‌نمایش؛ ارتقا فعال نیست",
             color: "success",
+            to: "/pricing",
           },
-        ].map(({ icon: Icon, value, title, detail, color }) => (
-          <div className="stat-card" key={title}>
+        ].map(({ icon: Icon, value, title, detail, color, to }) => (
+          <Link
+            className="stat-card"
+            key={title}
+            to={to}
+            aria-label={`${title}: ${value}. ${detail}`}
+          >
             <span className={`stat-icon ${color}`}>
               <Icon size={20} />
             </span>
@@ -615,8 +645,10 @@ export function Dashboard() {
               <span>{title}</span>
               <small>{detail}</small>
             </div>
-            <span className="stat-decoration">↗</span>
-          </div>
+            <span className="stat-link" aria-hidden="true">
+              <ArrowLeft size={15} />
+            </span>
+          </Link>
         ))}
       </section>
       <section className="quick-tools">
@@ -653,7 +685,12 @@ export function Dashboard() {
           />
           {saved.length ? (
             saved.slice(0, 3).map((item) => (
-              <Link className="recent-item" key={item.id} to="/resources">
+              <Link
+                className="recent-item"
+                key={item.id}
+                to="/resources"
+                aria-label={`باز کردن ${item.title} در کتابخانه`}
+              >
                 <span className="icon-tile brand">
                   <FileText size={18} />
                 </span>
@@ -694,22 +731,16 @@ export function Dashboard() {
               نتیجه می‌بینی.
             </p>
           </div>
+          <div className="recent-help">
+            <MessageCircle size={16} />
+            <span>برای قدم بعدی، تنها نیستی.</span>
+            <Link className="text-link" to="/help">
+              مرکز راهنما
+              <ArrowLeft size={14} />
+            </Link>
+          </div>
         </section>
       </div>
-      <section className="mentor-banner">
-        <div className="mentor-icon">
-          <MessageCircle size={25} />
-          <Sparkles size={13} />
-        </div>
-        <div>
-          <h3>برای قدم بعدی، تنها نیستی.</h3>
-          <p>راهنمای شروع و پاسخ سؤال‌هایت را در مرکز راهنما پیدا کن.</p>
-        </div>
-        <Link to="/help" className="button secondary">
-          بریم به مرکز راهنما
-          <ArrowLeft size={16} />
-        </Link>
-      </section>
     </>
   )
 }

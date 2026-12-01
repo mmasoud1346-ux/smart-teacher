@@ -24,7 +24,7 @@ export default function ArticlePage() {
             <BookOpen size={18} />
           </span>
           <strong>تحریریه منویو</strong>
-          <span>۲۵ آبان ۱۴۰۵</span>
+          <span>{article.date}</span>
           <span>
             <Clock3 size={14} />
             {article.time} دقیقه مطالعه

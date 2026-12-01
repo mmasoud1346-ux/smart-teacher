@@ -1,5 +1,5 @@
 import { Link } from "react-router"
-import { ArrowLeft, BookOpen, Check, ShieldCheck, Sparkles } from "lucide-react"
+import { ArrowLeft, BookOpen, Check, Menu, ShieldCheck, Sparkles } from "lucide-react"
 import { Brand, ToolCard, tools } from "../App"
 import { assetUrl } from "../assets"
 import { scrollToId } from "../utils"
@@ -9,13 +9,29 @@ export default function WelcomePage() {
     <div className="welcome-page" dir="rtl">
       <header className="welcome-header">
         <Brand />
-        <nav>
+        <nav className="welcome-nav" aria-label="منوی معرفی">
           <a href="#capabilities" onClick={(e) => { e.preventDefault(); scrollToId("capabilities") }}>قابلیت‌ها</a>
           <a href="#how" onClick={(e) => { e.preventDefault(); scrollToId("how") }}>چطور کار می‌کند؟</a>
           <Link to="/blog">مجله</Link>
           <Link to="/pricing">پلن‌ها</Link>
           <Link to="/login">ورود / ثبت‌نام</Link>
         </nav>
+        {/* Below 1000px the inline nav is hidden; the same destinations stay
+            reachable through this native menu. */}
+        <details className="welcome-menu">
+          <summary aria-label="منوی صفحه">
+            <Menu size={18} />
+            منو
+          </summary>
+          <div>
+            <a href="#capabilities" onClick={(e) => { e.preventDefault(); scrollToId("capabilities") }}>قابلیت‌ها</a>
+            <a href="#how" onClick={(e) => { e.preventDefault(); scrollToId("how") }}>چطور کار می‌کند؟</a>
+            <Link to="/blog">مجله</Link>
+            <Link to="/pricing">پلن‌ها</Link>
+            <Link to="/help">راهنما</Link>
+            <Link to="/login">ورود / ثبت‌نام</Link>
+          </div>
+        </details>
         <Link to="/" className="button primary">
           ورود به پیش‌نمایش
           <ArrowLeft size={16} />
