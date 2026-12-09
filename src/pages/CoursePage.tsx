@@ -43,14 +43,17 @@ export default function CoursePage() {
             </span>
           </div>
         </div>
-        <img
-          src={course.image}
-          alt=""
-          width={900}
-          height={506}
-          loading="lazy"
-          decoding="async"
-        />
+        <picture>
+          <source srcSet={course.image.webp} type="image/webp" />
+          <img
+            src={course.image.src}
+            alt={course.image.alt}
+            width={course.image.width}
+            height={course.image.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
       </div>
       <div className="help-layout">
         <section className="panel syllabus">

@@ -86,7 +86,13 @@ export const courses = [
     sessions: 6,
     color: "brand",
     subtitle: "AI FOR EDUCATORS",
-    image: assetUrl("/images/course-ai.jpg"),
+    image: {
+      src: assetUrl("/images/course-ai-assistant.png"),
+      webp: assetUrl("/images/course-ai-assistant.webp"),
+      width: 1024,
+      height: 576,
+      alt: "کرهٔ نورانی آبی با حلقه‌های شیشه‌ای؛ نماد دستیار هوشمند در کلاس",
+    },
   },
   {
     id: "creative-content",
@@ -95,7 +101,13 @@ export const courses = [
     sessions: 5,
     color: "sky",
     subtitle: "CREATE. TEACH. INSPIRE.",
-    image: assetUrl("/images/course-content.jpg"),
+    image: {
+      src: assetUrl("/images/course-content-blue.jpg"),
+      webp: assetUrl("/images/course-content-blue.webp"),
+      width: 900,
+      height: 506,
+      alt: "مدرس در حال ساختن محتوای آموزشی با رایانه",
+    },
   },
   {
     id: "prompting",
@@ -104,7 +116,13 @@ export const courses = [
     sessions: 4,
     color: "navy",
     subtitle: "THE ART OF PROMPTING",
-    image: assetUrl("/images/course-growth.jpg"),
+    image: {
+      src: assetUrl("/images/course-growth-blue.jpg"),
+      webp: assetUrl("/images/course-growth-blue.webp"),
+      width: 900,
+      height: 506,
+      alt: "مدرس در حال گفت‌وگو با هوش مصنوعی برای طراحی فعالیت کلاسی",
+    },
   },
 ]
 

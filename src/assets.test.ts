@@ -10,17 +10,45 @@ test('assets resolve on root hosting and on a GitHub Pages subpath', () => {
 
 test('every referenced image exists in public', async () => {
   const { existsSync } = await import('node:fs')
-  for (const file of ['arsha-poster.png', 'course-ai.jpg', 'course-content.jpg', 'course-growth.jpg', 'learning-book.png']) {
+  for (const file of [
+    'arsha-poster.png',
+    'course-ai-assistant.png',
+    'course-content-blue.jpg',
+    'course-growth-blue.jpg',
+    'learning-book.png',
+  ]) {
     assert.ok(existsSync(new URL(`../public/images/${file}`, import.meta.url)), file)
   }
 })
 
-test('large hero images ship a WebP source next to the PNG fallback', async () => {
+test('large hero images ship a WebP source next to the fallback', async () => {
   const { existsSync, statSync } = await import('node:fs')
-  for (const file of ['arsha-poster.webp', 'learning-book.webp']) {
+  for (const file of [
+    'arsha-poster.webp',
+    'learning-book.webp',
+    'course-ai-assistant.webp',
+    'course-content-blue.webp',
+    'course-growth-blue.webp',
+  ]) {
     const path = new URL(`../public/images/${file}`, import.meta.url)
     assert.ok(existsSync(path), file)
     assert.ok(statSync(path).size < 120_000, `${file} should stay under 120 KB`)
+  }
+})
+
+test('every course cover declares a WebP source, alt text and intrinsic size', async () => {
+  const { courses } = await import('./data/catalog')
+  for (const course of courses) {
+    assert.ok(course.image.webp.endsWith('.webp'), `${course.id} needs a WebP cover`)
+    assert.ok(course.image.alt.trim().length > 10, `${course.id} needs meaningful alt text`)
+    assert.ok(course.image.width > 0 && course.image.height > 0, `${course.id} needs intrinsic size`)
+  }
+})
+
+test('stock artwork replaced by the brand covers is not shipped any more', async () => {
+  const { existsSync } = await import('node:fs')
+  for (const stale of ['course-ai.jpg', 'course-content.jpg', 'course-growth.jpg']) {
+    assert.ok(!existsSync(new URL(`../public/images/${stale}`, import.meta.url)), `${stale} should be gone`)
   }
 })
 
