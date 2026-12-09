@@ -41,6 +41,10 @@ test('every section has its own route and no path is declared twice', () => {
   for (const expected of [
     "/",
     "/welcome",
+    "/about",
+    "/contact",
+    "/privacy",
+    "/terms",
     "/login",
     "/signup",
     "/forgot-password",
@@ -158,6 +162,26 @@ test('public pages opt into indexing while workspace pages stay private', () => 
   assert.ok(read("./pages/PricingPage.tsx").includes("noindex: false"))
   assert.ok(!read("./pages/SettingsPage.tsx").includes("noindex: false"))
   assert.ok(!read("./pages/HistoryPage.tsx").includes("noindex: false"))
+})
+
+test('the trust pages are public, honest and reachable from the landing footer', () => {
+  const about = renderAt("/about")
+  assert.ok(about.includes("دربارهٔ منویو"))
+  assert.ok(about.includes("پیش‌نمایش"), "the about page must state the preview status")
+
+  const contact = renderAt("/contact")
+  assert.ok(contact.includes("github.com/mmasoud1346-ux/smart-teacher"))
+  assert.ok(contact.includes("هنوز فعال‌نشده"), "unavailable channels must be named")
+
+  for (const kind of ["privacy", "terms"]) {
+    const html = renderAt(`/${kind}`)
+    assert.ok(html.includes("بررسی حقوقی"), `${kind} must flag the parts pending legal review`)
+  }
+
+  const welcome = read("./pages/WelcomePage.tsx")
+  for (const route of ["/about", "/contact", "/privacy", "/terms"]) {
+    assert.ok(welcome.includes(`to="${route}"`), `landing footer must link ${route}`)
+  }
 })
 
 test('internal navigation never reloads the document', () => {

@@ -196,8 +196,14 @@ export default function WelcomePage() {
       <footer className="welcome-footer">
         <Brand />
         <span>برای معلم‌ها، مربی‌ها و همه آن‌ها که الهام می‌بخشند.</span>
-        <Link to="/help">راهنما</Link>
-        <Link to="/blog">مجله</Link>
+        <nav className="welcome-footer-links" aria-label="لینک‌های پانوشت">
+          <Link to="/about">دربارهٔ منویو</Link>
+          <Link to="/contact">تماس با ما</Link>
+          <Link to="/help">راهنما</Link>
+          <Link to="/blog">مجله</Link>
+          <Link to="/privacy">حریم خصوصی</Link>
+          <Link to="/terms">شرایط استفاده</Link>
+        </nav>
       </footer>
     </div>
   )

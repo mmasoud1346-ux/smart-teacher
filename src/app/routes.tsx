@@ -1,14 +1,17 @@
 import { Navigate, type RouteObject } from "react-router"
 import { RequireSession } from "./guards"
 import Workspace from "./Workspace"
+import AboutPage from "../pages/AboutPage"
 import ArticlePage from "../pages/ArticlePage"
 import AuthPage from "../pages/AuthPage"
 import BlogPage from "../pages/BlogPage"
 import CoursePage from "../pages/CoursePage"
+import ContactPage from "../pages/ContactPage"
 import CoursesPage from "../pages/CoursesPage"
 import DashboardPage from "../pages/DashboardPage"
 import HelpPage from "../pages/HelpPage"
 import HistoryPage from "../pages/HistoryPage"
+import LegalPage from "../pages/LegalPage"
 import LibraryPage from "../pages/LibraryPage"
 import NotFoundPage from "../pages/NotFoundPage"
 import PricingPage from "../pages/PricingPage"
@@ -34,6 +37,10 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorPage />,
     children: [
       { path: "/welcome", Component: WelcomePage },
+      { path: "/about", Component: AboutPage },
+      { path: "/contact", Component: ContactPage },
+      { path: "/privacy", element: <LegalPage kind="privacy" /> },
+      { path: "/terms", element: <LegalPage kind="terms" /> },
       { path: "/login", Component: AuthPage },
       { path: "/signup", Component: AuthPage },
       { path: "/forgot-password", Component: AuthPage },

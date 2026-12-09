@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The product uses hash routes on GitHub Pages, so every deep link resolves
+  from the same entry document. Only that document is listed: adding /about or
+  /tools here would advertise URLs that answer with a 404 redirect, which
+  search engines treat as a missing page.
+-->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mmasoud1346-ux.github.io/smart-teacher/</loc>

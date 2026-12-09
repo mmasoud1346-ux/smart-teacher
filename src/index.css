@@ -600,6 +600,64 @@ details[open] summary > svg:last-child { transform: rotate(45deg); }
 .course-details-meta span { display: flex; align-items: center; gap: 7px; font-size: var(--fs-sm); color: var(--text-subtle); }
 .syllabus summary { justify-content: flex-start; }
 .syllabus summary > svg { margin-inline-start: auto; flex-shrink: 0; }
+/* ── Public brand and legal pages ──────────────────────────────────────── */
+.about-story { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: var(--space-7); align-items: start; padding: var(--space-7); margin-bottom: var(--space-7); }
+.about-story h2, .about-audience h2 { font-size: var(--fs-xl); color: var(--text-primary); margin-bottom: var(--space-3); }
+.about-story p, .about-audience p { color: var(--text-muted); line-height: var(--lh-relaxed); font-size: var(--fs-md); }
+.about-story p + p { margin-top: var(--space-3); }
+.about-story aside { border-inline-start: 1px solid var(--border-subtle); padding-inline-start: var(--space-6); }
+.about-story aside h3 { font-size: var(--fs-lg); color: var(--text-primary); margin-block: var(--space-3) var(--space-2); }
+.principles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.principle-card { padding: var(--space-5); }
+.principle-card h3 { font-size: var(--fs-md); color: var(--text-primary); margin-block: var(--space-3) var(--space-2); }
+.principle-card p { color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-body); }
+.about-audience { display: flex; gap: var(--space-5); align-items: flex-start; padding: var(--space-6); margin-top: var(--space-7); }
+.about-audience .text-link { margin-top: var(--space-3); }
+.about-cta { text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding-block: var(--space-8) var(--space-6); }
+.about-cta h2 { font-size: var(--fs-2xl); color: var(--text-primary); }
+.about-cta p { color: var(--text-muted); font-size: var(--fs-md); }
+.about-cta .button-row { justify-content: center; margin-top: var(--space-2); }
+
+.contact-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: var(--space-6); align-items: start; }
+.contact-list { display: flex; flex-direction: column; gap: var(--space-4); }
+.contact-card { display: flex; gap: var(--space-4); padding: var(--space-5); }
+.contact-card h3 { font-size: var(--fs-md); color: var(--text-primary); }
+.contact-card p { color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-body); margin-block: var(--space-2) var(--space-3); }
+.contact-status { padding: var(--space-5); }
+.contact-status h2 { font-size: var(--fs-lg); color: var(--text-primary); margin-block: var(--space-3) var(--space-4); }
+.contact-status ul { display: flex; flex-direction: column; gap: var(--space-4); }
+.contact-status li { display: flex; flex-direction: column; gap: 3px; }
+.contact-status strong { font-size: var(--fs-sm); color: var(--text-secondary); font-weight: var(--fw-semibold); }
+.contact-status small { font-size: var(--fs-xs); color: var(--text-muted); line-height: var(--lh-body); }
+.contact-note { display: flex; align-items: flex-start; gap: 7px; border-top: 1px solid var(--border-subtle); margin-top: var(--space-5); padding-top: var(--space-4); font-size: var(--fs-xs); color: var(--text-muted); line-height: var(--lh-body); }
+
+.legal-layout { display: grid; grid-template-columns: 210px minmax(0, 720px); gap: var(--space-7); align-items: start; }
+.legal-toc { position: sticky; top: 30px; display: flex; flex-direction: column; gap: var(--space-3); font-size: var(--fs-sm); padding-inline-start: var(--space-3); border-inline-start: 1px solid var(--border-subtle); line-height: var(--lh-body); }
+.legal-toc strong { color: var(--text-secondary); font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.legal-toc a { color: var(--text-muted); }
+.legal-toc a:hover { color: var(--link); }
+.legal-body { padding: var(--space-7); }
+.legal-intro { color: var(--text-secondary); font-size: var(--fs-md); line-height: var(--lh-relaxed); padding-bottom: var(--space-5); border-bottom: 1px solid var(--border-subtle); }
+.legal-body section { padding-block: var(--space-5); }
+.legal-body section + section { border-top: 1px solid var(--border-subtle); }
+.legal-body h2 { font-size: var(--fs-lg); color: var(--text-primary); margin-bottom: var(--space-3); }
+.legal-body p { color: var(--text-muted); font-size: var(--fs-md); line-height: var(--lh-relaxed); }
+.legal-body p + p { margin-top: var(--space-3); }
+.legal-flag { display: flex; align-items: flex-start; gap: 7px; margin-top: var(--space-4); padding: var(--space-3); border: 1px solid var(--warning-line); background: var(--warning-soft); border-radius: var(--radius-sm); color: var(--warning); font-size: var(--fs-sm); line-height: var(--lh-body); }
+.legal-flag svg { flex-shrink: 0; margin-top: 2px; }
+.legal-body > .text-link { margin-top: var(--space-5); }
+
+@media (max-width: 1000px) {
+  .about-story, .contact-layout, .legal-layout { grid-template-columns: 1fr; }
+  .about-story aside { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid var(--border-subtle); padding-top: var(--space-4); }
+  .principles-grid { grid-template-columns: 1fr; }
+  .legal-toc { position: static; flex-direction: row; flex-wrap: wrap; border-inline-start: 0; padding-inline-start: 0; }
+}
+@media (max-width: 520px) {
+  .about-story, .legal-body { padding: var(--space-5); }
+  .contact-card { flex-direction: column; }
+  .about-cta .button-row .button { min-width: 100%; }
+}
 .route-error-page { max-width: 640px; margin: 48px auto; }
 .error-number { color: var(--border-strong); font-size: 95px; line-height: 1.3; font-weight: var(--fw-extrabold); }
 
@@ -705,6 +763,9 @@ details[open] summary > svg:last-child { transform: rotate(45deg); }
 .welcome-footer { border-top: 1px solid var(--line); max-width: 1250px; margin: auto; display: flex; gap: 30px; padding: var(--space-7); align-items: center; }
 .welcome-footer > span { flex: 1; color: var(--text-muted); font-size: var(--fs-sm); }
 .welcome-footer > a:not(.brand) { color: var(--text-subtle); font-size: var(--fs-md); }
+.welcome-footer-links { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: center; }
+.welcome-footer-links a { color: var(--text-subtle); font-size: var(--fs-sm); }
+.welcome-footer-links a:hover { color: var(--link); }
 
 /* Readable secondary copy; pale colors are reserved for decorative artwork. */
 .page-heading p, .section-heading p, .tool-card > p, .stat-card small,
