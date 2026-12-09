@@ -23,6 +23,10 @@ const pages: SearchEntry[] = [
   { title: "مدیریت اشتراک", hint: "صفحه", path: "/pricing" },
   { title: "راهنما و پشتیبانی", hint: "صفحه", path: "/help" },
   { title: "معرفی محصول", hint: "صفحه", path: "/welcome" },
+  { title: "دربارهٔ منویو", hint: "صفحه", path: "/about" },
+  { title: "تماس با ما", hint: "صفحه", path: "/contact" },
+  { title: "حریم خصوصی", hint: "صفحه", path: "/privacy" },
+  { title: "شرایط استفاده", hint: "صفحه", path: "/terms" },
 ]
 
 /**
