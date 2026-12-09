@@ -2,12 +2,12 @@ import { Link, useParams } from "react-router"
 import { ArrowLeft, ArrowRight, BookOpen, Clock3, Sparkles } from "lucide-react"
 import { articles } from "../data/articles"
 import { scrollToId } from "../utils"
-import SectionPage from "./SectionPage"
+import NotFoundPage from "./NotFoundPage"
 
 export default function ArticlePage() {
   const { slug } = useParams()
   const article = articles.find((a) => a.slug === slug)
-  if (!article) return <SectionPage section="not-found" />
+  if (!article) return <NotFoundPage />
   const Icon = article.icon
   return (
     <>

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, useLocation } from "react-router"
 import {
   ArrowLeft,
@@ -8,8 +8,16 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react"
-import { Brand } from "../App"
+import Brand from "../components/Brand"
 import { assetUrl } from "../assets"
+import {
+  collectErrors,
+  hasErrors,
+  validateEmail,
+  validateName,
+  validatePassword,
+  type FieldErrors,
+} from "../lib/validation"
 
 export default function AuthPage() {
   const { pathname } = useLocation()
@@ -17,11 +25,27 @@ export default function AuthPage() {
   const reset = pathname === "/forgot-password"
   const [visible, setVisible] = useState(false)
   const [message, setMessage] = useState("")
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [errors, setErrors] = useState<FieldErrors>({})
+
+  // Switching between login, signup and reset must not carry the previous
+  // form's errors or success message across.
+  useEffect(() => {
+    setErrors({})
+    setMessage("")
+  }, [pathname])
+
   const title = reset
     ? "بازیابی دسترسی به حساب"
     : signup
       ? "فصل تازه تدریست را شروع کن."
       : "خوش برگشتی، مدرس خلاق."
+
+  const clear = (field: string) =>
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: "" } : prev))
+
   return (
     <div className="auth-page" dir="rtl">
       <section className="auth-form-side">
@@ -49,8 +73,17 @@ export default function AuthPage() {
           </div>
           <form
             key={pathname}
+            noValidate
             onSubmit={(e) => {
               e.preventDefault()
+              const nextErrors = collectErrors({
+                ...(signup ? { name: validateName(name) } : {}),
+                email: validateEmail(email),
+                ...(reset ? {} : { password: validatePassword(password) }),
+              })
+              setErrors(nextErrors)
+              setMessage("")
+              if (hasErrors(nextErrors)) return
               setMessage(
                 reset
                   ? "قالب ایمیل معتبر است؛ سرویس ارسال ایمیل هنوز متصل نیست و پیامی ارسال نشد."
@@ -62,32 +95,70 @@ export default function AuthPage() {
               <label>
                 نام و نام خانوادگی
                 <input
-                  required
                   autoComplete="off"
                   placeholder="نام نمایشی شما"
+                  value={name}
+                  aria-invalid={errors.name ? true : undefined}
+                  aria-describedby={errors.name ? "auth-name-error" : undefined}
+                  onChange={(e) => {
+                    setName(e.target.value)
+                    clear("name")
+                  }}
                 />
+                {errors.name && (
+                  <span
+                    className="field-error inline"
+                    id="auth-name-error"
+                    role="alert"
+                  >
+                    {errors.name}
+                  </span>
+                )}
               </label>
             )}
             <label>
               ایمیل
               <input
                 dir="ltr"
-                required
                 type="email"
                 placeholder="name@example.com"
                 autoComplete="off"
+                value={email}
+                aria-invalid={errors.email ? true : undefined}
+                aria-describedby={errors.email ? "auth-email-error" : undefined}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  clear("email")
+                }}
               />
+              {errors.email && (
+                <span
+                  className="field-error inline"
+                  id="auth-email-error"
+                  role="alert"
+                >
+                  {errors.email}
+                </span>
+              )}
             </label>
             {!reset && (
               <label>
                 رمز عبور
                 <span className="password-field">
                   <input
-                    required
                     minLength={8}
                     type={visible ? "text" : "password"}
                     autoComplete="off"
                     placeholder="حداقل ۸ نویسه؛ فقط برای آزمایش فرم"
+                    value={password}
+                    aria-invalid={errors.password ? true : undefined}
+                    aria-describedby={
+                      errors.password ? "auth-password-error" : undefined
+                    }
+                    onChange={(e) => {
+                      setPassword(e.target.value)
+                      clear("password")
+                    }}
                   />
                   <button
                     type="button"
@@ -98,14 +169,19 @@ export default function AuthPage() {
                     {visible ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
                 </span>
+                {errors.password && (
+                  <span
+                    className="field-error inline"
+                    id="auth-password-error"
+                    role="alert"
+                  >
+                    {errors.password}
+                  </span>
+                )}
               </label>
             )}
             {!signup && !reset && (
-              <Link
-                className="text-link"
-                to="/forgot-password"
-                onClick={() => setMessage("")}
-              >
+              <Link className="text-link" to="/forgot-password">
                 رمز عبور را فراموش کرده‌اید؟
               </Link>
             )}
@@ -131,16 +207,11 @@ export default function AuthPage() {
           </form>
           <div className="auth-switch">
             {reset ? (
-              <Link to="/login" onClick={() => setMessage("")}>
-                بازگشت به ورود
-              </Link>
+              <Link to="/login">بازگشت به ورود</Link>
             ) : (
               <>
                 {signup ? "قبلاً همراه ما بودید؟" : "تازه به ما پیوستید؟"}
-                <Link
-                  to={signup ? "/login" : "/signup"}
-                  onClick={() => setMessage("")}
-                >
+                <Link to={signup ? "/login" : "/signup"}>
                   {signup ? "فرم ورود" : "فرم ثبت‌نام"}
                 </Link>
               </>

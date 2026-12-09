@@ -3,9 +3,39 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { articles } from './data/articles'
 
-const appSource = readFileSync(new URL('./App.tsx', import.meta.url), 'utf8')
-const catalogSource = readFileSync(new URL('./data/catalog.ts', import.meta.url), 'utf8')
-const sectionSource = readFileSync(new URL('./pages/SectionPage.tsx', import.meta.url), 'utf8')
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
+
+const catalogSource = read('./data/catalog.ts')
+const samplesSource = read('./features/tools/samples.ts')
+const toolPageSource = read('./pages/ToolPage.tsx')
+const workspaceSource = read('./app/Workspace.tsx')
+
+const productSources = [
+  'app/Workspace.tsx',
+  'app/navigation.ts',
+  'components/Brand.tsx',
+  'components/CourseCard.tsx',
+  'components/EmptyState.tsx',
+  'components/FilterBar.tsx',
+  'components/PageHeading.tsx',
+  'components/SectionHeading.tsx',
+  'components/ToolCard.tsx',
+  'pages/AuthPage.tsx',
+  'pages/BlogPage.tsx',
+  'pages/CoursePage.tsx',
+  'pages/CoursesPage.tsx',
+  'pages/DashboardPage.tsx',
+  'pages/HelpPage.tsx',
+  'pages/HistoryPage.tsx',
+  'pages/LibraryPage.tsx',
+  'pages/NotFoundPage.tsx',
+  'pages/PricingPage.tsx',
+  'pages/SettingsPage.tsx',
+  'pages/ToolPage.tsx',
+  'pages/ToolsPage.tsx',
+  'pages/WelcomePage.tsx',
+  'data/catalog.ts',
+].map(read)
 
 const toolIds = [...catalogSource.matchAll(/^\s+id: "([a-z-]+)",$/gm)].map(match => match[1])
   .filter(id => ['lesson', 'content', 'quiz', 'exercise', 'project', 'improve'].includes(id))
@@ -16,7 +46,7 @@ test('tool catalog exposes six distinct tools', () => {
 
 test('each tool has a dedicated local template', () => {
   for (const id of toolIds) {
-    assert.ok(sectionSource.includes(id + ": `"), `missing template for ${id}`)
+    assert.ok(samplesSource.includes(id + ": `"), `missing template for ${id}`)
   }
 })
 
@@ -35,43 +65,39 @@ test('articles have unique slugs, categories and substantive bodies', () => {
 })
 
 test('product copy never claims a fabricated live integration', () => {
-  const combined = appSource + catalogSource + sectionSource + articles.map(article => article.title + article.intro).join(' ')
+  const combined = productSources.join(' ') + articles.map(article => article.title + article.intro).join(' ')
   for (const claim of ['۹۸٪', '۳,۵۰۰', 'پرداخت موفق', 'ثبت‌نام شد']) {
     assert.ok(!combined.includes(claim), `unexpected claim: ${claim}`)
   }
-  assert.ok(sectionSource.includes('به مدل AI متصل نیست'))
+  assert.ok(toolPageSource.includes('به مدل AI متصل نیست'))
 })
 
-test('product is branded Menvio everywhere users can see it', async () => {
-  const { readFileSync } = await import('node:fs')
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+test('product is branded Menvio everywhere users can see it', () => {
+  const html = read('../index.html')
   assert.ok(html.includes('<title>Menvio'))
   assert.ok(html.includes('منویو'))
-  const pages = ['App.tsx', 'pages/SectionPage.tsx', 'pages/WelcomePage.tsx', 'pages/AuthPage.tsx', 'pages/ArticlePage.tsx', 'data/catalog.ts']
-  for (const page of pages) {
-    const source = readFileSync(new URL(page, new URL('./', import.meta.url)), 'utf8')
-    assert.ok(!source.includes('SmartTeacher'), `stale brand in ${page}`)
-    assert.ok(!source.includes('SMART TEACHER'), `stale brand in ${page}`)
-    assert.ok(!source.includes('اسمارت‌تیچر'), `stale brand in ${page}`)
+  for (const source of productSources) {
+    assert.ok(!source.includes('SmartTeacher'), 'stale brand in product source')
+    assert.ok(!source.includes('SMART TEACHER'), 'stale brand in product source')
+    assert.ok(!source.includes('اسمارت‌تیچر'), 'stale brand in product source')
   }
-  assert.ok(appSource.includes('MENVIO ACADEMY'), 'course artwork must carry the Menvio wordmark')
+  assert.ok(read('./components/CourseCard.tsx').includes('MENVIO ACADEMY'), 'course artwork must carry the Menvio wordmark')
 })
 
-test('in-page anchors never replace the hash route', async () => {
-  const { readFileSync } = await import('node:fs')
-  const files = ['App.tsx', 'pages/SectionPage.tsx', 'pages/WelcomePage.tsx', 'pages/ArticlePage.tsx']
+test('in-page anchors never replace the hash route', () => {
+  const files = ['app/Workspace.tsx', 'pages/WelcomePage.tsx', 'pages/ArticlePage.tsx', 'pages/SettingsPage.tsx']
   for (const file of files) {
-    const source = readFileSync(new URL(file, new URL('./', import.meta.url)), 'utf8')
+    const source = read(`./${file}`)
     const anchors = [...source.matchAll(/<a\b[^>]*href="#[^"]*"[^>]*>/g)].map(m => m[0])
     for (const anchor of anchors) {
       assert.ok(anchor.includes('onClick'), `anchor without scroll handler in ${file}: ${anchor.slice(0, 80)}`)
     }
   }
+  assert.ok(workspaceSource.includes('id="main"'))
 })
 
-test('no package is installed without a consumer', async () => {
-  const { readFileSync } = await import('node:fs')
-  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+test('no package is installed without a consumer', () => {
+  const pkg = JSON.parse(read('../package.json'))
   const deps = { ...pkg.dependencies, ...pkg.devDependencies }
   for (const unused of ['react-test-renderer', '@types/react-test-renderer']) {
     assert.equal(deps[unused], undefined, `${unused} is not used by any test`)

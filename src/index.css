@@ -440,6 +440,9 @@
 .ai-toggle strong { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--ink); }
 .ai-toggle small { font-size: var(--fs-xs); line-height: var(--lh-body); color: var(--warning); }
 .field-error { display: flex; align-items: center; gap: 6px; color: var(--danger); background: var(--danger-soft); border: 1px solid var(--danger-line); border-radius: var(--radius-sm); padding: 9px 11px; font-size: var(--fs-sm); margin-top: -14px; margin-bottom: 17px; }
+/* Inside a stacked label the gap already separates the message, so the
+   negative offset used under a full-width field would overlap the input. */
+.field-error.inline { margin: 0; padding: 7px 10px; font-weight: var(--fw-regular); line-height: var(--lh-body); }
 .result-panel { min-height: 530px; display: flex; flex-direction: column; }
 .tool-empty { flex: 1; padding-top: 74px; }
 .result-illustration { display: grid; place-items: center; width: 90px; height: 90px; border: 1px solid var(--brand-line); background: var(--brand-soft); border-radius: 25px; transform: rotate(-8deg); color: var(--brand-hover); margin-bottom: 13px; box-shadow: 7px 7px 0 var(--surface); }

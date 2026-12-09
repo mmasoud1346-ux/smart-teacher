@@ -2,12 +2,11 @@ import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { MemoryRouter } from 'react-router'
-import App, { WorkspaceContext } from './App'
-import SectionPage from './pages/SectionPage'
+import { MemoryRouter, RouterProvider, createMemoryRouter } from 'react-router'
 import WelcomePage from './pages/WelcomePage'
 import AuthPage from './pages/AuthPage'
-import { buildSample } from './pages/SectionPage'
+import { routes } from './app/routes'
+import { buildSample } from './features/tools/samples'
 
 const store = new Map<string, string>()
 Object.assign(globalThis, {
@@ -45,20 +44,37 @@ test('auth pages are labelled references without a live login', () => {
   assert.ok(html.includes('رمز') || html.includes('ورود'))
 })
 
-const contextValue = { saved: [], save: () => {}, remove: () => {}, notify: () => {} }
-
-test('workspace and section pages render without a browser', () => {
-  for (const section of ['tools', 'courses', 'resources', 'history', 'blog', 'settings', 'pricing', 'help', 'not-found'] as const) {
-    const html = renderToString(
-      createElement(WorkspaceContext.Provider, { value: contextValue },
-        createElement(MemoryRouter, null, createElement(SectionPage, { section }))),
-    )
-    assert.ok(html.length > 200, section)
-    assert.ok(!html.includes('undefined'), section)
+test('every route renders its own page without a browser', () => {
+  const paths = [
+    '/',
+    '/tools',
+    '/tools/lesson',
+    '/courses',
+    '/courses/ai-teachers',
+    '/resources',
+    '/history',
+    '/blog',
+    '/blog/ai-and-teaching',
+    '/settings',
+    '/pricing',
+    '/help',
+    '/no-such-page',
+    '/welcome',
+    '/login',
+    '/signup',
+    '/forgot-password',
+  ]
+  for (const path of paths) {
+    const router = createMemoryRouter(routes, { initialEntries: [path] })
+    const html = renderToString(createElement(RouterProvider, { router }))
+    assert.ok(html.length > 200, path)
+    assert.ok(!html.includes('undefined'), path)
   }
 })
 
-test('dashboard renders inside a router without crashing', () => {
-  const html = renderToString(createElement(MemoryRouter, null, createElement(App)))
-  assert.ok(html.includes('dir="rtl"'))
+test('a tool route receives its own tool, not a generic page', () => {
+  const router = createMemoryRouter(routes, { initialEntries: ['/tools/quiz'] })
+  const html = renderToString(createElement(RouterProvider, { router }))
+  assert.ok(html.includes('سازنده آزمون'))
+  assert.ok(html.includes('آزمون فصل جریان الکتریکی'), 'topic examples belong to the quiz tool')
 })

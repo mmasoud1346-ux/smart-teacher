@@ -1,19 +1,27 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createElement } from 'react'
+import { createElement, type ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
-import { Dashboard, WorkspaceContext } from './App'
-import SectionPage from './pages/SectionPage'
+import DashboardPage from './pages/DashboardPage'
+import ToolsPage from './pages/ToolsPage'
+import LibraryPage from './pages/LibraryPage'
+import HistoryPage from './pages/HistoryPage'
 import WelcomePage from './pages/WelcomePage'
 import { articles } from './data/articles'
 import { tools, toolCategories } from './data/catalog'
+import { topicExamples } from './data/tool-examples'
+import { WorkspaceProvider, type SavedContent } from './features/workspace/WorkspaceProvider'
 
-const sectionSource = readFileSync(new URL('./pages/SectionPage.tsx', import.meta.url), 'utf8')
-const appSource = readFileSync(new URL('./App.tsx', import.meta.url), 'utf8')
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-const item = {
+const workspaceSource = read('./app/Workspace.tsx')
+const toolsPageSource = read('./pages/ToolsPage.tsx')
+const toolPageSource = read('./pages/ToolPage.tsx')
+const searchSource = read('./features/search/SearchDialog.tsx')
+
+const item: SavedContent = {
   id: 's1',
   title: 'طرح درس کسرها',
   body: 'متن نمونه',
@@ -21,12 +29,12 @@ const item = {
   date: '۱۴۰۵/۰۹/۱۰',
 }
 
-function render(node: React.ReactNode, context = { saved: [item], save: () => {}, remove: () => {}, notify: () => {} }) {
+function renderPage(node: ReactNode, saved: SavedContent[] = [item]) {
   return renderToString(
     createElement(
-      WorkspaceContext.Provider,
-      { value: context },
-      createElement(MemoryRouter, null, node),
+      MemoryRouter,
+      null,
+      createElement(WorkspaceProvider, { initialSaved: saved, children: node }),
     ),
   )
 }
@@ -35,34 +43,35 @@ test('every tool carries a catalog category and the filters come from it', () =>
   for (const tool of tools) assert.ok(tool.category, tool.id)
   assert.equal(new Set(tools.map(tool => tool.category)).size, 3)
   assert.deepEqual(toolCategories, [...new Set(tools.map(tool => tool.category))])
-  assert.ok(!sectionSource.includes('["content", "improve"]'), 'filters must not be hardcoded by tool id')
+  assert.ok(toolsPageSource.includes('[ALL, ...toolCategories]'), 'filter tabs must be derived from the catalog')
+  assert.ok(!toolsPageSource.includes('["content", "improve"]'), 'filters must not be hardcoded by tool id')
 })
 
 test('the tools page shows every category and a live result count', () => {
-  const html = render(createElement(SectionPage, { section: 'tools' }))
+  const html = renderPage(createElement(ToolsPage))
   for (const category of toolCategories) assert.ok(html.includes(category), category)
   assert.ok(html.includes('filter-count'), 'result count is missing')
   assert.ok(html.includes('ابزار'), 'result count should name what is counted')
 })
 
 test('the dashboard exposes real, linked workspace numbers', () => {
-  const html = render(createElement(Dashboard))
+  const html = renderPage(createElement(DashboardPage))
   for (const route of ['/resources', '/tools', '/courses', '/pricing']) {
     assert.ok(html.includes(`href="${route}"`), `stat card should link to ${route}`)
   }
   assert.ok(html.includes('۱'), 'saved count should reflect the workspace')
   assert.ok(!html.includes('mini-avatars'), 'decorative avatars imply users that do not exist')
   assert.ok(!html.includes('mentor-banner'), 'duplicate help banner should not return')
-  assert.ok(appSource.includes('fa(tools.length)'), 'sidebar count must follow the catalog')
+  assert.ok(workspaceSource.includes('fa(tools.length)'), 'sidebar count must follow the catalog')
 })
 
 test('history is a timeline while the library keeps the table', () => {
-  const history = render(createElement(SectionPage, { section: 'history' }))
+  const history = renderPage(createElement(HistoryPage))
   assert.ok(history.includes('activity-timeline'), 'history needs its own chronological view')
   assert.ok(!history.includes('content-table'), 'history should not duplicate the library table')
   assert.ok(history.includes('طرح درس کسرها'))
 
-  const library = render(createElement(SectionPage, { section: 'resources' }))
+  const library = renderPage(createElement(LibraryPage))
   assert.ok(library.includes('content-table'), 'the library keeps the editable table')
   assert.ok(library.includes('templates-grid'), 'the library keeps the ready-made templates')
 })
@@ -77,16 +86,17 @@ test('the welcome page keeps its links reachable on a phone', () => {
 })
 
 test('each tool page offers topic examples for a first run', () => {
+  assert.deepEqual(Object.keys(topicExamples).sort(), tools.map(tool => tool.id).sort())
   for (const tool of tools) {
-    assert.ok(sectionSource.includes(`  ${tool.id}: [`), `missing topic examples for ${tool.id}`)
+    assert.ok(topicExamples[tool.id].length >= 3, `missing topic examples for ${tool.id}`)
   }
-  assert.ok(sectionSource.includes('example-chips'), 'examples must render as chips')
+  assert.ok(toolPageSource.includes('example-chips'), 'examples must render as chips')
 })
 
 test('the search dialog can be driven from the keyboard', () => {
-  assert.ok(appSource.includes('ArrowDown') && appSource.includes('ArrowUp'))
-  assert.ok(appSource.includes('search-hint'), 'keyboard hint is missing')
-  assert.ok(appSource.includes('visibleResults'), 'results should be capped and keyboard-navigable')
+  assert.ok(searchSource.includes('ArrowDown') && searchSource.includes('ArrowUp'))
+  assert.ok(searchSource.includes('search-hint'), 'keyboard hint is missing')
+  assert.ok(searchSource.includes('visibleResults'), 'results should be capped and keyboard-navigable')
 })
 
 test('articles carry their own publication date', () => {

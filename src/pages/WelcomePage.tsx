@@ -1,6 +1,8 @@
 import { Link } from "react-router"
 import { ArrowLeft, BookOpen, Check, Menu, ShieldCheck, Sparkles } from "lucide-react"
-import { Brand, ToolCard, tools } from "../App"
+import Brand from "../components/Brand"
+import ToolCard from "../components/ToolCard"
+import { tools } from "../data/catalog"
 import { assetUrl } from "../assets"
 import { scrollToId } from "../utils"
 
