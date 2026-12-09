@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
 
-# The app is served from a GitHub Pages subpath; only the entry document is
-# indexable because the rest of the product uses hash routes.
+# Each page sets its own title, description and robots directive at runtime:
+# public pages (welcome, about, contact, blog, pricing, help, privacy, terms)
+# are indexable, the signed-in workspace is marked noindex.
+# Hash routes all resolve from the entry document, so that is the only URL a
+# crawler can fetch directly; see sitemap.xml for the same reason.
 Sitemap: https://mmasoud1346-ux.github.io/smart-teacher/sitemap.xml
