@@ -185,7 +185,7 @@ export default function SettingsPage() {
           </section>
           <div className="button-row">
             <button className="button primary">اعمال در فرم</button>
-            <Link className="button secondary" to="/">
+            <Link className="button secondary" to="/dashboard">
               بازگشت
             </Link>
           </div>

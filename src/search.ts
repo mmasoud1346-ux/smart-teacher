@@ -11,7 +11,7 @@ export type SearchEntry = {
 type SavedLike = { id: string; title: string; type: string }
 
 const pages: SearchEntry[] = [
-  { title: "داشبورد", hint: "صفحه", path: "/" },
+  { title: "داشبورد", hint: "صفحه", path: "/dashboard" },
   { title: "ابزارهای هوشمند", hint: "صفحه", path: "/tools" },
   { title: "مسیر یادگیری", hint: "صفحه", path: "/courses" },
   { title: "کتابخانه محتوا", hint: "صفحه", path: "/resources" },

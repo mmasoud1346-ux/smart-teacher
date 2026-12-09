@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from "react-router"
 import { RequireSession } from "./guards"
+import { readSession } from "../lib/session"
 import Workspace from "./Workspace"
 import AboutPage from "../pages/AboutPage"
 import ArticlePage from "../pages/ArticlePage"
@@ -32,6 +33,16 @@ import WelcomePage from "../pages/WelcomePage"
  * Exported without a router instance: `createHashRouter` touches `document`,
  * so tests can render this same table with a memory router in Node.
  */
+/**
+ * The site root is the public home, not the workspace. A visitor without a
+ * session lands on the product page; someone already signed in goes straight
+ * to the dashboard. The workspace keeps its own address at /dashboard so the
+ * sidebar, breadcrumb and shared links never point back at the marketing page.
+ */
+export function HomeEntry() {
+  return readSession() ? <DashboardPage /> : <Navigate to="/welcome" replace />
+}
+
 export const routes: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
@@ -54,8 +65,8 @@ export const routes: RouteObject[] = [
         ),
         errorElement: <RouteErrorPage />,
         children: [
-          { index: true, Component: DashboardPage },
-          { path: "dashboard", element: <Navigate to="/" replace /> },
+          { index: true, Component: HomeEntry },
+          { path: "dashboard", Component: DashboardPage },
           { path: "tools", Component: ToolsPage },
           { path: "tools/:toolId", Component: ToolPage },
           { path: "courses", Component: CoursesPage },

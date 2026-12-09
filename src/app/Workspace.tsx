@@ -80,7 +80,7 @@ function WorkspaceShell() {
       )}
       <aside className={`sidebar ${mobile ? "open" : ""}`}>
         <div className="sidebar-brand">
-          <Brand />
+          <Brand to="/dashboard" />
           <button
             className="icon-button mobile-only"
             aria-label="بستن منو"

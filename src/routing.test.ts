@@ -9,7 +9,7 @@ import {
   RouterProvider,
   createMemoryRouter,
 } from "react-router"
-import { routes } from "./app/routes"
+import { HomeEntry, routes } from "./app/routes"
 import { RequireSession, authRequired } from "./app/guards"
 import { applyPageMeta } from "./app/meta"
 import { articles } from "./data/articles"
@@ -77,7 +77,7 @@ test('documented aliases redirect instead of returning 404', () => {
     }
   }
   walk(routes)
-  for (const alias of ["/register", "dashboard", "subscription", "billing"]) {
+  for (const alias of ["/register", "subscription", "billing"]) {
     const match = items.find((item) => item.path === alias)
     assert.ok(match, `missing alias ${alias}`)
     const element = match.element as { type?: unknown } | undefined
@@ -117,7 +117,24 @@ test('the breadcrumb names the open item and links back to its section', () => {
 test('unknown routes fall through to the dedicated 404 page', () => {
   const html = renderAt("/this/does/not/exist")
   assert.ok(html.includes("۴۰۴"))
-  assert.ok(html.includes('href="/"'))
+  assert.ok(html.includes('href="/dashboard"'))
+})
+
+test('the root is the public home while the workspace keeps /dashboard', () => {
+  // No session in the preview, so the root redirects to the product page.
+  // `<Navigate>` navigates on mount, which server rendering does not run, so
+  // the element is checked directly and the target is rendered separately.
+  const entry = HomeEntry() as { type?: unknown }
+  assert.equal(entry.type, Navigate, "the root must redirect visitors without a session")
+  assert.ok(renderAt("/welcome").includes("welcome-page"))
+
+  const dashboard = renderAt("/dashboard")
+  assert.ok(dashboard.includes("سلام، به فضای خودت خوش اومدی"))
+  assert.ok(dashboard.includes('href="/dashboard"'), "the logo must stay inside the workspace")
+
+  for (const path of ["/tools", "/courses", "/resources"]) {
+    assert.ok(renderAt(path).includes('href="/dashboard"'), `sidebar on ${path} points at the dashboard`)
+  }
 })
 
 test('the workspace guard stays open in preview and protects a connected app', () => {
@@ -182,6 +199,29 @@ test('the trust pages are public, honest and reachable from the landing footer',
   for (const route of ["/about", "/contact", "/privacy", "/terms"]) {
     assert.ok(welcome.includes(`to="${route}"`), `landing footer must link ${route}`)
   }
+})
+
+test('the landing page links to every section of the product', () => {
+  const html = renderAt("/welcome")
+  for (const route of [
+    "/tools",
+    "/courses",
+    "/resources",
+    "/history",
+    "/blog",
+    "/pricing",
+    "/settings",
+    "/help",
+    "/about",
+    "/contact",
+    "/privacy",
+    "/terms",
+    "/login",
+  ]) {
+    assert.ok(html.includes(`href="${route}"`), `landing page must link ${route}`)
+  }
+  assert.ok(html.includes('id="sitemap"'), "the section map needs an anchor")
+  assert.equal((html.match(/class="sitemap-group panel"/g) ?? []).length, 4)
 })
 
 test('internal navigation never reloads the document', () => {

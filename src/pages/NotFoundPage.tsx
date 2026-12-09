@@ -9,7 +9,7 @@ export default function NotFoundPage() {
       <span className="error-number">۴۰۴</span>
       <h2>یک مسیر تازه انتخاب کنیم؟</h2>
       <p>این نشانی وجود ندارد یا جابه‌جا شده است.</p>
-      <Link className="button primary" to="/">
+      <Link className="button primary" to="/dashboard">
         <ArrowRight size={17} />
         بازگشت به داشبورد
       </Link>

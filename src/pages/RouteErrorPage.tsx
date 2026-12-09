@@ -29,7 +29,7 @@ export default function RouteErrorPage() {
           <RefreshCw size={16} />
           بارگذاری دوباره
         </button>
-        <Link className="button secondary" to="/">
+        <Link className="button secondary" to="/dashboard">
           <ArrowRight size={16} />
           بازگشت به داشبورد
         </Link>

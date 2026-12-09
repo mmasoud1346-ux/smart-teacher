@@ -17,7 +17,7 @@
 npm ci
 npm run dev        # محیط توسعه
 npm run typecheck  # بررسی نوع‌ها
-npm test           # ۷۲ تست واحد
+npm test           # ۷۷ تست واحد
 npm run build      # typecheck + vite build + جانشینی مسیر پایه در 404.html
 ```
 
@@ -90,7 +90,8 @@ npm run build
 | `/welcome` | معرفی عمومی محصول (ایندکس‌شدنی) |
 | `/login` · `/signup` · `/forgot-password` | فرم‌های حساب (پیش‌نمایش) |
 | `/register` | تغییرمسیر به `/signup` |
-| `/` | داشبورد |
+| `/` | صفحهٔ اصلی عمومی؛ بدون نشست به `/welcome` هدایت می‌شود |
+| `/dashboard` | داشبورد فضای کار |
 | `/tools` · `/tools/:toolId` | فهرست ابزارها و صفحهٔ هر ابزار |
 | `/courses` · `/courses/:courseId` | مسیرهای یادگیری و سرفصل هر مسیر |
 | `/resources` · `/resources/templates` · `/resources/mine` | کتابخانه، قالب‌ها و محتوای من |

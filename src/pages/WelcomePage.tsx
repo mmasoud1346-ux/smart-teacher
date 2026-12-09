@@ -7,6 +7,49 @@ import { assetUrl } from "../assets"
 import { scrollToId } from "../utils"
 import { usePageMeta } from "../app/meta"
 
+/**
+ * Every destination in the product, grouped the way a visitor would look for
+ * it. The landing page is the only entry point a search engine can index, so
+ * this map is what makes the rest of the site reachable from one place.
+ */
+const sitemapGroups = [
+  {
+    title: "محصول",
+    links: [
+      { to: "/tools", label: "ابزارهای هوشمند", note: "شش دستیار آموزشی" },
+      { to: "/courses", label: "مسیرهای یادگیری", note: "سرفصل و تمرین" },
+      { to: "/resources", label: "کتابخانه محتوا", note: "قالب و محتوای من" },
+      { to: "/history", label: "تاریخچه فعالیت‌ها", note: "کارهای این نشست" },
+    ],
+  },
+  {
+    title: "فضای کار",
+    links: [
+      { to: "/", label: "داشبورد", note: "خلاصهٔ فضای کار" },
+      { to: "/settings", label: "تنظیمات حساب", note: "اطلاعات و ترجیحات" },
+      { to: "/pricing", label: "پلن‌ها و اشتراک", note: "ساختار پیشنهادی" },
+      { to: "/login", label: "ورود و ثبت‌نام", note: "پیش‌نمایش فرم" },
+    ],
+  },
+  {
+    title: "منابع",
+    links: [
+      { to: "/blog", label: "مجله منویو", note: "مقاله و راهنما" },
+      { to: "/help", label: "مرکز راهنما", note: "پرسش‌های پرتکرار" },
+      { to: "/about", label: "دربارهٔ منویو", note: "چرا ساخته شد" },
+      { to: "/contact", label: "تماس با ما", note: "کانال‌های واقعی" },
+    ],
+  },
+  {
+    title: "اعتماد و حقوق",
+    links: [
+      { to: "/privacy", label: "حریم خصوصی", note: "داده‌ها کجا می‌روند" },
+      { to: "/terms", label: "شرایط استفاده", note: "مرزهای مسئولیت" },
+      { to: "/welcome", label: "معرفی محصول", note: "همین صفحه" },
+    ],
+  },
+]
+
 export default function WelcomePage() {
   usePageMeta({
     title: "Menvio | فضای هوشمند تدریس",
@@ -20,8 +63,10 @@ export default function WelcomePage() {
         <nav className="welcome-nav" aria-label="منوی معرفی">
           <a href="#capabilities" onClick={(e) => { e.preventDefault(); scrollToId("capabilities") }}>قابلیت‌ها</a>
           <a href="#how" onClick={(e) => { e.preventDefault(); scrollToId("how") }}>چطور کار می‌کند؟</a>
+          <a href="#sitemap" onClick={(e) => { e.preventDefault(); scrollToId("sitemap") }}>همهٔ بخش‌ها</a>
           <Link to="/blog">مجله</Link>
           <Link to="/pricing">پلن‌ها</Link>
+          <Link to="/about">درباره</Link>
           <Link to="/login">ورود / ثبت‌نام</Link>
         </nav>
         {/* Below 1000px the inline nav is hidden; the same destinations stay
@@ -34,13 +79,17 @@ export default function WelcomePage() {
           <div>
             <a href="#capabilities" onClick={(e) => { e.preventDefault(); scrollToId("capabilities") }}>قابلیت‌ها</a>
             <a href="#how" onClick={(e) => { e.preventDefault(); scrollToId("how") }}>چطور کار می‌کند؟</a>
+            <a href="#sitemap" onClick={(e) => { e.preventDefault(); scrollToId("sitemap") }}>همهٔ بخش‌ها</a>
+            <Link to="/tools">ابزارها</Link>
+            <Link to="/courses">مسیرهای یادگیری</Link>
             <Link to="/blog">مجله</Link>
             <Link to="/pricing">پلن‌ها</Link>
+            <Link to="/about">درباره</Link>
             <Link to="/help">راهنما</Link>
             <Link to="/login">ورود / ثبت‌نام</Link>
           </div>
         </details>
-        <Link to="/" className="button primary">
+        <Link to="/dashboard" className="button primary">
           ورود به پیش‌نمایش
           <ArrowLeft size={16} />
         </Link>
@@ -61,7 +110,7 @@ export default function WelcomePage() {
             مهارت‌های تازه برای مدرس‌های فرداست.
           </p>
           <div className="button-row">
-            <Link to="/" className="button primary">
+            <Link to="/dashboard" className="button primary">
               کشف فضای کار
               <ArrowLeft size={17} />
             </Link>
@@ -95,7 +144,7 @@ export default function WelcomePage() {
                 <br />
                 همه در یک مسیر روشن.
               </h2>
-              <Link to="/" className="button primary">
+              <Link to="/dashboard" className="button primary">
                 ببین چطور کار می‌کند
                 <ArrowLeft size={17} />
               </Link>
@@ -184,10 +233,41 @@ export default function WelcomePage() {
             </p>
           </details>
         </section>
+        <section id="sitemap" className="landing-sitemap">
+          <div className="page-heading">
+            <span className="eyebrow">نقشهٔ کامل</span>
+            <h2>همهٔ بخش‌های منویو، از یک‌جا</h2>
+            <p>
+              هر صفحه نشانی اختصاصی خودش را دارد؛ می‌توانی مستقیم بازش کنی یا
+              به اشتراک بگذاری.
+            </p>
+          </div>
+          <div className="sitemap-grid">
+            {sitemapGroups.map((group) => (
+              <nav
+                className="sitemap-group panel"
+                key={group.title}
+                aria-label={group.title}
+              >
+                <h3>{group.title}</h3>
+                <ul>
+                  {group.links.map((link) => (
+                    <li key={link.to}>
+                      <Link to={link.to}>
+                        <span>{link.label}</span>
+                        <small>{link.note}</small>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+        </section>
         <section className="landing-cta">
           <Sparkles size={30} />
           <h2>کلاس بعدی تو، می‌تونه متفاوت باشه.</h2>
-          <Link className="button primary" to="/">
+          <Link className="button primary" to="/dashboard">
             اولین قدم رو بردار
             <ArrowLeft size={17} />
           </Link>
@@ -197,10 +277,14 @@ export default function WelcomePage() {
         <Brand />
         <span>برای معلم‌ها، مربی‌ها و همه آن‌ها که الهام می‌بخشند.</span>
         <nav className="welcome-footer-links" aria-label="لینک‌های پانوشت">
-          <Link to="/about">دربارهٔ منویو</Link>
-          <Link to="/contact">تماس با ما</Link>
-          <Link to="/help">راهنما</Link>
+          <Link to="/tools">ابزارها</Link>
+          <Link to="/courses">مسیرها</Link>
+          <Link to="/resources">کتابخانه</Link>
           <Link to="/blog">مجله</Link>
+          <Link to="/pricing">پلن‌ها</Link>
+          <Link to="/about">درباره</Link>
+          <Link to="/contact">تماس</Link>
+          <Link to="/help">راهنما</Link>
           <Link to="/privacy">حریم خصوصی</Link>
           <Link to="/terms">شرایط استفاده</Link>
         </nav>

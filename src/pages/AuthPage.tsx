@@ -223,7 +223,7 @@ export default function AuthPage() {
               </>
             )}
           </div>
-          <Link className="button secondary full" to="/">
+          <Link className="button secondary full" to="/dashboard">
             بدون حساب، پیش‌نمایش را ببین
             <ArrowLeft size={16} />
           </Link>

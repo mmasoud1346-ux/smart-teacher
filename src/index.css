@@ -757,6 +757,19 @@ details[open] summary > svg:last-child { transform: rotate(45deg); }
 .trust-section > p { font-size: 14px; line-height: 2.3; color: var(--text-subtle); max-width: 680px; }
 .trust-section > div { display: flex; gap: 30px; margin-top: 10px; }
 .trust-section > div > span { display: flex; align-items: center; gap: 7px; font-size: var(--fs-sm); }
+.landing-sitemap { margin-block: 70px 30px; }
+.landing-sitemap .page-heading { text-align: center; margin-bottom: var(--space-6); }
+.landing-sitemap .page-heading h2 { font-size: 26px; color: var(--text-primary); }
+.landing-sitemap .page-heading p { max-width: 620px; margin: var(--space-2) auto 0; }
+.sitemap-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.sitemap-group { padding: var(--space-5); }
+.sitemap-group h3 { font-size: var(--fs-md); color: var(--text-primary); margin-bottom: var(--space-3); }
+.sitemap-group ul { display: flex; flex-direction: column; gap: 2px; }
+.sitemap-group a { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-2); border-radius: var(--radius-xs); }
+.sitemap-group a:hover { background: var(--brand-surface); }
+.sitemap-group a span { font-size: var(--fs-sm); color: var(--text-secondary); }
+.sitemap-group a:hover span { color: var(--link); }
+.sitemap-group a small { font-size: var(--fs-xs); color: var(--text-muted); }
 .landing-faq { max-width: 750px; margin: 65px auto; }
 .landing-faq h2 { text-align: center; margin-bottom: 15px; }
 .landing-cta { text-align: center; display: flex; flex-direction: column; gap: 25px; align-items: center; padding-block: 30px 70px; color: var(--text-subtle); }
@@ -923,6 +936,7 @@ details[open] summary > svg:last-child { transform: rotate(45deg); }
   .welcome-header nav { display: none; }
   .welcome-hero h1 { font-size: 44px; }
   .welcome-page .tools-grid { grid-template-columns: repeat(2, 1fr); }
+  .sitemap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .welcome-footer { flex-wrap: wrap; }
   .welcome-footer > span { flex-basis: 60%; }
 }
@@ -973,6 +987,7 @@ details[open] summary > svg:last-child { transform: rotate(45deg); }
   .product-preview > div { text-align: center; padding: 35px 20px; }
   .product-preview > div > span { justify-content: center; }
   .product-preview img { height: 240px; }
+  .sitemap-grid { grid-template-columns: 1fr; }
   .how-section > div { grid-template-columns: 1fr; gap: 15px; }
   .trust-section { padding: 27px; }
   .trust-section > div { flex-wrap: wrap; gap: 15px; justify-content: center; }

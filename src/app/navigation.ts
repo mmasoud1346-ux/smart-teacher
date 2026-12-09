@@ -30,7 +30,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "فضای کاری",
     items: [
-      { to: "/", label: "داشبورد", icon: LayoutDashboard },
+      { to: "/dashboard", label: "داشبورد", icon: LayoutDashboard },
       { to: "/tools", label: "ابزارهای هوشمند", icon: WandSparkles },
       { to: "/courses", label: "مسیر یادگیری", icon: GraduationCap },
       { to: "/resources", label: "کتابخانه محتوا", icon: FolderOpen },
@@ -62,8 +62,6 @@ export const allNav: NavItem[] = [
 /** The longest matching prefix wins, so `/tools/lesson` names its section. */
 export function findActiveNav(pathname: string): NavItem | undefined {
   return allNav
-    .filter((item) =>
-      item.to === "/" ? pathname === "/" : pathname.startsWith(item.to),
-    )
+    .filter((item) => pathname === item.to || pathname.startsWith(`${item.to}/`))
     .sort((a, b) => b.to.length - a.to.length)[0]
 }

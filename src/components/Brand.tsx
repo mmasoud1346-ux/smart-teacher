@@ -1,9 +1,9 @@
 import { Link } from "react-router"
 import { Sparkles } from "lucide-react"
 
-export default function Brand() {
+export default function Brand({ to = "/" }: { to?: string }) {
   return (
-    <Link to="/" className="brand" aria-label="Menvio، داشبورد">
+    <Link to={to} className="brand" aria-label="Menvio، داشبورد">
       <span className="brand-mark">
         <Sparkles size={23} />
       </span>
