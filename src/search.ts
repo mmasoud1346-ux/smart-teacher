@@ -15,6 +15,8 @@ const pages: SearchEntry[] = [
   { title: "ابزارهای هوشمند", hint: "صفحه", path: "/tools" },
   { title: "مسیر یادگیری", hint: "صفحه", path: "/courses" },
   { title: "کتابخانه محتوا", hint: "صفحه", path: "/resources" },
+  { title: "قالب‌های آماده", hint: "کتابخانه", path: "/resources/templates" },
+  { title: "محتوای من", hint: "کتابخانه", path: "/resources/mine" },
   { title: "تاریخچه فعالیت‌ها", hint: "صفحه", path: "/history" },
   { title: "مجله منویو", hint: "صفحه", path: "/blog" },
   { title: "تنظیمات حساب", hint: "صفحه", path: "/settings" },

@@ -4,12 +4,17 @@ import EmptyState from "../components/EmptyState"
 import PageHeading from "../components/PageHeading"
 import SectionHeading from "../components/SectionHeading"
 import { downloadText } from "../lib/download"
+import { usePageMeta } from "../app/meta"
 import SavedContentDialog, {
   deleteKey,
 } from "../features/workspace/SavedContentDialog"
 import { useWorkspace } from "../features/workspace/WorkspaceProvider"
 
 export default function HistoryPage() {
+  usePageMeta({
+    title: "تاریخچه فعالیت‌ها",
+    description: "محتواهای نگه‌داری‌شده در این نشست، با ترتیب زمانی.",
+  })
   const [selected, setSelected] = useState<string | null>(null)
   const { saved } = useWorkspace()
 

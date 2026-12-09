@@ -2,8 +2,13 @@ import { GraduationCap } from "lucide-react"
 import CourseCard from "../components/CourseCard"
 import PageHeading from "../components/PageHeading"
 import { courses } from "../data/catalog"
+import { usePageMeta } from "../app/meta"
 
 export default function CoursesPage() {
+  usePageMeta({
+    title: "مسیرهای یادگیری",
+    description: "مسیرهای پیشنهادی برای استفادهٔ آگاهانه از هوش مصنوعی در آموزش.",
+  })
   return (
     <>
       <PageHeading

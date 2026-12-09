@@ -5,11 +5,16 @@ import FilterBar from "../components/FilterBar"
 import PageHeading from "../components/PageHeading"
 import ToolCard from "../components/ToolCard"
 import { toolCategories, tools } from "../data/catalog"
+import { usePageMeta } from "../app/meta"
 import { matchesQuery } from "../utils"
 
 const ALL = "همه"
 
 export default function ToolsPage() {
+  usePageMeta({
+    title: "ابزارهای هوشمند",
+    description: "شش دستیار آموزشی برای طرح درس، محتوا، آزمون، تمرین، پروژه و بازبینی.",
+  })
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState(ALL)
 

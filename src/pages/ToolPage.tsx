@@ -13,6 +13,7 @@ import {
   WandSparkles,
 } from "lucide-react"
 import PageHeading from "../components/PageHeading"
+import { usePageMeta } from "../app/meta"
 import { tools } from "../data/catalog"
 import { topicExamples } from "../data/tool-examples"
 import { aiEnabled, aiErrorMessage, generateWithAi, isAbortError } from "../ai"
@@ -33,6 +34,10 @@ import NotFoundPage from "./NotFoundPage"
 export default function ToolPage() {
   const { toolId } = useParams()
   const tool = tools.find((entry) => entry.id === toolId)
+  usePageMeta({
+    title: tool ? tool.title : "ابزار پیدا نشد",
+    description: tool?.desc,
+  })
   const { save, notify } = useWorkspace()
   const [topic, setTopic] = useState("")
   const [level, setLevel] = useState("متوسطه اول")

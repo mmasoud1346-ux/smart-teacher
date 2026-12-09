@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router"
 import { ArrowLeft, ArrowRight, BookOpen, Download, GraduationCap, Plus } from "lucide-react"
 import SectionHeading from "../components/SectionHeading"
+import { usePageMeta } from "../app/meta"
 import { courses } from "../data/catalog"
 import { courseSyllabus } from "../data/syllabus"
 import { downloadText } from "../lib/download"
@@ -10,6 +11,10 @@ import NotFoundPage from "./NotFoundPage"
 export default function CoursePage() {
   const { courseId } = useParams()
   const course = courses.find((entry) => entry.id === courseId)
+  usePageMeta({
+    title: course ? course.title : "مسیر پیدا نشد",
+    description: course ? `${course.category}؛ ${course.sessions} سرفصل پیشنهادی.` : undefined,
+  })
   if (!course) return <NotFoundPage />
 
   const lessons = courseSyllabus[course.id] ?? []

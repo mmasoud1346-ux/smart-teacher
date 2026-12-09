@@ -14,11 +14,16 @@ import CourseCard from "../components/CourseCard"
 import SectionHeading from "../components/SectionHeading"
 import ToolCard from "../components/ToolCard"
 import { assetUrl } from "../assets"
+import { usePageMeta } from "../app/meta"
 import { courses, tools } from "../data/catalog"
 import { fa } from "../lib/format"
 import { useWorkspace } from "../features/workspace/WorkspaceProvider"
 
 export default function DashboardPage() {
+  usePageMeta({
+    title: "داشبورد",
+    description: "خلاصهٔ فضای کار، ابزارهای هوشمند و فعالیت‌های اخیر شما.",
+  })
   const { saved } = useWorkspace()
   return (
     <>

@@ -2,6 +2,7 @@ import { Link } from "react-router"
 import { ArrowLeft, Plus, ShieldCheck } from "lucide-react"
 import PageHeading from "../components/PageHeading"
 import SectionHeading from "../components/SectionHeading"
+import { usePageMeta } from "../app/meta"
 
 const faqs = [
   [
@@ -27,6 +28,11 @@ const faqs = [
 ]
 
 export default function HelpPage() {
+  usePageMeta({
+    title: "مرکز راهنما",
+    description: "پاسخ‌های روشن برای شروع، دریافت خروجی و نگه‌داری محتوا در Menvio.",
+    noindex: false,
+  })
   return (
     <>
       <PageHeading

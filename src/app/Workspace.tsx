@@ -12,7 +12,8 @@ import {
 } from "lucide-react"
 import Brand from "../components/Brand"
 import Modal from "../components/Modal"
-import { tools } from "../data/catalog"
+import { articles } from "../data/articles"
+import { courses, tools } from "../data/catalog"
 import { fa } from "../lib/format"
 import SearchDialog from "../features/search/SearchDialog"
 import {
@@ -35,11 +36,15 @@ function WorkspaceShell() {
   const { notice, dismissNotice } = useWorkspace()
   const location = useLocation()
   const active = findActiveNav(location.pathname)
+  const detail = detailTitle(location.pathname)
 
   useEffect(() => {
     setMobile(false)
     setDialog(null)
     window.scrollTo(0, 0)
+    // Move focus into the new page so screen-reader and keyboard users do not
+    // start again from the sidebar on every navigation.
+    document.getElementById("main")?.focus({ preventScroll: true })
   }, [location.pathname])
 
   useEffect(() => {
@@ -149,7 +154,17 @@ function WorkspaceShell() {
             </button>
             <span className="desktop-only">فضای کار</span>
             <ChevronLeft size={13} className="desktop-only" />
-            <strong>{active?.label || "منویو"}</strong>
+            {active && detail ? (
+              <>
+                <Link className="crumb-link" to={active.to}>
+                  {active.label}
+                </Link>
+                <ChevronLeft size={13} />
+                <strong title={detail}>{detail}</strong>
+              </>
+            ) : (
+              <strong>{active?.label || "منویو"}</strong>
+            )}
           </div>
           <div className="topbar-actions">
             <button
@@ -211,4 +226,25 @@ function WorkspaceShell() {
       )}
     </div>
   )
+}
+
+const collectionNames: Record<string, string> = {
+  templates: "قالب‌های آماده",
+  mine: "محتوای من",
+}
+
+/**
+ * The last breadcrumb names the open item on detail routes, and its parent is
+ * a real link back to the section list.
+ */
+function detailTitle(pathname: string): string | undefined {
+  const [, section, id] = pathname.split("/")
+  if (!id) return undefined
+  if (section === "tools") return tools.find((tool) => tool.id === id)?.title
+  if (section === "courses") return courses.find((course) => course.id === id)?.title
+  if (section === "resources") return collectionNames[id]
+  if (section === "blog" && id !== "category") {
+    return articles.find((article) => article.slug === id)?.title
+  }
+  return undefined
 }

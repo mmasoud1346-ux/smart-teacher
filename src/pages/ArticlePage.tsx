@@ -2,11 +2,17 @@ import { Link, useParams } from "react-router"
 import { ArrowLeft, ArrowRight, BookOpen, Clock3, Sparkles } from "lucide-react"
 import { articles } from "../data/articles"
 import { scrollToId } from "../utils"
+import { usePageMeta } from "../app/meta"
 import NotFoundPage from "./NotFoundPage"
 
 export default function ArticlePage() {
   const { slug } = useParams()
   const article = articles.find((a) => a.slug === slug)
+  usePageMeta({
+    title: article ? article.title : "مقاله پیدا نشد",
+    description: article?.intro,
+    noindex: false,
+  })
   if (!article) return <NotFoundPage />
   const Icon = article.icon
   return (

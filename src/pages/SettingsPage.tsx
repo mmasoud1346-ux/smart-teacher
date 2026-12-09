@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router"
 import { ChevronLeft } from "lucide-react"
 import PageHeading from "../components/PageHeading"
+import { usePageMeta } from "../app/meta"
 import SectionHeading from "../components/SectionHeading"
 import {
   collectErrors,
@@ -14,6 +15,10 @@ import { scrollToId } from "../utils"
 import { useWorkspace } from "../features/workspace/WorkspaceProvider"
 
 export default function SettingsPage() {
+  usePageMeta({
+    title: "تنظیمات حساب",
+    description: "اطلاعات و ترجیحات فضای کار خود را ویرایش کنید.",
+  })
   const { notify } = useWorkspace()
   const [name, setName] = useState("مدرس مهمان")
   const [email, setEmail] = useState("guest@example.com")

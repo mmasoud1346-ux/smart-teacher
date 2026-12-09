@@ -10,6 +10,7 @@ import {
 } from "lucide-react"
 import Brand from "../components/Brand"
 import { assetUrl } from "../assets"
+import { usePageMeta } from "../app/meta"
 import {
   collectErrors,
   hasErrors,
@@ -42,6 +43,11 @@ export default function AuthPage() {
     : signup
       ? "فصل تازه تدریست را شروع کن."
       : "خوش برگشتی، مدرس خلاق."
+
+  usePageMeta({
+    title: reset ? "بازیابی رمز عبور" : signup ? "ثبت‌نام" : "ورود",
+    description: "پیش‌نمایش فرم ورود و ثبت‌نام Menvio؛ احراز هویت هنوز فعال نیست.",
+  })
 
   const clear = (field: string) =>
     setErrors((prev) => (prev[field] ? { ...prev, [field]: "" } : prev))

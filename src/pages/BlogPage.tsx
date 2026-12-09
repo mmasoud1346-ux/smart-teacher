@@ -1,18 +1,44 @@
 import { useState } from "react"
-import { Link } from "react-router"
+import { Link, useNavigate, useParams } from "react-router"
 import { ArrowLeft, Clock3 } from "lucide-react"
 import EmptyState from "../components/EmptyState"
 import FilterBar from "../components/FilterBar"
 import PageHeading from "../components/PageHeading"
+import { usePageMeta } from "../app/meta"
 import { articles } from "../data/articles"
 import { matchesQuery } from "../utils"
+import NotFoundPage from "./NotFoundPage"
 
 const ALL = "همه"
 const blogCategories = [...new Set(articles.map((article) => article.category))]
 
+/**
+ * Readable slugs for the category pages, so `/blog/category/ai-future` is a
+ * real address instead of an in-page-only filter.
+ */
+const categorySlugs: Record<string, string> = {
+  "آینده آموزش": "ai-future",
+  "راهنمای عملی": "practical-guide",
+  ارزشیابی: "assessment",
+}
+const slugCategories = Object.fromEntries(
+  Object.entries(categorySlugs).map(([category, slug]) => [slug, category]),
+)
+
 export default function BlogPage() {
+  const { category } = useParams()
+  const navigate = useNavigate()
   const [query, setQuery] = useState("")
-  const [filter, setFilter] = useState(ALL)
+
+  const filter = category ? slugCategories[category] : ALL
+  usePageMeta({
+    title: filter && filter !== ALL ? `مجله منویو؛ ${filter}` : "مجله منویو",
+    description:
+      "تجربه‌ها، راهنماها و نگاه‌های کاربردی به آینده آموزش برای مدرسان.",
+    noindex: false,
+  })
+
+  if (!filter) return <NotFoundPage />
 
   const visibleArticles = articles.filter(
     (article) =>
@@ -30,7 +56,13 @@ export default function BlogPage() {
       <FilterBar
         tabs={[ALL, ...blogCategories]}
         active={filter}
-        onChange={setFilter}
+        onChange={(tab) =>
+          navigate(
+            tab === ALL
+              ? "/blog"
+              : `/blog/category/${categorySlugs[tab]}`,
+          )
+        }
         count={visibleArticles.length}
         countLabel="مقاله"
         query={query}

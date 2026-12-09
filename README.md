@@ -17,7 +17,7 @@
 npm ci
 npm run dev        # محیط توسعه
 npm run typecheck  # بررسی نوع‌ها
-npm test           # ۵۹ تست واحد
+npm test           # ۷۲ تست واحد
 npm run build      # typecheck + vite build + جانشینی مسیر پایه در 404.html
 ```
 
@@ -79,6 +79,32 @@ npm run build
 | `server/index.mjs` | پروکسی هوش مصنوعی |
 | `DESIGN_SYSTEM.md` | سیستم طراحی: توکن‌ها، کامپوننت‌ها و قواعد استفاده |
 | `DESIGN_SPEC.md` | مشخصات طراحی و تصمیم‌های محصول |
+
+## مسیرها
+
+همهٔ صفحه‌ها نشانی اختصاصی دارند و با بازکردن مستقیم همان نشانی یا Refresh
+باز می‌شوند؛ Back و Forward مرورگر هم کار می‌کند.
+
+| مسیر | صفحه |
+| --- | --- |
+| `/welcome` | معرفی عمومی محصول (ایندکس‌شدنی) |
+| `/login` · `/signup` · `/forgot-password` | فرم‌های حساب (پیش‌نمایش) |
+| `/register` | تغییرمسیر به `/signup` |
+| `/` | داشبورد |
+| `/tools` · `/tools/:toolId` | فهرست ابزارها و صفحهٔ هر ابزار |
+| `/courses` · `/courses/:courseId` | مسیرهای یادگیری و سرفصل هر مسیر |
+| `/resources` · `/resources/templates` · `/resources/mine` | کتابخانه، قالب‌ها و محتوای من |
+| `/history` | تاریخچهٔ فعالیت‌ها |
+| `/blog` · `/blog/category/:category` · `/blog/:slug` | مجله، دسته‌ها و مقاله |
+| `/settings` | تنظیمات حساب |
+| `/pricing` · `/subscription` · `/billing` | پلن‌ها و تغییرمسیرهای اشتراک |
+| `/help` | مرکز راهنما |
+| هر نشانی ناشناخته | صفحهٔ ۴۰۴ اختصاصی |
+
+عنوان و توضیح هر صفحه در `src/app/meta.ts` تعریف و در همان صفحه تنظیم می‌شود؛
+صفحه‌های عمومی ایندکس می‌شوند و صفحه‌های فضای کار `noindex` هستند. خطای مسیر
+با `RouteErrorPage` و نگهبان فضای کار با `src/app/guards.tsx` مدیریت می‌شود
+(فعال‌سازی با `VITE_REQUIRE_AUTH=true` پس از اتصال بک‌اند).
 
 ## اتصال به بک‌اند
 

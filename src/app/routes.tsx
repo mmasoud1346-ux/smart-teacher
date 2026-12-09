@@ -1,4 +1,5 @@
-import type { RouteObject } from "react-router"
+import { Navigate, type RouteObject } from "react-router"
+import { RequireSession } from "./guards"
 import Workspace from "./Workspace"
 import ArticlePage from "../pages/ArticlePage"
 import AuthPage from "../pages/AuthPage"
@@ -11,44 +12,61 @@ import HistoryPage from "../pages/HistoryPage"
 import LibraryPage from "../pages/LibraryPage"
 import NotFoundPage from "../pages/NotFoundPage"
 import PricingPage from "../pages/PricingPage"
+import RouteErrorPage from "../pages/RouteErrorPage"
 import SettingsPage from "../pages/SettingsPage"
 import ToolPage from "../pages/ToolPage"
 import ToolsPage from "../pages/ToolsPage"
 import WelcomePage from "../pages/WelcomePage"
 
 /**
- * Every route points at its own page component. A single section switch used
- * to serve nine routes, which is what made that file grow past a thousand
- * lines and made each page's state impossible to reason about separately.
+ * One central route table.
+ *
+ * Every route points at its own page component, public routes sit outside the
+ * workspace shell, the workspace is wrapped in the session guard, and the two
+ * documented aliases (/register, /subscription, /billing, /dashboard) redirect
+ * instead of returning 404.
+ *
+ * Exported without a router instance: `createHashRouter` touches `document`,
+ * so tests can render this same table with a memory router in Node.
  */
 export const routes: RouteObject[] = [
-  { path: "/welcome", Component: WelcomePage },
-  { path: "/login", Component: AuthPage },
-  { path: "/signup", Component: AuthPage },
-  { path: "/forgot-password", Component: AuthPage },
   {
-    path: "/",
-    Component: Workspace,
+    errorElement: <RouteErrorPage />,
     children: [
-      { index: true, Component: DashboardPage },
-      { path: "tools", Component: ToolsPage },
-      { path: "tools/:toolId", Component: ToolPage },
-      { path: "courses", Component: CoursesPage },
-      { path: "courses/:courseId", Component: CoursePage },
-      { path: "resources", Component: LibraryPage },
-      { path: "history", Component: HistoryPage },
-      { path: "blog", Component: BlogPage },
-      { path: "blog/:slug", Component: ArticlePage },
-      { path: "settings", Component: SettingsPage },
-      { path: "pricing", Component: PricingPage },
-      { path: "help", Component: HelpPage },
-      { path: "*", Component: NotFoundPage },
+      { path: "/welcome", Component: WelcomePage },
+      { path: "/login", Component: AuthPage },
+      { path: "/signup", Component: AuthPage },
+      { path: "/forgot-password", Component: AuthPage },
+      { path: "/register", element: <Navigate to="/signup" replace /> },
+      {
+        path: "/",
+        element: (
+          <RequireSession>
+            <Workspace />
+          </RequireSession>
+        ),
+        errorElement: <RouteErrorPage />,
+        children: [
+          { index: true, Component: DashboardPage },
+          { path: "dashboard", element: <Navigate to="/" replace /> },
+          { path: "tools", Component: ToolsPage },
+          { path: "tools/:toolId", Component: ToolPage },
+          { path: "courses", Component: CoursesPage },
+          { path: "courses/:courseId", Component: CoursePage },
+          { path: "resources", Component: LibraryPage },
+          { path: "resources/:collection", Component: LibraryPage },
+          { path: "history", Component: HistoryPage },
+          { path: "blog", Component: BlogPage },
+          { path: "blog/category/:category", Component: BlogPage },
+          { path: "blog/:slug", Component: ArticlePage },
+          { path: "settings", Component: SettingsPage },
+          { path: "pricing", Component: PricingPage },
+          { path: "subscription", element: <Navigate to="/pricing" replace /> },
+          { path: "billing", element: <Navigate to="/pricing" replace /> },
+          { path: "help", Component: HelpPage },
+          { path: "*", Component: NotFoundPage },
+        ],
+      },
     ],
   },
 ]
-
-/**
- * The route table is exported without a router instance: `createHashRouter`
- * touches `document`, so keeping it in the client entry lets tests render the
- * same table with a memory router in Node.
- */

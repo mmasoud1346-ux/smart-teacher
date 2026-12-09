@@ -5,8 +5,14 @@ import ToolCard from "../components/ToolCard"
 import { tools } from "../data/catalog"
 import { assetUrl } from "../assets"
 import { scrollToId } from "../utils"
+import { usePageMeta } from "../app/meta"
 
 export default function WelcomePage() {
+  usePageMeta({
+    title: "Menvio | فضای هوشمند تدریس",
+    description: "فضای یکپارچه طراحی درس، ساخت محتوای آموزشی و یادگیری مهارت‌های تازه برای مدرسان.",
+    noindex: false,
+  })
   return (
     <div className="welcome-page" dir="rtl">
       <header className="welcome-header">

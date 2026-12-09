@@ -1,9 +1,11 @@
 import { useState } from "react"
+import { useNavigate, useParams } from "react-router"
 import { Download, FileText, Trash2 } from "lucide-react"
 import EmptyState from "../components/EmptyState"
 import FilterBar from "../components/FilterBar"
 import PageHeading from "../components/PageHeading"
 import SectionHeading from "../components/SectionHeading"
+import { usePageMeta } from "../app/meta"
 import { libraryTemplates } from "../data/templates"
 import { downloadText } from "../lib/download"
 import { matchesQuery } from "../utils"
@@ -11,16 +13,47 @@ import SavedContentDialog, {
   deleteKey,
 } from "../features/workspace/SavedContentDialog"
 import { useWorkspace } from "../features/workspace/WorkspaceProvider"
+import NotFoundPage from "./NotFoundPage"
 
 const ALL = "همه"
 const TEMPLATES = "قالب‌های آماده"
 const MINE = "محتوای من"
 
+/**
+ * Each library collection has its own address, so a filter survives a refresh
+ * and Back/Forward, and a shared link opens the same view.
+ */
+const collectionPath: Record<string, string> = {
+  [ALL]: "/resources",
+  [TEMPLATES]: "/resources/templates",
+  [MINE]: "/resources/mine",
+}
+const collectionLabel: Record<string, string> = {
+  templates: TEMPLATES,
+  mine: MINE,
+}
+
 export default function LibraryPage() {
+  const { collection } = useParams()
+  const navigate = useNavigate()
   const [query, setQuery] = useState("")
-  const [filter, setFilter] = useState(ALL)
   const [selected, setSelected] = useState<string | null>(null)
   const { saved } = useWorkspace()
+
+  const filter = collection ? collectionLabel[collection] : ALL
+  const title =
+    filter === TEMPLATES
+      ? "قالب‌های آماده"
+      : filter === MINE
+        ? "محتوای من"
+        : "کتابخانه محتوای شما"
+  usePageMeta({
+    title,
+    description:
+      "قالب‌های متنی آماده و محتوایی که در همین نشست ساخته‌اید؛ قابل دانلود و ویرایش.",
+  })
+
+  if (!filter) return <NotFoundPage />
 
   const visibleTemplates = libraryTemplates.filter((template) =>
     matchesQuery(template.title, query),
@@ -43,7 +76,7 @@ export default function LibraryPage() {
       <FilterBar
         tabs={[ALL, TEMPLATES, MINE]}
         active={filter}
-        onChange={setFilter}
+        onChange={(tab) => navigate(collectionPath[tab] ?? "/resources")}
         count={count}
         countLabel="مورد"
         query={query}

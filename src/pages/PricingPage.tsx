@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { BookOpen, Check, GraduationCap, ShieldCheck, Sparkles } from "lucide-react"
 import PageHeading from "../components/PageHeading"
+import { usePageMeta } from "../app/meta"
 
 const plans = [
   {
@@ -36,6 +37,11 @@ const plans = [
 ]
 
 export default function PricingPage() {
+  usePageMeta({
+    title: "پلن‌ها و اشتراک",
+    description: "ساختار پیشنهادی پلن‌های Menvio برای مدرسان؛ فروش اشتراک هنوز فعال نیست.",
+    noindex: false,
+  })
   const [annual, setAnnual] = useState(false)
   return (
     <>
