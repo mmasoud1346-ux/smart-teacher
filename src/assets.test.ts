@@ -50,7 +50,7 @@ test('site files are published for GitHub Pages and stale configs are gone', asy
   assert.ok(!existsSync(new URL('../public/_redirects', import.meta.url)), '_redirects is not read by GitHub Pages')
 })
 
-test('muted text meets WCAG AA contrast on white', async () => {
+test('muted text meets WCAG AA contrast on the dark canvas', async () => {
   const { readFileSync } = await import('node:fs')
   const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
   // `--muted` is an alias of `--text-muted`, so one level of indirection is
@@ -61,11 +61,19 @@ test('muted text meets WCAG AA contrast on white', async () => {
     const alias = value?.match(/^var\((--[a-z0-9-]+)\)$/)
     return alias ? resolve(alias[1]) : value
   }
-  const hex = resolve('--muted')?.match(/^#[0-9a-fA-F]{6}$/)?.[0]
-  assert.ok(hex, 'muted token must exist')
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-  const f = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
-  const ratio = 1.05 / (0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b) + 0.05)
+  const channel = (hex: string) =>
+    [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  const lum = (hex: string) => {
+    const [r, g, b] = channel(hex)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const text = resolve('--muted')?.match(/^#[0-9a-fA-F]{6}$/)?.[0]
+  const bg = resolve('--background-primary')?.match(/^#[0-9a-fA-F]{6}$/)?.[0]
+  assert.ok(text, 'muted token must exist')
+  assert.ok(bg, 'the page base must be a declared colour')
+  const [high, low] = [lum(text), lum(bg)].sort((a, b) => b - a)
+  const ratio = (high + 0.05) / (low + 0.05)
   assert.ok(ratio >= 4.5, `muted contrast ${ratio.toFixed(2)} below 4.5`)
 })
 

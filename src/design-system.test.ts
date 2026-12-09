@@ -47,15 +47,48 @@ function hueAndSaturation(hex: string): { hue: number; saturation: number; light
   return { hue: (hue + 360) % 360, saturation, lightness }
 }
 
-test('the approved Menvio palette is the only brand palette', () => {
-  assert.equal(resolveHex('--canvas'), '#f5f7fa', 'light white background')
-  assert.equal(resolveHex('--navy'), '#101b35', 'deep navy sections')
-  assert.equal(resolveHex('--brand'), '#087bff', 'electric blue brand colour')
-  assert.equal(resolveHex('--navy-deep'), '#080a0f', 'deep black detail')
-  assert.equal(resolveHex('--accent'), '#ff1738', 'electric red accent')
+test('the five approved brand values are unchanged', () => {
+  assert.equal(resolveHex('--navy-800'), '#101b35', 'Deep Navy')
+  assert.equal(resolveHex('--navy-950'), '#080a0f', 'Space Black')
+  assert.equal(resolveHex('--blue-500'), '#087bff', 'Electric Blue')
+  assert.equal(resolveHex('--navy-500'), '#26364f', 'Blue Gray')
+  assert.equal(resolveHex('--cold-white'), '#f5f7fa', 'Cold White')
 })
 
-test('no violet or lilac hue survives in the stylesheet', () => {
+test('the product is dark-first, not a white surface', () => {
+  assert.equal(resolveHex('--background-primary'), '#101b35', 'the page base is Deep Navy')
+  assert.equal(resolveHex('--canvas'), '#101b35', 'canvas aliases the dark base')
+  assert.equal(resolveHex('--background-deep'), '#080a0f', 'deep surfaces use Space Black')
+  assert.equal(resolveHex('--surface-primary'), '#1d2d4a', 'cards are Blue Gray tones, never white')
+  assert.equal(resolveHex('--text-primary'), '#f5f7fa', 'primary text is Cold White')
+  assert.notEqual(resolveHex('--surface'), '#ffffff')
+})
+
+test('navy, blue, gray and black ship full 50–950 scales', () => {
+  for (const family of ['navy', 'blue', 'gray']) {
+    for (const step of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]) {
+      assert.ok(declared.has(`--${family}-${step}`), `missing --${family}-${step}`)
+    }
+  }
+  for (const step of [700, 800, 900, 950]) {
+    assert.ok(declared.has(`--black-${step}`), `missing --black-${step}`)
+  }
+})
+
+test('the semantic token layer exists exactly as specified', () => {
+  for (const name of [
+    'background-primary', 'background-secondary', 'background-elevated', 'background-overlay',
+    'surface-primary', 'surface-secondary', 'surface-tertiary', 'surface-hover', 'surface-active',
+    'text-primary', 'text-secondary', 'text-muted', 'text-disabled', 'text-inverse',
+    'border-subtle', 'border-default', 'border-strong', 'border-focus',
+    'interactive-primary', 'interactive-hover', 'interactive-active', 'interactive-disabled',
+    'brand-primary', 'brand-deep', 'brand-dark', 'brand-surface',
+  ]) {
+    assert.ok(declared.has(`--${name}`), `missing semantic token --${name}`)
+  }
+})
+
+test('no violet, lilac or pink survives anywhere', () => {
   for (const [hex] of css.matchAll(/#[0-9a-fA-F]{6}\b/g)) {
     const { hue, saturation, lightness } = hueAndSaturation(hex)
     const violet = hue >= 245 && hue <= 330 && saturation > 0.2 && lightness > 0.1 && lightness < 0.92
@@ -64,16 +97,48 @@ test('no violet or lilac hue survives in the stylesheet', () => {
   assert.ok(!/purple|lilac|violet/i.test(css), 'violet naming must be gone from the stylesheet')
 })
 
-test('the identity keeps blue as the only interactive accent', () => {
-  assert.equal(resolveHex('--brand-strong'), '#0067d1', 'accessible brand blue for text and fills')
-  assert.ok(contrast(resolveHex('--brand-strong'), resolveHex('--surface')) >= 4.5, 'brand text on white')
-  assert.ok(contrast(resolveHex('--brand-hover'), resolveHex('--brand-soft')) >= 4.5, 'brand text on brand tint')
-  assert.ok(contrast(resolveHex('--text-muted'), resolveHex('--canvas')) >= 4.5, 'muted text on canvas')
-  assert.ok(contrast(resolveHex('--text-subtle'), resolveHex('--surface')) >= 4.5, 'subtle text on surface')
-  assert.ok(contrast(resolveHex('--on-navy-muted'), resolveHex('--navy')) >= 4.5, 'muted text on navy')
-  assert.ok(contrast(resolveHex('--danger'), resolveHex('--danger-soft')) >= 4.5, 'error text on error tint')
-  assert.ok(contrast(resolveHex('--success'), resolveHex('--success-soft')) >= 4.5, 'success text on success tint')
-  assert.ok(contrast(resolveHex('--warning'), resolveHex('--warning-soft')) >= 4.5, 'warning text on warning tint')
+test('red exists only in functional error tokens, never in branding', () => {
+  assert.equal(declared.has('--accent'), false, 'the decorative red accent must be gone')
+  for (const [name, value] of declared) {
+    const match = value.match(/^#[0-9a-fA-F]{6}$/)
+    if (!match) continue
+    const { hue, saturation } = hueAndSaturation(value.toLowerCase())
+    const red = (hue <= 15 || hue >= 345) && saturation > 0.35
+    if (red) {
+      assert.match(name, /^--(danger|warning)(-|$)/, `${name} uses red outside the error role: ${value}`)
+    }
+  }
+})
+
+test('text, controls and focus clear WCAG AA on dark surfaces', () => {
+  const bg = resolveHex('--background-primary')
+  const surface = resolveHex('--surface-primary')
+  const surface2 = resolveHex('--surface-secondary')
+  const checks: Array<[string, string, string, number]> = [
+    ['--text-primary', '--background-primary', bg, 4.5],
+    ['--text-secondary', '--background-primary', bg, 4.5],
+    ['--text-muted', '--surface-primary', surface, 4.5],
+    ['--text-muted', '--surface-secondary', surface2, 4.5],
+    ['--text-subtle', '--background-primary', bg, 4.5],
+    ['--text-subtle', '--surface-primary', surface, 4.5],
+    ['--text-disabled', '--surface-primary', surface, 4.5],
+    ['--brand-strong', '--background-primary', bg, 4.5],
+    ['--brand-strong', '--surface-primary', surface, 4.5],
+    ['--text-inverse', '--interactive-primary', resolveHex('--interactive-primary'), 4.5],
+    ['--text-inverse', '--interactive-hover', resolveHex('--interactive-hover'), 4.5],
+    ['--danger', '--danger-soft', resolveHex('--danger-soft'), 4.5],
+    ['--success', '--success-soft', resolveHex('--success-soft'), 4.5],
+    ['--warning', '--warning-soft', resolveHex('--warning-soft'), 4.5],
+    ['--info', '--info-soft', resolveHex('--info-soft'), 4.5],
+  ]
+  for (const [fg, bgName, background, minimum] of checks) {
+    const ratio = contrast(resolveHex(fg), background)
+    assert.ok(ratio >= minimum, `${fg} on ${bgName} is ${ratio.toFixed(2)}:1, needs ${minimum}:1`)
+  }
+  const boundary = contrast(resolveHex('--border-strong'), surface)
+  assert.ok(boundary >= 3, `control borders need 3:1, got ${boundary.toFixed(2)}:1`)
+  const focus = contrast(resolveHex('--border-focus'), bg)
+  assert.ok(focus >= 3, `focus ring needs 3:1, got ${focus.toFixed(2)}:1`)
 })
 
 test('colours are declared only in the token block', () => {
@@ -83,11 +148,12 @@ test('colours are declared only in the token block', () => {
   assert.ok(!/background:\s*white\b/.test(outsideTokens), 'use var(--surface) instead of the white keyword')
 })
 
-test('every token is declared once and every token is used', () => {
+test('every semantic token is declared once and used; scales are reference values', () => {
   for (const name of used) assert.ok(declared.has(name), `${name} is used but never declared`)
-  const dead = [...declared.keys()].filter(name => !used.has(name))
-  assert.deepEqual(dead, [], 'tokens that nothing renders should not ship')
-  assert.ok(declared.size >= 60, `token set looks incomplete: ${declared.size}`)
+  const scale = /^--(navy|blue|gray|black)-\d+$/
+  const dead = [...declared.keys()].filter(name => !used.has(name) && !scale.test(name))
+  assert.deepEqual(dead, [], 'semantic tokens that nothing renders should not ship')
+  assert.ok(declared.size >= 80, `token set looks incomplete: ${declared.size}`)
 })
 
 test('typography is standardised on Vazirmatn with a fixed scale', () => {

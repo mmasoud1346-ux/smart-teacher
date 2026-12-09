@@ -119,7 +119,7 @@ export default function DashboardPage() {
             value: "Starter",
             title: "پلن فعلی",
             detail: "پیش‌نمایش؛ ارتقا فعال نیست",
-            color: "success",
+            color: "accent",
             to: "/pricing",
           },
         ].map(({ icon: Icon, value, title, detail, color, to }) => (

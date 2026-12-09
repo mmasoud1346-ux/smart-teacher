@@ -11,9 +11,7 @@ export default function ToolCard({ tool }: { tool: Tool }) {
           <Icon size={23} />
         </span>
         {tool.label && (
-          <span className={`badge ${tool.label === "جدید" ? "success" : ""}`}>
-            {tool.label}
-          </span>
+          <span className="badge">{tool.label}</span>
         )}
       </div>
       <h3>{tool.title}</h3>
