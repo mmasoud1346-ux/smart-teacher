@@ -25,6 +25,7 @@ import { tools } from "../data/catalog"
 import { scrollToId } from "../utils"
 import { usePageMeta } from "../app/meta"
 import ProductWindow from "../components/ProductWindow"
+import { assetUrl } from "../assets"
 
 /**
  * Every destination in the product, grouped the way a visitor would look for
@@ -181,9 +182,9 @@ const faqs = [
 
 export default function WelcomePage() {
   usePageMeta({
-    title: "Menvio | فضای هوشمند تدریس",
+    title: "Menvio | دستیار هوشمند طراحی و تولید محتوای آموزشی",
     description:
-      "منویو؛ شش ابزار طراحی درس، محتوا، آزمون، تمرین و پروژه در یک فضای کار فارسی برای مدرسان. شروع بدون ثبت‌نام.",
+      "منویو؛ دستیار هوشمند طراحی و تولید محتوای آموزشی. شش ابزار طرح درس، محتوا، آزمون، تمرین و پروژه در یک فضای کار فارسی؛ شروع بدون ثبت‌نام.",
     noindex: false,
   })
 
@@ -232,14 +233,30 @@ export default function WelcomePage() {
       <main>
         {/* ۱ · Hero */}
         <section className="welcome-hero">
+          <div className="hero-backdrop" aria-hidden="true">
+            <picture>
+              <source
+                srcSet={assetUrl("/images/hero-orb.webp")}
+                type="image/webp"
+              />
+              <img
+                src={assetUrl("/images/hero-orb.jpg")}
+                alt=""
+                width={1024}
+                height={1024}
+                decoding="async"
+                fetchPriority="high"
+              />
+            </picture>
+          </div>
           <span className="eyebrow">
             <Sparkles size={16} />
-            آموزش انسانی‌تر، با همراهی هوش مصنوعی
+            شش ابزار، یک فضای کار
           </span>
           <h1>
-            وقتت برای تدریس است،
+            دستیار هوشمند شما برای
             <br />
-            نه کارهای تکراری.
+            طراحی و تولید محتوای آموزشی
           </h1>
           <p>
             منویو، فضای یکپارچه طراحی درس، ساخت محتوای آموزشی و یادگیری
@@ -580,7 +597,7 @@ export default function WelcomePage() {
           <div className="footer-brand">
             <Brand />
             <p>
-              فضای هوشمند طراحی درس، محتوای آموزشی و یادگیری برای مدرسان.
+              دستیار هوشمند طراحی و تولید محتوای آموزشی و یادگیری برای مدرسان.
               پیش‌نمایش تعاملی، بدون آمار ساختگی.
             </p>
           </div>
