@@ -254,7 +254,7 @@
 }
 
 @layer base {
-  body { min-width: 360px; background: radial-gradient(1100px 520px at 88% -12%, var(--brand-surface), transparent 62%) no-repeat, var(--background-primary); }
+  body { background: radial-gradient(1100px 520px at 88% -12%, var(--brand-surface), transparent 62%) no-repeat, var(--background-primary); overflow-x: hidden; }
   button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: .55; }
@@ -1328,6 +1328,14 @@ input:disabled, select:disabled, textarea:disabled {
   .welcome-actions .button { font-size: var(--fs-xs); padding-inline: 10px; }
   .welcome-actions .button > svg { display: none; }
   .welcome-header .brand small { display: none; }
+}
+/* Down to 320px: the smallest phones in use. Long Persian words and the
+   stats grid are the two things that used to push the page sideways. */
+@media (max-width: 359px) {
+  .workspace-header, .page-content, .welcome-page main { padding-inline: 14px; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .tool-card, .capability-card, .article-card { padding-inline: 14px; }
+  .table-row { grid-template-columns: 1fr auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

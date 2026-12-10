@@ -105,6 +105,34 @@ test('muted text meets WCAG AA contrast on the dark canvas', async () => {
   assert.ok(ratio >= 4.5, `muted contrast ${ratio.toFixed(2)} below 4.5`)
 })
 
+test('the layout fits the smallest phones instead of forcing a 360px floor', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
+  assert.ok(!/min-width:\s*360px/.test(css), 'body must not force a horizontal scrollbar at 320px')
+  assert.ok(css.includes('@media (max-width: 359px)'), 'narrow phones need their own rules')
+})
+
+test('the social preview declares the real poster size', async () => {
+  const { readFileSync } = await import('node:fs')
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  const width = html.match(/og:image:width" content="(\d+)"/)?.[1]
+  const height = html.match(/og:image:height" content="(\d+)"/)?.[1]
+  const file = readFileSync(new URL('../public/images/arsha-poster.png', import.meta.url))
+  const pngWidth = file.readUInt32BE(16)
+  const pngHeight = file.readUInt32BE(20)
+  assert.equal(width, String(pngWidth), 'og:image:width must match the file')
+  assert.equal(height, String(pngHeight), 'og:image:height must match the file')
+})
+
+test('credential fields carry real autocomplete hints', async () => {
+  const { readFileSync } = await import('node:fs')
+  const page = readFileSync(new URL('./pages/AuthPage.tsx', import.meta.url), 'utf8')
+  assert.ok(!/autoComplete="off"/.test(page), 'credentials must not disable the password manager')
+  assert.ok(page.includes('current-password'))
+  assert.ok(page.includes('new-password'))
+  assert.ok(page.includes('autoComplete={signup ? "email" : "username"}'))
+})
+
 test('the document ships social preview and canonical metadata', async () => {
   const { readFileSync } = await import('node:fs')
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')

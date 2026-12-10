@@ -101,7 +101,7 @@ export default function AuthPage() {
               <label>
                 نام و نام خانوادگی
                 <input
-                  autoComplete="off"
+                  autoComplete="name"
                   placeholder="نام نمایشی شما"
                   value={name}
                   aria-invalid={errors.name ? true : undefined}
@@ -128,7 +128,7 @@ export default function AuthPage() {
                 dir="ltr"
                 type="email"
                 placeholder="name@example.com"
-                autoComplete="off"
+                autoComplete={signup ? "email" : "username"}
                 value={email}
                 aria-invalid={errors.email ? true : undefined}
                 aria-describedby={errors.email ? "auth-email-error" : undefined}
@@ -154,7 +154,7 @@ export default function AuthPage() {
                   <input
                     minLength={8}
                     type={visible ? "text" : "password"}
-                    autoComplete="off"
+                    autoComplete={signup ? "new-password" : "current-password"}
                     placeholder="حداقل ۸ نویسه؛ فقط برای آزمایش فرم"
                     value={password}
                     aria-invalid={errors.password ? true : undefined}
