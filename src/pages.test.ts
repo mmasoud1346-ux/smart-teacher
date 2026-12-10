@@ -7,6 +7,7 @@ import WelcomePage from './pages/WelcomePage'
 import AuthPage from './pages/AuthPage'
 import { routes } from './app/routes'
 import { buildSample } from './features/tools/samples'
+import { tools } from './data/catalog'
 
 const store = new Map<string, string>()
 Object.assign(globalThis, {
@@ -35,7 +36,31 @@ test('public welcome page renders the product promise', () => {
   const html = renderToString(createElement(MemoryRouter, null, createElement(WelcomePage)))
   assert.ok(html.includes('dir="rtl"'))
   assert.ok(html.includes('نه کارهای تکراری'))
-  assert.ok(html.includes('/images/arsha-poster.png') || html.includes('images/arsha-poster.png'))
+})
+
+test('the landing page carries every required section', () => {
+  const html = renderToString(createElement(MemoryRouter, null, createElement(WelcomePage)))
+  for (const anchor of ['problem', 'capabilities', 'product', 'how', 'audience', 'benefits', 'journal', 'sitemap']) {
+    assert.ok(html.includes(`id="${anchor}"`), `missing section #${anchor}`)
+  }
+  assert.ok(html.includes('سؤالات') || html.includes('پیش از شروع'), 'FAQ section is missing')
+  assert.ok(html.includes('trust-section'), 'trust section is missing')
+  assert.ok(html.includes('landing-cta'), 'final call to action is missing')
+})
+
+test('the product preview shows real engine output, not a designed mockup', () => {
+  const html = renderToString(createElement(MemoryRouter, null, createElement(WelcomePage)))
+  assert.ok(html.includes('product-window'), 'the real interface preview is missing')
+  assert.ok(html.includes('چرخه آب و نقش آن در طبیعت'))
+  assert.ok(html.includes('فعال‌سازی دانش قبلی'), 'the excerpt must come from the local engine')
+})
+
+test('the footer lists every tool and the legal pages', () => {
+  const html = renderToString(createElement(MemoryRouter, null, createElement(WelcomePage)))
+  for (const tool of tools) assert.ok(html.includes(`href="/tools/${tool.id}"`), tool.id)
+  for (const route of ['/about', '/contact', '/privacy', '/terms', '/blog', '/help']) {
+    assert.ok(html.includes(`href="${route}"`), route)
+  }
 })
 
 test('auth pages are labelled references without a live login', () => {
