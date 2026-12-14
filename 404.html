@@ -1,26 +1,123 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
   <head>
+    <!-- figma:head-start -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Menvio | در حال انتقال</title>
-    <script>
-      // GitHub Pages serves this file for unknown paths such as
-      // /smart-teacher/tools. The app uses hash routes, so map the path to one
-      // instead of showing the platform 404 page. The build step replaces
-      // /smart-teacher/ with the configured base path.
-      (function () {
-        var base = "/smart-teacher/";
-        if (!base || base.charAt(0) !== "/" || base === "/smart-teacher/") base = "/";
-        if (base.charAt(base.length - 1) !== "/") base += "/";
-        var path = window.location.pathname;
-        var rest = path.indexOf(base) === 0 ? path.slice(base.length) : path.replace(/^\/+/, "");
-        rest = rest.replace(/^\/+|\/+$/g, "");
-        window.location.replace(base + (rest ? "#/" + rest : "#/") + window.location.search);
-      })();
+    <meta name="theme-color" content="#101b35" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="/smart-teacher/favicon.svg" />
+    <link rel="preload" href="/smart-teacher/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/smart-teacher/images/hero-orb.webp" as="image" type="image/webp" />
+    <meta name="description" content="این نشانی وجود ندارد یا جابه‌جا شده است." />
+    <link rel="canonical" href="https://mmasoud1346-ux.github.io/smart-teacher/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Menvio" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="Menvio | دستیار هوشمند طراحی و تولید محتوای آموزشی" />
+    <meta property="og:description" content="منویو؛ دستیار هوشمند طراحی و تولید محتوای آموزشی. شش ابزار طرح درس، محتوا و آزمون در یک فضای کار فارسی." />
+    <meta property="og:url" content="https://mmasoud1346-ux.github.io/smart-teacher/" />
+    <meta property="og:image" content="https://mmasoud1346-ux.github.io/smart-teacher/images/arsha-poster.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta property="og:image:alt" content="موج‌های ایده و خلاقیت در فضایی شیشه‌ای؛ پوستر منویو" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Menvio | دستیار هوشمند طراحی و تولید محتوای آموزشی" />
+    <meta name="twitter:description" content="منویو؛ دستیار هوشمند طراحی و تولید محتوای آموزشی. شش ابزار طرح درس، محتوا و آزمون در یک فضای کار فارسی." />
+    <meta name="twitter:image" content="https://mmasoud1346-ux.github.io/smart-teacher/images/arsha-poster.png" />
+    <title>صفحه پیدا نشد | Menvio</title>
+    <!-- Structured data mirrors the copy that is actually visible on the
+         landing page: the product, the site, and four of the published FAQs.
+         No ratings, prices or customer counts are claimed. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://mmasoud1346-ux.github.io/smart-teacher/#organization",
+            "name": "Menvio",
+            "alternateName": "منویو",
+            "url": "https://mmasoud1346-ux.github.io/smart-teacher/",
+            "logo": "https://mmasoud1346-ux.github.io/smart-teacher/favicon.svg"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://mmasoud1346-ux.github.io/smart-teacher/#website",
+            "name": "Menvio",
+            "url": "https://mmasoud1346-ux.github.io/smart-teacher/",
+            "inLanguage": "fa-IR",
+            "publisher": {
+              "@id": "https://mmasoud1346-ux.github.io/smart-teacher/#organization"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Menvio",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web",
+            "inLanguage": "fa-IR",
+            "url": "https://mmasoud1346-ux.github.io/smart-teacher/",
+            "description": "دستیار هوشمند طراحی و تولید محتوای آموزشی؛ شش ابزار طرح درس، تولید محتوا، آزمون، تمرین، پروژه و بازبینی در یک فضای کار فارسی.",
+            "featureList": [
+              "طراح درس هوشمند",
+              "تولید محتوای آموزشی",
+              "سازنده آزمون",
+              "طراحی تمرین و تکلیف",
+              "طراح پروژه آموزشی",
+              "بازبینی محتوای درسی"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "منویو چیست؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "منویو یک فضای کار فارسی برای مدرسان است: شش ابزار برای طراحی درس، تولید محتوا، آزمون، تمرین، پروژه و بازبینی، به‌همراه یک کتابخانه برای نگه‌داری خروجی‌ها."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "منویو برای چه کسانی مناسب است؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "معلمان و دبیران، مدرسان و مربیان، مدرسان دوره‌های آنلاین، سازندگان محتوای آموزشی و مدیران مجموعه‌های آموزشی که می‌خواهند آماده‌سازی را منظم‌تر کنند."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "چه ابزارهایی ارائه می‌دهد؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "شش ابزار: طراح درس هوشمند، تولید محتوای آموزشی، سازنده آزمون، طراحی تمرین و تکلیف، طراح پروژه آموزشی و بازبینی محتوای درسی. هر شش ابزار در صفحهٔ ابزارها فهرست شده‌اند."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "چگونه می‌توانم استفاده کنم؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "بدون ثبت‌نام وارد فضای کار شوید، یک ابزار انتخاب کنید، موضوع و تنظیمات را بنویسید و خروجی را ویرایش و دانلود کنید. در نسخهٔ فعلی حساب واقعی و پرداخت فعال نیست."
+                }
+              }
+            ]
+          }
+        ]
+      }
     </script>
+    <!-- figma:head-end -->
+    <script type="module" crossorigin src="/smart-teacher/assets/index-D2q7g4M9.js"></script>
+    <link rel="modulepreload" crossorigin href="/smart-teacher/assets/react-yUvGLlAJ.js">
+    <link rel="modulepreload" crossorigin href="/smart-teacher/assets/router-BJxq1B-e.js">
+    <link rel="modulepreload" crossorigin href="/smart-teacher/assets/vendor-C8u7Q7En.js">
+    <link rel="stylesheet" crossorigin href="/smart-teacher/assets/index-Ch3cvldQ.css">
   </head>
   <body>
-    <p>در حال انتقال به منویو… <a href="/smart-teacher/">ادامه</a></p>
+    <!-- figma:body-start -->
+    <div id="root"><!--app-html--></div>
+    <!-- figma:body-end -->
   </body>
 </html>

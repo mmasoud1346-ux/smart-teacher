@@ -1,0 +1,22 @@
+# Menvio
+
+> منویو یک فضای کار فارسی برای مدرسان است: شش ابزار برای طراحی درس، تولید محتوای آموزشی، آزمون، تمرین، پروژه و بازبینی، به‌همراه یک کتابخانه برای نگه‌داری خروجی‌ها. در نسخهٔ فعلی ابزارها با الگوی محلی کار می‌کنند؛ حساب کاربری، پرداخت و اتصال مدل فعال نیست.
+
+## صفحات اصلی
+- [معرفی محصول](https://mmasoud1346-ux.github.io/smart-teacher/welcome): شش ابزار، مخاطبان و پاسخ پرسش‌های رایج
+- [ابزارهای هوشمند](https://mmasoud1346-ux.github.io/smart-teacher/tools): فهرست شش ابزار و کاربرد هرکدام
+- [مسیرهای یادگیری](https://mmasoud1346-ux.github.io/smart-teacher/courses): مسیرهای پیشنهادی برای مدرسان
+- [مجله](https://mmasoud1346-ux.github.io/smart-teacher/blog): راهنماها و مقاله‌های تحریریه
+- [مرکز راهنما](https://mmasoud1346-ux.github.io/smart-teacher/help): پاسخ‌های عملی شروع و نگه‌داری خروجی
+- [دربارهٔ منویو](https://mmasoud1346-ux.github.io/smart-teacher/about): وضعیت واقعی محصول و مرزهای آن
+
+## ابزارها
+- https://mmasoud1346-ux.github.io/smart-teacher/tools/lesson
+- https://mmasoud1346-ux.github.io/smart-teacher/tools/content
+- https://mmasoud1346-ux.github.io/smart-teacher/tools/quiz
+- https://mmasoud1346-ux.github.io/smart-teacher/tools/exercise
+- https://mmasoud1346-ux.github.io/smart-teacher/tools/project
+- https://mmasoud1346-ux.github.io/smart-teacher/tools/improve
+
+## یادداشت
+هیچ ادعای رتبه، تعداد کاربر یا نظر مشتری در این سایت وجود ندارد. صفحات حریم خصوصی و شرایط استفاده، وضعیت پیش‌نمایش را صریح توضیح می‌دهند.
