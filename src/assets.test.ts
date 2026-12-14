@@ -195,3 +195,22 @@ test('the hero image and font are preloaded before the bundle asks for them', as
   assert.match(html, /rel="preload"[^>]*hero-orb\.webp/)
   assert.match(html, /rel="preload"[^>]*Vazirmatn-Regular\.woff2/)
 })
+
+test('the prerender sets the base before the data layer resolves any asset', async () => {
+  const { readFileSync } = await import('node:fs')
+  const script = readFileSync(new URL('../scripts/prerender.tsx', import.meta.url), 'utf8')
+  // `assetUrl` runs at module load, so a static import of the routes would
+  // resolve every image before BASE_PATH exists and emit `/images/...`.
+  assert.ok(!/^import \{[^}]*\} from '\.\.\/src\/app\/routes'/m.test(script), 'routes must not be imported statically')
+  assert.ok(script.includes("await import('../src/app/routes')"), 'routes are imported after the base is set')
+  assert.ok(script.indexOf('process.env.BASE_PATH = base') < script.indexOf("await import('../src/app/routes')"))
+})
+
+test('the offline preview rewrites every absolute asset reference', async () => {
+  const { readFileSync } = await import('node:fs')
+  const script = readFileSync(new URL('../scripts/offline-preview.mjs', import.meta.url), 'utf8')
+  for (const marker of ['srcSet', 'url(', 'type="module"', 'stylesheet']) {
+    assert.ok(script.includes(marker), `offline preview must handle ${marker}`)
+  }
+  assert.ok(script.includes("join(out, 'fonts')"), 'font URLs need a per-depth prefix')
+})

@@ -17,11 +17,16 @@ import { dirname, join } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { RouterProvider, createMemoryRouter } from 'react-router'
-import { routes } from '../src/app/routes'
-import { allRoutes, publicRoutes, rootRoute, type RouteMeta } from '../src/app/route-meta'
+import type { RouteMeta } from '../src/app/route-meta'
 
 const base = (process.env.BASE_PATH ?? '/smart-teacher/').replace(/\/?$/, '/')
+// The data layer resolves image URLs through `assetUrl` at module load, so the
+// base has to exist before those modules are evaluated. ES imports are hoisted
+// above this line, which is why the routes are imported dynamically below.
 process.env.BASE_PATH = base
+
+const { routes } = await import('../src/app/routes')
+const { allRoutes, publicRoutes, rootRoute } = await import('../src/app/route-meta')
 const origin = (process.env.SITE_ORIGIN ?? 'https://mmasoud1346-ux.github.io').replace(/\/$/, '')
 const siteUrl = `${origin}${base}`
 const dist = new URL('../dist/', import.meta.url)

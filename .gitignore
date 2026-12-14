@@ -8,3 +8,6 @@ uploads/
 *.log
 
 # AI proxy (server/) needs no packages; site stays local without VITE_AI_ENDPOINT
+
+# Generated offline preview, rebuilt by scripts/offline-preview.mjs
+outputs/preview/
