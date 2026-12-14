@@ -9,7 +9,7 @@ import {
   RouterProvider,
   createMemoryRouter,
 } from "react-router"
-import { HomeEntry, routes } from "./app/routes"
+import { RootEntry, routes } from "./app/routes"
 import WelcomePage from "./pages/WelcomePage"
 import { RequireSession, authRequired } from "./app/guards"
 import { applyPageMeta } from "./app/meta"
@@ -78,7 +78,7 @@ test('documented aliases redirect instead of returning 404', () => {
     }
   }
   walk(routes)
-  for (const alias of ["/register", "subscription", "billing"]) {
+  for (const alias of ["/register", "/subscription", "/billing"]) {
     const match = items.find((item) => item.path === alias)
     assert.ok(match, `missing alias ${alias}`)
     const element = match.element as { type?: unknown } | undefined
@@ -124,7 +124,7 @@ test('unknown routes fall through to the dedicated 404 page', () => {
 test('the root is the public home while the workspace keeps /dashboard', () => {
   // No session in the preview, so the root renders the landing page directly.
   // Redirecting to /welcome would publish the same content under two URLs.
-  const entry = HomeEntry() as { type?: unknown }
+  const entry = RootEntry() as { type?: unknown }
   assert.equal(entry.type, WelcomePage, "the root must render the landing page")
   assert.ok(renderAt("/").includes("welcome-page"))
   assert.ok(renderAt("/welcome").includes("welcome-page"))
@@ -279,4 +279,13 @@ test('the magazine is a public publication, not the workspace shell', () => {
   // The workspace still owns its own screens.
   assert.ok(renderAt('/dashboard').includes('sidebar-nav'))
   assert.ok(renderAt('/tools/lesson').includes('sidebar-nav'))
+})
+
+test('the public root never renders inside the workspace shell', () => {
+  const html = renderAt('/')
+  assert.ok(html.includes('welcome-page'), 'the root renders the landing page')
+  assert.ok(!html.includes('sidebar-nav'), 'the landing page must not carry the dashboard sidebar')
+  assert.ok(!html.includes('class="topbar"'), 'the landing page must not carry the workspace topbar')
+  assert.ok(!html.includes('upgrade-card'), 'the landing page must not show a plan upgrade card')
+  assert.ok(html.includes('welcome-footer'), 'the landing page keeps its own footer')
 })

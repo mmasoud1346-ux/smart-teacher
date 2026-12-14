@@ -40,17 +40,19 @@ import WelcomePage from "../pages/WelcomePage"
  * to the dashboard. The workspace keeps its own address at /dashboard so the
  * sidebar, breadcrumb and shared links never point back at the marketing page.
  */
-export function HomeEntry() {
+export function RootEntry() {
   // The root is the landing page itself, not a redirect to an alias: two URLs
-  // with the same content compete in search results, and the redirect made the
-  // canonical address differ from the one the visitor sees.
-  return readSession() ? <DashboardPage /> : <WelcomePage />
+  // with the same content compete in search results. It is declared outside
+  // the workspace layout, so a visitor never sees a dashboard sidebar wrapped
+  // around a marketing page. A signed-in visitor continues to the dashboard.
+  return readSession() ? <Navigate to="/dashboard" replace /> : <WelcomePage />
 }
 
 export const routes: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
     children: [
+      { path: "/", Component: RootEntry },
       { path: "/welcome", Component: WelcomePage },
       { path: "/about", Component: AboutPage },
       { path: "/contact", Component: ContactPage },
@@ -59,6 +61,7 @@ export const routes: RouteObject[] = [
       { path: "/login", Component: AuthPage },
       { path: "/signup", Component: AuthPage },
       { path: "/forgot-password", Component: AuthPage },
+      { path: "*", Component: NotFoundPage },
       { path: "/register", element: <Navigate to="/signup" replace /> },
       {
         // The magazine is a public publication, not a signed-in screen: it
@@ -74,7 +77,8 @@ export const routes: RouteObject[] = [
         ],
       },
       {
-        path: "/",
+        // Pathless on purpose: the workspace owns the signed-in screens but
+        // not the site root, which is the public landing page above.
         element: (
           <RequireSession>
             <Workspace />
@@ -82,21 +86,19 @@ export const routes: RouteObject[] = [
         ),
         errorElement: <RouteErrorPage />,
         children: [
-          { index: true, Component: HomeEntry },
-          { path: "dashboard", Component: DashboardPage },
-          { path: "tools", Component: ToolsPage },
-          { path: "tools/:toolId", Component: ToolPage },
-          { path: "courses", Component: CoursesPage },
-          { path: "courses/:courseId", Component: CoursePage },
-          { path: "resources", Component: LibraryPage },
-          { path: "resources/:collection", Component: LibraryPage },
-          { path: "history", Component: HistoryPage },
-          { path: "settings", Component: SettingsPage },
-          { path: "pricing", Component: PricingPage },
-          { path: "subscription", element: <Navigate to="/pricing" replace /> },
-          { path: "billing", element: <Navigate to="/pricing" replace /> },
-          { path: "help", Component: HelpPage },
-          { path: "*", Component: NotFoundPage },
+          { path: "/dashboard", Component: DashboardPage },
+          { path: "/tools", Component: ToolsPage },
+          { path: "/tools/:toolId", Component: ToolPage },
+          { path: "/courses", Component: CoursesPage },
+          { path: "/courses/:courseId", Component: CoursePage },
+          { path: "/resources", Component: LibraryPage },
+          { path: "/resources/:collection", Component: LibraryPage },
+          { path: "/history", Component: HistoryPage },
+          { path: "/settings", Component: SettingsPage },
+          { path: "/pricing", Component: PricingPage },
+          { path: "/subscription", element: <Navigate to="/pricing" replace /> },
+          { path: "/billing", element: <Navigate to="/pricing" replace /> },
+          { path: "/help", Component: HelpPage },
         ],
       },
     ],

@@ -53,7 +53,7 @@ function render(meta: RouteMeta) {
   // initial URL has to carry it too.
   const prefix = base.replace(/\/$/, '')
   const router = createMemoryRouter(routes, {
-    initialEntries: [`${prefix}/${meta.path || 'welcome'}`],
+    initialEntries: [meta.path ? `${prefix}/${meta.path}` : `${prefix}/`],
     basename: prefix || '/',
   })
   return renderToString(createElement(RouterProvider, { router }))
