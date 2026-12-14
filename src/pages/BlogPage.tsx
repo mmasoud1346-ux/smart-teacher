@@ -45,7 +45,13 @@ export default function BlogPage() {
     <>
       <PageHeading
         eyebrow="مجله منویو"
-        title="ایده‌های تازه، برای کلاس‌های فردا"
+        // A category page names its category in the H1; three pages sharing
+        // one heading gives an answer engine nothing to tell them apart.
+        title={
+          filter && filter !== ALL
+            ? `مقاله‌های ${filter}`
+            : "ایده‌های تازه، برای کلاس‌های فردا"
+        }
         description="تجربه‌ها، راهنماها و نگاه‌های کاربردی به آینده آموزش."
       />
       <FilterBar

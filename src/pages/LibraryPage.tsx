@@ -70,7 +70,7 @@ export default function LibraryPage() {
     <>
       <PageHeading
         eyebrow="همه ایده‌ها، یک‌جا"
-        title="کتابخانه محتوای شما"
+        title={title}
         description="قالب‌های کاربردی و محتوایی که در همین نشست ساخته‌اید."
       />
       <FilterBar
