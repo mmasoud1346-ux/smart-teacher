@@ -289,3 +289,18 @@ test('the public root never renders inside the workspace shell', () => {
   assert.ok(!html.includes('upgrade-card'), 'the landing page must not show a plan upgrade card')
   assert.ok(html.includes('welcome-footer'), 'the landing page keeps its own footer')
 })
+
+test('the magazine front page is an editorial layout, not a card grid', () => {
+  const front = renderAt('/blog')
+  assert.ok(front.includes('magazine-hero'), 'the front page needs an editorial masthead')
+  assert.ok(front.includes('magazine-featured'), 'one story must be featured')
+  assert.ok(front.includes('magazine-list'), 'the rest must be a dated list')
+  assert.ok(front.includes('magazine-collections'), 'the front page needs topic collections')
+  assert.equal((front.match(/class="magazine-featured"/g) ?? []).length, 1, 'only one featured story')
+
+  // A category page keeps its own heading and does not repeat the front page.
+  const category = renderAt('/blog/category/assessment')
+  assert.ok(category.includes('مقاله‌های ارزشیابی'))
+  assert.ok(!category.includes('magazine-featured'), 'a category page has no featured slot')
+  assert.ok(!category.includes('magazine-collections'), 'collections belong to the front page')
+})
