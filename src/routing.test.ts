@@ -264,3 +264,18 @@ test('every dynamic route in the table is covered by route metadata', async () =
   }
   assert.equal(new Set(allRoutes.map((route) => route.path)).size, allRoutes.length, 'duplicate prerender path')
 })
+
+test('the magazine is a public publication, not the workspace shell', () => {
+  for (const path of ['/blog', '/blog/ai-and-teaching', '/blog/category/assessment']) {
+    const html = renderAt(path)
+    assert.ok(html.includes('class="magazine"'), `${path} needs the magazine shell`)
+    assert.ok(!html.includes('sidebar-nav'), `${path} must not render the workspace sidebar`)
+    assert.ok(!html.includes('فضای کار شما'), `${path} must not promise a signed-in workspace`)
+    assert.ok(!html.includes('upgrade-card'), `${path} must not show the plan upgrade card`)
+    assert.ok(html.includes('magazine-footer'), `${path} needs the magazine footer`)
+    assert.ok(html.includes('id="magazine-main"'), `${path} needs a skip target`)
+  }
+  // The workspace still owns its own screens.
+  assert.ok(renderAt('/dashboard').includes('sidebar-nav'))
+  assert.ok(renderAt('/tools/lesson').includes('sidebar-nav'))
+})

@@ -103,3 +103,33 @@ test('no package is installed without a consumer', () => {
     assert.equal(deps[unused], undefined, `${unused} is not used by any test`)
   }
 })
+
+test('editorial drafts stay out of the published build', async () => {
+  const { existsSync, readdirSync, readFileSync } = await import('node:fs')
+  const draftsDir = new URL('../content/drafts/', import.meta.url)
+  assert.ok(existsSync(draftsDir), 'the draft folder must exist')
+  const drafts = readdirSync(draftsDir).filter((file) => file.endsWith('.md'))
+  assert.ok(drafts.length > 0, 'expected at least one draft under review')
+
+  // Drafts live outside public/ and src/, so neither the bundle nor the
+  // prerendered pages can contain them.
+  assert.ok(!existsSync(new URL('../public/content', import.meta.url)))
+  const { articles } = await import('./data/articles')
+  const publishedSlugs = new Set(articles.map((article) => article.slug))
+  for (const file of drafts) {
+    const raw = readFileSync(new URL(file, draftsDir), 'utf8')
+    const status = /^status:\s*(.+)$/m.exec(raw)?.[1].trim()
+    assert.ok(status, `${file} needs an editorial status`)
+    assert.ok(
+      ['IDEA', 'RESEARCH', 'OUTLINE', 'DRAFT', 'INTERNAL REVIEW', 'OWNER REVIEW', 'REVISION REQUESTED', 'APPROVED', 'PUBLISHED', 'UPDATED'].includes(status),
+      `${file} has an unknown status: ${status}`,
+    )
+    if (status !== 'APPROVED' && status !== 'PUBLISHED' && status !== 'UPDATED') {
+      const slug = /^slug:\s*(.+)$/m.exec(raw)?.[1].trim()
+      assert.ok(slug, `${file} needs a slug`)
+      assert.ok(!publishedSlugs.has(slug), `${file} is still under review but already published`)
+    }
+    assert.ok(/^## منابع$/m.test(raw), `${file} needs a sources section`)
+    assert.ok(/^## محدودیت‌های/m.test(raw), `${file} must state its limits`)
+  }
+})

@@ -66,7 +66,7 @@ test('every self-hosted font weight referenced by the stylesheet exists', async 
   assert.ok(!css.includes("'tailwindcss'"), 'unused Tailwind import should stay removed')
 })
 
-test('crawler policy names the search bots and leaves training access to the owner', async () => {
+test('crawler policy separates search bots from authorised training bots', async () => {
   const { existsSync, readFileSync } = await import('node:fs')
   assert.ok(existsSync(new URL('../public/robots.txt', import.meta.url)), 'robots.txt is required')
   const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
@@ -74,7 +74,12 @@ test('crawler policy names the search bots and leaves training access to the own
   for (const bot of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot']) {
     assert.ok(robots.includes(`User-agent: ${bot}`), `${bot} should be named explicitly`)
   }
-  assert.ok(!/User-agent: GPTBot/.test(robots), 'training-crawler access is the owner decision, not a build default')
+  // The owner explicitly authorised training use for public content, so the
+  // training crawlers are named in their own group rather than left implicit.
+  for (const bot of ['GPTBot', 'Google-Extended', 'ClaudeBot', 'CCBot']) {
+    assert.ok(robots.includes(`User-agent: ${bot}`), `${bot} training access is authorised by the owner`)
+  }
+  assert.match(robots, /Search and answer engines[\s\S]*Model-training crawlers/, 'search and training groups must stay separate')
   assert.ok(!existsSync(new URL('../vercel.json', import.meta.url)), 'vercel.json is unused on GitHub Pages')
   assert.ok(!existsSync(new URL('../public/_redirects', import.meta.url)), '_redirects is not read by GitHub Pages')
 })

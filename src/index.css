@@ -1410,3 +1410,74 @@ input:disabled, select:disabled, textarea:disabled {
   color: var(--surface);
   background: var(--brand-strong);
 }
+
+/* ── Magazine ───────────────────────────────────────────────────────────────
+   The magazine is a public publication with its own masthead, so these rules
+   never borrow the workspace shell. Reading width, line height and heading
+   rhythm are the whole design here; everything else stays quiet. */
+.magazine { min-height: 100dvh; display: flex; flex-direction: column; background: var(--canvas); }
+.magazine-header { position: sticky; top: 0; z-index: var(--z-topbar); background: color-mix(in srgb, var(--canvas) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-subtle); }
+.magazine-bar { display: flex; align-items: center; gap: var(--space-6); max-width: 1120px; margin: auto; padding: 16px 30px; }
+.magazine-nav { display: flex; gap: var(--space-5); align-items: center; font-size: var(--fs-sm); color: var(--text-muted); }
+.magazine-nav a { white-space: nowrap; padding-block: 4px; border-bottom: 1px solid transparent; }
+.magazine-nav a:hover { color: var(--text-primary); }
+.magazine-nav a.active { color: var(--text-primary); border-bottom-color: var(--brand-primary); }
+.magazine-tools { display: flex; align-items: center; gap: var(--space-3); margin-inline-start: auto; }
+.magazine-search { display: flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid var(--border-default); border-radius: 999px; background: var(--surface-tertiary); color: var(--text-muted); }
+.magazine-search:focus-within { border-color: var(--border-focus); }
+.magazine-search input { border: 0; background: transparent; color: var(--text-primary); font-family: inherit; font-size: var(--fs-sm); width: 150px; }
+.magazine-search input:focus { outline: none; }
+.magazine-search input::placeholder { color: var(--text-muted); }
+.magazine-cta { font-size: var(--fs-sm); padding: 9px 14px; }
+.magazine-menu-button { display: none; }
+.magazine-results { display: flex; flex-direction: column; max-width: 1120px; margin: 0 auto; padding: 0 30px 14px; }
+.magazine-results a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: 10px 0; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); font-size: var(--fs-sm); }
+.magazine-results small { color: var(--text-muted); font-size: var(--fs-xs); }
+.magazine-results p { color: var(--text-muted); font-size: var(--fs-sm); padding-block: 8px; }
+.magazine-mobile-nav { display: none; }
+
+.magazine-main { flex: 1; width: 100%; max-width: 1120px; margin: auto; padding: 40px 30px 70px; }
+
+/* Article: one column of prose, a quiet table of contents beside it. */
+.magazine .article-header { text-align: start; max-width: 720px; margin: 0 0 34px; }
+.magazine .article-header h1 { font-size: clamp(25px, 3.6vw, 38px); line-height: 1.65; letter-spacing: -.8px; margin-block: 14px; }
+.magazine .article-header > p { font-size: var(--fs-md); line-height: 2.1; color: var(--text-subtle); max-width: 62ch; }
+.magazine .article-byline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); color: var(--text-muted); font-size: var(--fs-xs); margin-top: var(--space-4); }
+.magazine .article-cover { display: none; }
+.magazine .reading-layout { display: grid; grid-template-columns: 210px minmax(0, 690px); gap: 56px; align-items: start; }
+.magazine .article-toc { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 10px; padding-inline-start: 14px; border-inline-start: 1px solid var(--border-subtle); font-size: var(--fs-sm); line-height: 1.9; color: var(--text-muted); }
+.magazine .article-toc strong { color: var(--text-secondary); font-size: var(--fs-xs); letter-spacing: .2px; margin-bottom: 4px; }
+.magazine .article-toc a { padding-block: 2px; }
+.magazine .article-toc a:hover { color: var(--link); }
+.magazine .article-body { max-width: 68ch; }
+.magazine .article-body h2 { font-size: clamp(19px, 2.2vw, 23px); line-height: 1.75; color: var(--ink); margin-bottom: 12px; scroll-margin-top: 100px; }
+.magazine .article-body section { margin-bottom: 38px; }
+.magazine .article-body p { font-size: 15.5px; line-height: 2.25; color: var(--text-secondary); margin-bottom: 20px; }
+.magazine .takeaway { margin-block: 40px; }
+.magazine .related-articles { max-width: 690px; margin-top: 56px; }
+.magazine .back-link { display: inline-flex; margin-bottom: var(--space-4); }
+
+.magazine-footer { display: grid; grid-template-columns: minmax(240px, 1.6fr) repeat(2, minmax(0, 1fr)); gap: var(--space-7); max-width: 1120px; margin: auto; width: 100%; padding: var(--space-7) 30px var(--space-6); border-top: 1px solid var(--border-subtle); }
+.magazine-footer p { color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-body); margin-top: var(--space-3); max-width: 320px; }
+.magazine-footer nav { display: flex; flex-direction: column; gap: var(--space-2); }
+.magazine-footer nav h2 { font-size: var(--fs-sm); color: var(--text-primary); font-weight: var(--fw-semibold); margin-bottom: var(--space-2); }
+.magazine-footer nav a { color: var(--text-muted); font-size: var(--fs-sm); width: fit-content; }
+.magazine-footer nav a:hover { color: var(--link); }
+.magazine-footer-note { grid-column: 1 / -1; border-top: 1px solid var(--border-subtle); padding-top: var(--space-4); color: var(--text-subtle); font-size: var(--fs-xs); }
+
+@media (max-width: 1000px) {
+  .magazine-nav { display: none; }
+  .magazine-menu-button { display: inline-flex; }
+  .magazine-mobile-nav { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 30px var(--space-4); }
+  .magazine-mobile-nav a { padding: 9px 0; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: var(--fs-sm); }
+  .magazine .reading-layout { grid-template-columns: 1fr; gap: var(--space-6); }
+  .magazine .article-toc { position: static; background: var(--navy-soft); border: 1px solid var(--border-subtle); border-inline-start-width: 1px; border-radius: var(--radius-md); padding: var(--space-5); }
+}
+@media (max-width: 760px) {
+  .magazine-bar { padding: 13px 18px; gap: var(--space-3); }
+  .magazine-search { display: none; }
+  .magazine-cta { display: none; }
+  .magazine-main { padding: 26px 18px 50px; }
+  .magazine-footer { grid-template-columns: 1fr; gap: var(--space-5); padding: var(--space-6) 18px; }
+  .magazine .article-body p { font-size: 15px; line-height: 2.1; }
+}

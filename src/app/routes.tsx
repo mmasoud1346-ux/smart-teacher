@@ -2,6 +2,7 @@ import { Navigate, type RouteObject } from "react-router"
 import { RequireSession } from "./guards"
 import { readSession } from "../lib/session"
 import Workspace from "./Workspace"
+import MagazineLayout from "./MagazineLayout"
 import AboutPage from "../pages/AboutPage"
 import ArticlePage from "../pages/ArticlePage"
 import AuthPage from "../pages/AuthPage"
@@ -60,6 +61,19 @@ export const routes: RouteObject[] = [
       { path: "/forgot-password", Component: AuthPage },
       { path: "/register", element: <Navigate to="/signup" replace /> },
       {
+        // The magazine is a public publication, not a signed-in screen: it
+        // lives outside the workspace shell so a visitor never lands in a
+        // dashboard they cannot open.
+        path: "/blog",
+        element: <MagazineLayout />,
+        errorElement: <RouteErrorPage />,
+        children: [
+          { index: true, Component: BlogPage },
+          { path: "category/:category", Component: BlogPage },
+          { path: ":slug", Component: ArticlePage },
+        ],
+      },
+      {
         path: "/",
         element: (
           <RequireSession>
@@ -77,9 +91,6 @@ export const routes: RouteObject[] = [
           { path: "resources", Component: LibraryPage },
           { path: "resources/:collection", Component: LibraryPage },
           { path: "history", Component: HistoryPage },
-          { path: "blog", Component: BlogPage },
-          { path: "blog/category/:category", Component: BlogPage },
-          { path: "blog/:slug", Component: ArticlePage },
           { path: "settings", Component: SettingsPage },
           { path: "pricing", Component: PricingPage },
           { path: "subscription", element: <Navigate to="/pricing" replace /> },
