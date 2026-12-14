@@ -16,6 +16,7 @@ test('every referenced image exists in public', async () => {
     'course-content-blue.jpg',
     'course-growth-blue.jpg',
     'learning-book.png',
+    'hero-orb.jpg',
   ]) {
     assert.ok(existsSync(new URL(`../public/images/${file}`, import.meta.url)), file)
   }
@@ -29,6 +30,7 @@ test('large hero images ship a WebP source next to the fallback', async () => {
     'course-ai-assistant.webp',
     'course-content-blue.webp',
     'course-growth-blue.webp',
+    'hero-orb.webp',
   ]) {
     const path = new URL(`../public/images/${file}`, import.meta.url)
     assert.ok(existsSync(path), file)
@@ -153,4 +155,28 @@ test('closed mobile drawer is removed from the tab order', async () => {
   const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
   assert.match(css, /\.sidebar\s*\{[^}]*visibility:\s*hidden/)
   assert.match(css, /\.sidebar\.open\s*\{[^}]*visibility:\s*visible/)
+})
+
+test('structured data is valid JSON and matches the visible FAQ copy', async () => {
+  const { readFileSync } = await import('node:fs')
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
+  assert.ok(match, 'the document needs a JSON-LD block')
+  const data = JSON.parse(match[1])
+  const types = data['@graph'].map((node: { '@type': string }) => node['@type'])
+  for (const type of ['Organization', 'WebSite', 'SoftwareApplication', 'FAQPage']) {
+    assert.ok(types.includes(type), type)
+  }
+  const page = readFileSync(new URL('./pages/WelcomePage.tsx', import.meta.url), 'utf8')
+  const faq = data['@graph'].find((node: { '@type': string }) => node['@type'] === 'FAQPage')
+  for (const question of faq.mainEntity) {
+    assert.ok(page.includes(question.name), `FAQ not visible on the page: ${question.name}`)
+  }
+})
+
+test('the hero image and font are preloaded before the bundle asks for them', async () => {
+  const { readFileSync } = await import('node:fs')
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  assert.match(html, /rel="preload"[^>]*hero-orb\.webp/)
+  assert.match(html, /rel="preload"[^>]*Vazirmatn-Regular\.woff2/)
 })

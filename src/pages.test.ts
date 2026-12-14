@@ -111,3 +111,31 @@ test('a tool route receives its own tool, not a generic page', () => {
   assert.ok(html.includes('سازنده آزمون'))
   assert.ok(html.includes('آزمون فصل جریان الکتریکی'), 'topic examples belong to the quiz tool')
 })
+
+test('the hero is a working entry point, not a banner', () => {
+  const html = renderToString(createElement(MemoryRouter, null, createElement(WelcomePage)))
+  assert.ok(html.includes('id="hero-topic"'), 'the hero needs a topic field')
+  assert.ok(html.includes('id="hero-tool"'), 'the hero needs a tool picker')
+  for (const tool of tools) assert.ok(html.includes(`value="${tool.id}"`), tool.id)
+  assert.ok(html.includes('ادامه و ویرایش'), 'the hero form needs a submit action')
+  assert.ok(html.includes('main-content'), 'the landing page needs a skip target')
+})
+
+test('a topic carried from the hero lands in the tool form', () => {
+  const topic = 'کسرهای ریاضی پایه ششم'
+  const router = createMemoryRouter(routes, {
+    initialEntries: [`/tools/lesson?topic=${encodeURIComponent(topic)}`],
+  })
+  const html = renderToString(createElement(RouterProvider, { router }))
+  assert.ok(html.includes(topic), 'the typed topic must survive the navigation')
+})
+
+test('each tool page states what it produces and where to go next', () => {
+  for (const tool of tools) {
+    const router = createMemoryRouter(routes, { initialEntries: [`/tools/${tool.id}`] })
+    const html = renderToString(createElement(RouterProvider, { router }))
+    assert.ok(html.includes('tool-guide'), tool.id)
+    assert.ok(html.includes(tool.outputs[0]), tool.id)
+    assert.ok(html.includes(tool.when), tool.id)
+  }
+})

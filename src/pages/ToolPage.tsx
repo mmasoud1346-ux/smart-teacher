@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react"
-import { Link, useParams } from "react-router"
+import { Link, useParams, useSearchParams } from "react-router"
 import {
   ArrowRight,
+  Check,
   CheckCircle2,
   ChevronLeft,
+  Clock3,
   Copy,
   Download,
   FolderOpen,
@@ -33,13 +35,17 @@ import NotFoundPage from "./NotFoundPage"
 
 export default function ToolPage() {
   const { toolId } = useParams()
+  const [searchParams] = useSearchParams()
+  // The landing hero carries the typed topic in the URL, so arriving here
+  // should not mean retyping it into an empty form.
+  const presetTopic = searchParams.get("topic") ?? ""
   const tool = tools.find((entry) => entry.id === toolId)
   usePageMeta({
     title: tool ? tool.title : "ابزار پیدا نشد",
     description: tool?.desc,
   })
   const { save, notify } = useWorkspace()
-  const [topic, setTopic] = useState("")
+  const [topic, setTopic] = useState(presetTopic)
   const [level, setLevel] = useState("متوسطه اول")
   const [duration, setDuration] = useState("۴۵")
   const [objective, setObjective] = useState("")
@@ -57,7 +63,7 @@ export default function ToolPage() {
   const resultRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    setTopic("")
+    setTopic(presetTopic)
     setObjective("")
     setResult("")
     setStatus("idle")
@@ -69,7 +75,7 @@ export default function ToolPage() {
       // editor, so the in-flight request is cancelled.
       abortRef.current?.abort()
     }
-  }, [toolId])
+  }, [toolId, presetTopic])
 
   // On a phone the editor sits below the form, so a finished result would
   // otherwise appear off-screen with no sign that anything happened.
@@ -140,6 +146,12 @@ export default function ToolPage() {
 
   const Icon = tool.icon
   const loading = status === "loading"
+  // The next step in the same part of the workflow comes first; the rest of
+  // the catalog fills the second slot.
+  const related = [
+    ...tools.filter((entry) => entry.id !== tool.id && entry.category === tool.category),
+    ...tools.filter((entry) => entry.id !== tool.id && entry.category !== tool.category),
+  ].slice(0, 2)
 
   return (
     <>
@@ -162,6 +174,41 @@ export default function ToolPage() {
           ? "متن درخواست برای ساخت پیش‌نویس به سرویس هوش مصنوعی منویو ارسال می‌شود. اطلاعات شناسایی‌کنندهٔ دانش‌آموزان را وارد نکنید و خروجی را پیش از استفاده بررسی کنید."
           : "این ابزار به مدل AI متصل نیست. یک الگوی محلی با اطلاعات شما ساخته می‌شود؛ هیچ داده‌ای به سرویس خارجی ارسال نمی‌شود."}
       </div>
+      <section className="tool-guide" aria-labelledby="tool-guide-title">
+        <div className="tool-guide-copy">
+          <h2 id="tool-guide-title">این ابزار چه می‌سازد</h2>
+          <p className="tool-guide-when">
+            <Clock3 size={15} />
+            {tool.when}
+          </p>
+          <ul>
+            {tool.outputs.map((item) => (
+              <li key={item}>
+                <Check size={14} />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="tool-guide-next">
+          <span className="eyebrow">گام بعدی</span>
+          {related.map((entry) => {
+            const RelatedIcon = entry.icon
+            return (
+              <Link key={entry.id} to={`/tools/${entry.id}`} className="tool-guide-link">
+                <span className={`icon-tile ${entry.color}`}>
+                  <RelatedIcon size={17} />
+                </span>
+                <span>
+                  <strong>{entry.title}</strong>
+                  <small>{entry.desc}</small>
+                </span>
+                <ChevronLeft size={15} />
+              </Link>
+            )
+          })}
+        </div>
+      </section>
       <div className="tool-workspace">
         <form
           className="panel tool-form"
@@ -341,7 +388,7 @@ export default function ToolPage() {
                 <CheckCircle2 size={16} />
                 {useAi
                   ? "پاسخ هوش مصنوعی آماده است؛ صحت علمی آن را بررسی و ویرایش کنید."
-                  : "نمونه آماده است؛ با نگاه تخصصی خودت کاملش کن."}
+                  : "نمونه آماده است؛ با نگاه تخصصی خود کاملش کنید."}
               </div>
               <div className="result-meta">
                 <span>{level}</span>
@@ -407,11 +454,11 @@ export default function ToolPage() {
               <span className="result-illustration">
                 <WandSparkles size={42} />
               </span>
-              <h3>ایده از تو، ساختار از ما</h3>
+              <h3>ایده از شما، ساختار از منویو</h3>
               <p>
-                اطلاعات سمت راست را تکمیل کن.
+                اطلاعات سمت راست را تکمیل کنید.
                 <br />
-                نمونه‌ات اینجا آماده ویرایش می‌شود.
+                نمونه اینجا آماده ویرایش می‌شود.
               </p>
               <div className="mini-steps">
                 <span>اطلاعات</span>

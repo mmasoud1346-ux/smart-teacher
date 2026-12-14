@@ -31,11 +31,11 @@ export default function DashboardPage() {
         <div>
           <div className="eyebrow">هر روز، فرصتی برای بهتر آموزش دادن</div>
           <h1>
-            سلام، به فضای خودت خوش اومدی
+            فضای کار آموزشی شما
             <span className="greeting-dot">.</span>
           </h1>
           <p>
-            کارهای تکراری رو به ما بسپار؛ روی چیزی تمرکز کن که عاشقشی: تدریس.
+            کارهای تکراری آماده‌سازی را به منویو بسپارید و روی طراحی درس و تدریس تمرکز کنید.
           </p>
         </div>
         <div className="dashboard-actions">
@@ -58,19 +58,19 @@ export default function DashboardPage() {
             یک دستیار خلاق، کنار یک مدرس الهام‌بخش
           </span>
           <h2>
-            تدریس تو،
+            تدریس شما،
             <br />
             یک قدم <span>هوشمندانه‌تر.</span>
           </h2>
           <p>
             از اولین ایده تا یک کلاس به‌یادماندنی؛
             <br />
-            ابزارها و مهارت‌های لازم، همین‌جا در کنار توست.
+            ابزارها و مهارت‌های لازم، همین‌جا در کنار شماست.
           </p>
           <div className="hero-buttons">
             <Link to="/tools/lesson" className="button primary">
               <Sparkles size={17} />
-              اولین طرح درسم رو بسازم
+              ساخت اولین طرح درس
               <ArrowLeft size={17} />
             </Link>
             <Link to="/courses" className="hero-secondary">
@@ -99,7 +99,7 @@ export default function DashboardPage() {
             icon: FileText,
             value: fa(saved.length),
             title: "محتوای این نشست",
-            detail: saved.length ? "در کتابخانه ببین" : "هنوز چیزی نساخته‌ای",
+            detail: saved.length ? "در کتابخانه ببینید" : "هنوز چیزی نساخته‌اید",
             color: "brand",
             to: "/resources",
           },
@@ -150,8 +150,8 @@ export default function DashboardPage() {
       </section>
       <section className="quick-tools">
         <SectionHeading
-          title="امروز چی می‌خوای خلق کنی؟"
-          subtitle="یک ابزار انتخاب کن و از ایده به اجرا برس."
+          title="امروز چه چیزی می‌سازید؟"
+          subtitle="یک ابزار انتخاب کنید و از ایده به اجرا برسید."
           to="/tools"
           action="همه ابزارهای هوشمند"
         />
@@ -206,11 +206,11 @@ export default function DashboardPage() {
                 <FileText size={29} />
                 <Plus size={13} />
               </span>
-              <h3>جای اولین ایده‌ات اینجاست</h3>
+              <h3>جای اولین ایده شما اینجاست</h3>
               <p>
-                اولین محتوایت را بساز و اینجا
+                اولین محتوا را بسازید و اینجا
                 <br />
-                به آن برگرد.
+                به آن برگردید.
               </p>
               <Link to="/tools" className="text-link">
                 شروع یک محتوای جدید
@@ -224,13 +224,13 @@ export default function DashboardPage() {
               نکته امروز
             </span>
             <p>
-              در پرامپت بعدی، سن مخاطب و هدف یادگیری را مشخص کن؛ تفاوت را در
-              نتیجه می‌بینی.
+              در درخواست بعدی، سن مخاطب و هدف یادگیری را مشخص کنید؛ تفاوت را در
+              نتیجه می‌بینید.
             </p>
           </div>
           <div className="recent-help">
             <MessageCircle size={16} />
-            <span>برای قدم بعدی، تنها نیستی.</span>
+            <span>برای قدم بعدی تنها نیستید.</span>
             <Link className="text-link" to="/help">
               مرکز راهنما
               <ArrowLeft size={14} />

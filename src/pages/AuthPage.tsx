@@ -41,8 +41,8 @@ export default function AuthPage() {
   const title = reset
     ? "بازیابی دسترسی به حساب"
     : signup
-      ? "فصل تازه تدریست را شروع کن."
-      : "خوش برگشتی، مدرس خلاق."
+      ? "فصل تازه تدریس را شروع کنید."
+      : "ورود به فضای کار"
 
   usePageMeta({
     title: reset ? "بازیابی رمز عبور" : signup ? "ثبت‌نام" : "ورود",
@@ -68,7 +68,7 @@ export default function AuthPage() {
               ? "ایمیل حساب خود را وارد کنید."
               : signup
                 ? "یک فضای شخصی برای ایده‌های آموزشی شما."
-                : "ایده‌های تازه، منتظر ادامه مسیرت هستند."}
+                : "ایده‌های تازه، منتظر ادامه مسیر هستند."}
           </p>
           <div className="info-banner">
             <ShieldCheck size={18} />
@@ -224,7 +224,7 @@ export default function AuthPage() {
             )}
           </div>
           <Link className="button secondary full" to="/dashboard">
-            بدون حساب، پیش‌نمایش را ببین
+            بدون حساب، پیش‌نمایش را ببینید
             <ArrowLeft size={16} />
           </Link>
         </div>
@@ -238,7 +238,7 @@ export default function AuthPage() {
           یک همراه برای مسیر حرفه‌ای شما
         </span>
         <h2>
-          ایده‌های تو،
+          ایده‌های شما،
           <br />
           آغاز یادگیری‌های بزرگ.
         </h2>
@@ -253,9 +253,9 @@ export default function AuthPage() {
           />
         </picture>
         <p>
-          تو الهام‌بخش کلاس هستی.
+          شما الهام‌بخش کلاس هستید.
           <br />
-          ما کمک می‌کنیم برای الهام‌بخشی، وقت بیشتری داشته باشی.
+          منویو کمک می‌کند برای الهام‌بخشی، وقت بیشتری داشته باشید.
         </p>
         <span className="auth-art-foot" dir="ltr">
           THOUGHTFULLY BUILT FOR EDUCATORS.

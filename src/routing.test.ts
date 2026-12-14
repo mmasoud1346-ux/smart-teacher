@@ -129,7 +129,7 @@ test('the root is the public home while the workspace keeps /dashboard', () => {
   assert.ok(renderAt("/welcome").includes("welcome-page"))
 
   const dashboard = renderAt("/dashboard")
-  assert.ok(dashboard.includes("سلام، به فضای خودت خوش اومدی"))
+  assert.ok(dashboard.includes("فضای کار آموزشی شما"))
   assert.ok(dashboard.includes('href="/dashboard"'), "the logo must stay inside the workspace")
 
   for (const path of ["/tools", "/courses", "/resources"]) {

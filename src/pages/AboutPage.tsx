@@ -117,7 +117,7 @@ export default function AboutPage() {
 
       <section className="about-cta">
         <h2>قدم بعدی، یک ایده است.</h2>
-        <p>یک موضوع انتخاب کن و نمونهٔ اول را بساز؛ همه‌چیز قابل ویرایش است.</p>
+        <p>یک موضوع انتخاب کنید و نمونهٔ اول را بسازید؛ همه‌چیز قابل ویرایش است.</p>
         <div className="button-row">
           <Link className="button primary" to="/tools">
             شروع در ابزارها

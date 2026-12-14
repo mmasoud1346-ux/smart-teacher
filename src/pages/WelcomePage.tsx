@@ -1,4 +1,5 @@
-import { Link } from "react-router"
+import { useState, type FormEvent } from "react"
+import { Link, useNavigate } from "react-router"
 import {
   ArrowLeft,
   ArrowUpLeft,
@@ -181,6 +182,24 @@ const faqs = [
 ]
 
 export default function WelcomePage() {
+  const navigate = useNavigate()
+  const [topic, setTopic] = useState("")
+  const [toolId, setToolId] = useState(tools[0].id)
+
+  /**
+   * The hero is a real entry point, not a banner: the preview beside it is
+   * built by the same local engine the tool page uses, and submitting carries
+   * the typed topic into the editor instead of dropping the visitor on an
+   * empty form.
+   */
+  const startWithTopic = (event: FormEvent) => {
+    event.preventDefault()
+    const trimmed = topic.trim()
+    navigate(
+      trimmed ? `/tools/${toolId}?topic=${encodeURIComponent(trimmed)}` : `/tools/${toolId}`,
+    )
+  }
+
   usePageMeta({
     title: "Menvio | دستیار هوشمند طراحی و تولید محتوای آموزشی",
     description:
@@ -190,6 +209,16 @@ export default function WelcomePage() {
 
   return (
     <div className="welcome-page" dir="rtl">
+      <a
+        href="#main-content"
+        className="skip-link"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById("main-content")?.focus()
+        }}
+      >
+        رفتن به محتوای اصلی
+      </a>
       <header className="welcome-header">
         <Brand />
         <nav className="welcome-nav" aria-label="منوی معرفی">
@@ -230,7 +259,7 @@ export default function WelcomePage() {
         </div>
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {/* ۱ · Hero */}
         <section className="welcome-hero">
           <div className="hero-backdrop" aria-hidden="true">
@@ -259,24 +288,57 @@ export default function WelcomePage() {
             طراحی و تولید محتوای آموزشی
           </h1>
           <p>
-            منویو، فضای یکپارچه طراحی درس، ساخت محتوای آموزشی و یادگیری
-            مهارت‌های تازه برای مدرس‌های فرداست.
+            شش ابزار برای طرح درس، تولید محتوا، آزمون، تمرین، پروژه و بازبینی —
+            در یک فضای کار فارسی. یک موضوع بنویسید و خروجی قابل ویرایش را
+            همین‌جا ببینید.
           </p>
-          <div className="button-row">
-            <Link to="/dashboard" className="button primary">
-              شروع بدون ثبت‌نام
-              <ArrowLeft size={17} />
-            </Link>
-            <Link to="/tools/lesson" className="button secondary">
-              امتحان یک نمونه
-            </Link>
-          </div>
+          <form className="hero-start" onSubmit={startWithTopic}>
+            <label className="sr-only" htmlFor="hero-topic">
+              موضوع آموزشی
+            </label>
+            <input
+              id="hero-topic"
+              value={topic}
+              maxLength={120}
+              onChange={(event) => setTopic(event.target.value)}
+              placeholder="موضوع درس؛ مثلاً چرخه آب و نقش آن در طبیعت"
+            />
+            <label className="sr-only" htmlFor="hero-tool">
+              ابزار
+            </label>
+            <select
+              id="hero-tool"
+              value={toolId}
+              onChange={(event) => setToolId(event.target.value)}
+            >
+              {tools.map((tool) => (
+                <option key={tool.id} value={tool.id}>
+                  {tool.title}
+                </option>
+              ))}
+            </select>
+            <button className="button primary" type="submit">
+              <Sparkles size={17} />
+              ادامه و ویرایش
+            </button>
+          </form>
           <span className="welcome-note">
             <ShieldCheck size={15} />
-            پیش‌نمایش تعاملی؛ بدون ثبت‌نام و بدون ارسال داده به مدل AI
+            بدون ثبت‌نام؛ نمونه با الگوی محلی ساخته می‌شود و به سرویس هوش
+            مصنوعی ارسال نمی‌شود.
           </span>
           <div className="hero-visual">
-            <ProductWindow variant="tool" />
+            <ProductWindow variant="tool" toolId={toolId} topic={topic} />
+          </div>
+          <div className="hero-links">
+            <Link to="/dashboard" className="button secondary">
+              ورود به فضای کار
+              <ArrowLeft size={16} />
+            </Link>
+            <Link to="/tools" className="text-link">
+              همهٔ شش ابزار
+              <ArrowLeft size={15} />
+            </Link>
           </div>
         </section>
 
@@ -391,23 +453,23 @@ export default function WelcomePage() {
             {[
               [
                 "۱",
-                "ابزار را انتخاب کن",
-                "از فهرست شش ابزار، گامی را که به آن نیاز داری بردار.",
+                "ابزار را انتخاب کنید",
+                "از فهرست شش ابزار، گامی را که به آن نیاز دارید بردارید.",
               ],
               [
                 "۲",
-                "زمینه را بنویس",
-                "موضوع، مخاطب، زمان و هدف یادگیری را وارد کن.",
+                "زمینه را بنویسید",
+                "موضوع، مخاطب، زمان و هدف یادگیری را وارد کنید.",
               ],
               [
                 "۳",
-                "خروجی را بگیر",
-                "یک ساختار کامل با مراحل، تمرین و ارزیابی می‌گیری.",
+                "خروجی را دریافت کنید",
+                "یک ساختار کامل با مراحل، تمرین و ارزیابی دریافت می‌کنید.",
               ],
               [
                 "۴",
                 "بازبینی و استفاده",
-                "ویرایش کن، صحت علمی را بررسی کن و نتیجه را دانلود یا نگه دار.",
+                "ویرایش کنید، صحت علمی را بررسی کنید و نتیجه را دانلود یا نگه دارید.",
               ],
             ].map(([n, title, text]) => (
               <article key={n}>
@@ -547,7 +609,7 @@ export default function WelcomePage() {
             <span className="eyebrow">نقشهٔ کامل</span>
             <h2>همهٔ بخش‌های منویو، از یک‌جا</h2>
             <p>
-              هر صفحه نشانی اختصاصی خودش را دارد؛ می‌توانی مستقیم بازش کنی یا
+              هر صفحه نشانی اختصاصی خودش را دارد؛ می‌توانید مستقیم بازش کنید یا
               به اشتراک بگذاری.
             </p>
           </div>
@@ -578,10 +640,10 @@ export default function WelcomePage() {
         <section className="landing-cta">
           <Sparkles size={30} />
           <h2>کلاس بعدی تو، می‌تونه متفاوت باشه.</h2>
-          <p>یک موضوع انتخاب کن و ساختار اول را بساز؛ همه‌چیز قابل ویرایش است.</p>
+          <p>یک موضوع انتخاب کنید و ساختار اول را بسازید؛ همه‌چیز قابل ویرایش است.</p>
           <div className="button-row">
             <Link className="button primary" to="/dashboard">
-              اولین قدم رو بردار
+              اولین قدم را بردارید
               <ArrowLeft size={17} />
             </Link>
             <Link className="button secondary" to="/tools/lesson">

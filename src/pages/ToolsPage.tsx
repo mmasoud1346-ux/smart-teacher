@@ -28,7 +28,7 @@ export default function ToolsPage() {
     <>
       <PageHeading
         eyebrow="جعبه‌ابزار شما"
-        title="یک ایده از تو، هزار امکان برای آموزش"
+        title="یک ایده از شما، هزار امکان برای آموزش"
         description="دستیار تخصصی‌ات را انتخاب کن و ساختن را شروع کن."
       />
       <FilterBar
