@@ -40,7 +40,10 @@ import WelcomePage from "../pages/WelcomePage"
  * sidebar, breadcrumb and shared links never point back at the marketing page.
  */
 export function HomeEntry() {
-  return readSession() ? <DashboardPage /> : <Navigate to="/welcome" replace />
+  // The root is the landing page itself, not a redirect to an alias: two URLs
+  // with the same content compete in search results, and the redirect made the
+  // canonical address differ from the one the visitor sees.
+  return readSession() ? <DashboardPage /> : <WelcomePage />
 }
 
 export const routes: RouteObject[] = [

@@ -107,3 +107,13 @@ export const articles = [
       "کیفیت سنجش را با هم‌راستایی، شفافیت، پاسخ‌نامه معتبر و امکان اصلاح یادگیری بسنجید؛ نه تعداد سؤال‌ها.",
   },
 ]
+
+/**
+ * Readable addresses for the blog categories, shared by the category pages and
+ * the build so a prerendered URL and an in-app link can never disagree.
+ */
+export const blogCategorySlugs: Record<string, string> = {
+  "آینده آموزش": "ai-future",
+  "راهنمای عملی": "practical-guide",
+  ارزشیابی: "assessment",
+}

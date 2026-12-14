@@ -66,18 +66,28 @@ test('every self-hosted font weight referenced by the stylesheet exists', async 
   assert.ok(!css.includes("'tailwindcss'"), 'unused Tailwind import should stay removed')
 })
 
-test('site files are published for GitHub Pages and stale configs are gone', async () => {
+test('crawler policy names the search bots and leaves training access to the owner', async () => {
   const { existsSync, readFileSync } = await import('node:fs')
-  assert.ok(existsSync(new URL('../public/404.html', import.meta.url)), '404.html fallback is required')
-  const fallback = readFileSync(new URL('../public/404.html', import.meta.url), 'utf8')
-  assert.ok(fallback.includes('#/'), 'fallback must map paths to a hash route')
-  assert.ok(fallback.includes('__BASE__'), 'fallback base must be substituted at build time')
   assert.ok(existsSync(new URL('../public/robots.txt', import.meta.url)), 'robots.txt is required')
-  assert.ok(existsSync(new URL('../public/sitemap.xml', import.meta.url)), 'sitemap.xml is required')
   const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
   assert.ok(robots.includes('Sitemap:'), 'robots.txt must point at the sitemap')
+  for (const bot of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot']) {
+    assert.ok(robots.includes(`User-agent: ${bot}`), `${bot} should be named explicitly`)
+  }
+  assert.ok(!/User-agent: GPTBot/.test(robots), 'training-crawler access is the owner decision, not a build default')
   assert.ok(!existsSync(new URL('../vercel.json', import.meta.url)), 'vercel.json is unused on GitHub Pages')
   assert.ok(!existsSync(new URL('../public/_redirects', import.meta.url)), '_redirects is not read by GitHub Pages')
+})
+
+test('every documented route is prerendered with its own head', async () => {
+  const { readFileSync } = await import('node:fs')
+  const script = readFileSync(new URL('../scripts/prerender.tsx', import.meta.url), 'utf8')
+  for (const marker of ['sitemap.xml', 'llms.txt', '404.html', '<!--app-html-->', 'application/ld+json']) {
+    assert.ok(script.includes(marker), `prerender must emit ${marker}`)
+  }
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  assert.ok(html.includes('<!--app-html-->'), 'the template needs the prerender placeholder')
+  assert.ok(!html.includes('createHashRouter'), 'the entry must not fall back to hash routes')
 })
 
 test('muted text meets WCAG AA contrast on the dark canvas', async () => {

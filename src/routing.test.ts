@@ -10,6 +10,7 @@ import {
   createMemoryRouter,
 } from "react-router"
 import { HomeEntry, routes } from "./app/routes"
+import WelcomePage from "./pages/WelcomePage"
 import { RequireSession, authRequired } from "./app/guards"
 import { applyPageMeta } from "./app/meta"
 import { articles } from "./data/articles"
@@ -121,11 +122,11 @@ test('unknown routes fall through to the dedicated 404 page', () => {
 })
 
 test('the root is the public home while the workspace keeps /dashboard', () => {
-  // No session in the preview, so the root redirects to the product page.
-  // `<Navigate>` navigates on mount, which server rendering does not run, so
-  // the element is checked directly and the target is rendered separately.
+  // No session in the preview, so the root renders the landing page directly.
+  // Redirecting to /welcome would publish the same content under two URLs.
   const entry = HomeEntry() as { type?: unknown }
-  assert.equal(entry.type, Navigate, "the root must redirect visitors without a session")
+  assert.equal(entry.type, WelcomePage, "the root must render the landing page")
+  assert.ok(renderAt("/").includes("welcome-page"))
   assert.ok(renderAt("/welcome").includes("welcome-page"))
 
   const dashboard = renderAt("/dashboard")
@@ -235,4 +236,31 @@ test('internal navigation never reloads the document', () => {
     const source = read(`./pages/${page}.tsx`)
     assert.ok(!/<a\s[^>]*href="\//.test(source), `${page} must use <Link> for internal routes`)
   }
+})
+
+test('every prerendered URL has metadata and a real page behind it', async () => {
+  const { allRoutes, publicRoutes, rootRoute, findRouteMeta } = await import('./app/route-meta')
+  assert.ok(rootRoute.path === '', 'the root serves the landing page')
+  for (const route of [rootRoute, ...allRoutes]) {
+    assert.ok(route.title, `${route.path} needs a title`)
+    assert.ok(route.description, `${route.path} needs a description`)
+    const html = renderAt(route.path ? `/${route.path}` : '/welcome')
+    assert.ok(html.length > 500, `${route.path} rendered almost nothing`)
+    assert.ok(!html.includes('۴۰۴'), `${route.path} resolved to the not-found page`)
+  }
+  // Public routes are indexable; workspace routes stay out of the index.
+  for (const route of publicRoutes) assert.notEqual(route.noindex, true, `${route.path} should be indexable`)
+  for (const path of ['dashboard', 'history', 'settings']) {
+    assert.notEqual(findRouteMeta(path)?.noindex, false, `${path} must stay noindex`)
+  }
+})
+
+test('every dynamic route in the table is covered by route metadata', async () => {
+  const { allRoutes } = await import('./app/route-meta')
+  const covered = new Set(allRoutes.map((route) => route.path.split('/')[0]))
+  const dynamic = ['tools', 'courses', 'blog', 'resources']
+  for (const prefix of dynamic) {
+    assert.ok(covered.has(prefix), `no prerendered page for /${prefix}`)
+  }
+  assert.equal(new Set(allRoutes.map((route) => route.path)).size, allRoutes.length, 'duplicate prerender path')
 })

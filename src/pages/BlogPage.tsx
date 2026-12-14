@@ -5,7 +5,7 @@ import EmptyState from "../components/EmptyState"
 import FilterBar from "../components/FilterBar"
 import PageHeading from "../components/PageHeading"
 import { usePageMeta } from "../app/meta"
-import { articles } from "../data/articles"
+import { articles, blogCategorySlugs } from "../data/articles"
 import { matchesQuery } from "../utils"
 import NotFoundPage from "./NotFoundPage"
 
@@ -16,13 +16,8 @@ const blogCategories = [...new Set(articles.map((article) => article.category))]
  * Readable slugs for the category pages, so `/blog/category/ai-future` is a
  * real address instead of an in-page-only filter.
  */
-const categorySlugs: Record<string, string> = {
-  "آینده آموزش": "ai-future",
-  "راهنمای عملی": "practical-guide",
-  ارزشیابی: "assessment",
-}
 const slugCategories = Object.fromEntries(
-  Object.entries(categorySlugs).map(([category, slug]) => [slug, category]),
+  Object.entries(blogCategorySlugs).map(([category, slug]) => [slug, category]),
 )
 
 export default function BlogPage() {
@@ -60,7 +55,7 @@ export default function BlogPage() {
           navigate(
             tab === ALL
               ? "/blog"
-              : `/blog/category/${categorySlugs[tab]}`,
+              : `/blog/category/${blogCategorySlugs[tab]}`,
           )
         }
         count={visibleArticles.length}
