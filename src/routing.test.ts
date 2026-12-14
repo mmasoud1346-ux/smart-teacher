@@ -274,6 +274,7 @@ test('the magazine is a public publication, not the workspace shell', () => {
     assert.ok(!html.includes('upgrade-card'), `${path} must not show the plan upgrade card`)
     assert.ok(html.includes('magazine-footer'), `${path} needs the magazine footer`)
     assert.ok(html.includes('id="magazine-main"'), `${path} needs a skip target`)
+    assert.ok(!html.includes('article-cover'), `${path} must not ship the decorative cover panel`)
   }
   // The workspace still owns its own screens.
   assert.ok(renderAt('/dashboard').includes('sidebar-nav'))

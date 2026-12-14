@@ -14,7 +14,6 @@ export default function ArticlePage() {
     noindex: false,
   })
   if (!article) return <NotFoundPage />
-  const Icon = article.icon
   return (
     <>
       <Link className="back-link" to="/blog">
@@ -37,15 +36,6 @@ export default function ArticlePage() {
           </span>
         </div>
       </header>
-      <div className={`article-cover ${article.color}`}>
-        <Icon size={96} strokeWidth={1} />
-        <span dir="ltr">
-          SMARTER TEACHING.
-          <br />
-          HUMAN AT HEART.
-        </span>
-        <Sparkles size={32} />
-      </div>
       <div className="reading-layout">
         <aside className="article-toc">
           <strong>در این مقاله می‌خوانید</strong>
