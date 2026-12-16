@@ -196,9 +196,9 @@ test('the trust pages are public, honest and reachable from the landing footer',
     assert.ok(html.includes("بررسی حقوقی"), `${kind} must flag the parts pending legal review`)
   }
 
-  const welcome = read("./pages/WelcomePage.tsx")
+  const footer = read("./components/SiteFooter.tsx")
   for (const route of ["/about", "/contact", "/privacy", "/terms"]) {
-    assert.ok(welcome.includes(`to="${route}"`), `landing footer must link ${route}`)
+    assert.ok(footer.includes(`to="${route}"`), `landing footer must link ${route}`)
   }
 })
 

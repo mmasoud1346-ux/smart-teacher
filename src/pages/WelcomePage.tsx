@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router"
 import {
   ArrowLeft,
-  ArrowUpLeft,
   BookMarked,
   BookOpen,
   Check,
@@ -11,7 +10,6 @@ import {
   GraduationCap,
   Layers,
   ListChecks,
-  Menu,
   PenLine,
   ShieldCheck,
   Target,
@@ -19,7 +17,8 @@ import {
   Users,
   Zap,
 } from "lucide-react"
-import Brand from "../components/Brand"
+import SiteHeader from "../components/SiteHeader"
+import SiteFooter from "../components/SiteFooter"
 import { articles } from "../data/articles"
 import { tools } from "../data/catalog"
 import { scrollToId } from "../utils"
@@ -227,45 +226,7 @@ export default function WelcomePage() {
       >
         رفتن به محتوای اصلی
       </a>
-      <header className="welcome-header">
-        <Brand />
-        <nav className="welcome-nav" aria-label="منوی معرفی">
-          <a href="#capabilities" onClick={(e) => { e.preventDefault(); scrollToId("capabilities") }}>قابلیت‌ها</a>
-          <Link to="/tools">ابزارها</Link>
-          <a href="#how" onClick={(e) => { e.preventDefault(); scrollToId("how") }}>نحوهٔ کار</a>
-          <Link to="/blog">مجله</Link>
-          <Link to="/help">راهنما</Link>
-          <Link to="/about">درباره</Link>
-        </nav>
-        {/* Below 1000px the inline nav is hidden; the same destinations stay
-            reachable through this native menu. */}
-        <details className="welcome-menu">
-          <summary aria-label="منوی صفحه">
-            <Menu size={18} />
-            منو
-          </summary>
-          <div>
-            <a href="#capabilities" onClick={(e) => { e.preventDefault(); scrollToId("capabilities") }}>قابلیت‌ها</a>
-            <Link to="/tools">ابزارهای هوشمند</Link>
-            <a href="#how" onClick={(e) => { e.preventDefault(); scrollToId("how") }}>نحوهٔ کار</a>
-            <a href="#audience" onClick={(e) => { e.preventDefault(); scrollToId("audience") }}>مخاطبان</a>
-            <a href="#sitemap" onClick={(e) => { e.preventDefault(); scrollToId("sitemap") }}>همهٔ بخش‌ها</a>
-            <Link to="/courses">مسیرهای یادگیری</Link>
-            <Link to="/blog">مجله</Link>
-            <Link to="/pricing">پلن‌ها</Link>
-            <Link to="/help">راهنما</Link>
-            <Link to="/about">درباره</Link>
-            <Link to="/login">ورود</Link>
-          </div>
-        </details>
-        <div className="welcome-actions">
-          <Link className="welcome-login" to="/login">ورود</Link>
-          <Link to="/dashboard" className="button primary">
-            شروع بدون ثبت‌نام
-            <ArrowLeft size={16} />
-          </Link>
-        </div>
-      </header>
+      <SiteHeader variant="landing" />
 
       <main id="main-content" tabIndex={-1}>
         {/* ۱ · Hero */}
@@ -710,52 +671,7 @@ export default function WelcomePage() {
       </main>
 
       {/* ۱۳ · فوتر */}
-      <footer className="welcome-footer">
-        <div className="footer-top">
-          <div className="footer-brand">
-            <Brand />
-            <p>
-              دستیار هوشمند طراحی و تولید محتوای آموزشی و یادگیری برای مدرسان.
-              پیش‌نمایش تعاملی، بدون آمار ساختگی.
-            </p>
-          </div>
-          <nav className="footer-col" aria-label="ابزارها">
-            <h3>ابزارها</h3>
-            {tools.map((tool) => (
-              <Link key={tool.id} to={`/tools/${tool.id}`}>
-                {tool.title}
-              </Link>
-            ))}
-          </nav>
-          <nav className="footer-col" aria-label="منابع">
-            <h3>منابع</h3>
-            <Link to="/blog">مجله</Link>
-            <Link to="/courses">مسیرهای یادگیری</Link>
-            <Link to="/help">مرکز راهنما</Link>
-            <Link to="/pricing">پلن‌ها</Link>
-          </nav>
-          <nav className="footer-col" aria-label="درباره و حقوق">
-            <h3>درباره و حقوق</h3>
-            <Link to="/about">دربارهٔ منویو</Link>
-            <Link to="/contact">تماس با ما</Link>
-            <Link to="/privacy">حریم خصوصی</Link>
-            <Link to="/terms">شرایط استفاده</Link>
-          </nav>
-        </div>
-        <div className="footer-wordmark" dir="ltr" aria-hidden="true">
-          Menvio
-        </div>
-        <div className="footer-bottom">
-          <span>برای معلم‌ها، مربی‌ها و همه آن‌ها که الهام می‌بخشند.</span>
-          <span dir="ltr">
-            Menvio © 2026 <i /> نسخه پیش‌نمایش
-          </span>
-          <Link className="footer-repo" to="/contact">
-            راه‌های ارتباط
-            <ArrowUpLeft size={14} />
-          </Link>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

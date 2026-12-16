@@ -1,6 +1,6 @@
 import { AlertTriangle, ArrowLeft } from "lucide-react"
 import { Link } from "react-router"
-import PageHeading from "../components/PageHeading"
+import PublicShell from "../components/PublicShell"
 import { usePageMeta } from "../app/meta"
 
 type Section = { title: string; body: string[]; needsReview?: boolean }
@@ -112,22 +112,33 @@ export default function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
   })
 
   return (
-    <>
-      <PageHeading
-        eyebrow={content.eyebrow}
-        title={content.title}
-        description={content.description}
-      />
+    <PublicShell className="public-legal">
+      <section className="pub-hero pub-hero-compact">
+        <div>
+          <span className="pub-kicker">
+            <i aria-hidden="true" />
+            {content.eyebrow}
+          </span>
+          <h1>{content.title}</h1>
+          <p className="pub-lead">{content.description}</p>
+        </div>
+        <span className="pub-hero-mark" dir="ltr" aria-hidden="true">
+          Legal
+        </span>
+      </section>
       <div className="legal-layout">
         <nav className="legal-toc" aria-label="فهرست بخش‌ها">
           <strong>در این صفحه</strong>
           {content.sections.map((section, index) => (
             <a href={`#legal-${index}`} key={section.title}>
+              <span dir="ltr" aria-hidden="true">
+                0{index + 1}
+              </span>
               {section.title}
             </a>
           ))}
         </nav>
-        <article className="legal-body panel">
+        <article className="legal-body">
           <p className="legal-intro">{content.intro}</p>
           {content.sections.map((section, index) => (
             <section id={`legal-${index}`} key={section.title}>
@@ -150,6 +161,6 @@ export default function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
           </Link>
         </article>
       </div>
-    </>
+    </PublicShell>
   )
 }

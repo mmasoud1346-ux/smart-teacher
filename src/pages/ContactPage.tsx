@@ -1,7 +1,6 @@
 import { ArrowLeft, CircleHelp, Github, Mail, ShieldCheck } from "lucide-react"
 import { Link } from "react-router"
-import PageHeading from "../components/PageHeading"
-import SectionHeading from "../components/SectionHeading"
+import PublicShell from "../components/PublicShell"
 import { usePageMeta } from "../app/meta"
 
 /**
@@ -17,7 +16,7 @@ const channels = [
   {
     icon: Github,
     title: "گزارش خطا و پیشنهاد ویژگی",
-    text: "برای باگ، متن نادرست یا پیشنهاد قابلیت، یک Issue در مخزن پروژه باز کنید. این تنها کانال فعال و قابل پیگیری در این نسخه است.",
+    text: "برای باگ، متن نادرست یا پیشنهاد قابلیت، یک Issue در مخزن پروژه باز کن. این تنها کانال فعال و قابل پیگیری در این نسخه است.",
     action: { label: "بازکردن مخزن در گیت‌هاب", href: repoUrl, external: true },
   },
   {
@@ -37,20 +36,40 @@ export default function ContactPage() {
   })
 
   return (
-    <>
-      <PageHeading
-        eyebrow="تماس با ما"
-        title="در دسترس، اما صادقانه"
-        description="فقط کانال‌هایی را فهرست کرده‌ایم که واقعاً کار می‌کنند."
-      />
+    <PublicShell className="public-contact">
+      <section className="pub-hero">
+        <div>
+          <span className="pub-kicker">
+            <i aria-hidden="true" />
+            تماس با ما
+          </span>
+          <h1>
+            در دسترس،
+            <br />
+            اما <em>صادقانه</em>
+          </h1>
+          <p className="pub-lead">
+            فقط کانال‌هایی را فهرست کرده‌ایم که واقعاً کار می‌کنند.
+          </p>
+        </div>
+        <span className="pub-hero-mark" dir="ltr" aria-hidden="true">
+          Contact
+        </span>
+      </section>
 
-      <div className="contact-layout">
-        <section>
-          <SectionHeading title="کانال‌های فعال" />
-          <div className="contact-list">
-            {channels.map(({ icon: Icon, title, text, action }) => (
-              <article className="panel contact-card" key={title}>
-                <span className="icon-tile brand">
+      <div className="pub-contact-layout">
+        <section aria-labelledby="contact-channels-title">
+          <div className="pub-section-head">
+            <span className="pub-label">کانال‌های فعال</span>
+            <h2 id="contact-channels-title">از این راه‌ها می‌شود به ما رسید</h2>
+          </div>
+          <div className="pub-channels">
+            {channels.map(({ icon: Icon, title, text, action }, index) => (
+              <article className="pub-channel" key={title}>
+                <span className="pub-index" dir="ltr" aria-hidden="true">
+                  0{index + 1}
+                </span>
+                <span className="pub-channel-icon">
                   <Icon size={20} />
                 </span>
                 <div>
@@ -78,8 +97,8 @@ export default function ContactPage() {
           </div>
         </section>
 
-        <aside className="panel contact-status">
-          <span className="icon-tile navy">
+        <aside className="pub-aside">
+          <span className="pub-aside-icon">
             <Mail size={20} />
           </span>
           <h2>کانال‌های هنوز فعال‌نشده</h2>
@@ -97,12 +116,12 @@ export default function ContactPage() {
               <small>شمارهٔ رسمی اعلام نشده است.</small>
             </li>
           </ul>
-          <p className="contact-note">
+          <p className="pub-aside-note">
             <ShieldCheck size={15} />
-            اطلاعات شخصی یا محرمانه را در Issue عمومی قرار ندهید.
+            اطلاعات شخصی یا محرمانه را در Issue عمومی قرار نده.
           </p>
         </aside>
       </div>
-    </>
+    </PublicShell>
   )
 }

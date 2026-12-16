@@ -7,8 +7,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react"
-import PageHeading from "../components/PageHeading"
-import SectionHeading from "../components/SectionHeading"
+import PublicShell from "../components/PublicShell"
 import { usePageMeta } from "../app/meta"
 
 /**
@@ -45,15 +44,30 @@ export default function AboutPage() {
   })
 
   return (
-    <>
-      <PageHeading
-        eyebrow="دربارهٔ منویو"
-        title="یک همراه، ساخته‌شده برای مدرس‌ها"
-        description="منویو از یک پرسش ساده شروع شد: چرا آماده‌سازی یک جلسهٔ خوب باید این‌قدر وقت بگیرد؟"
-      />
-
-      <section className="about-story panel">
+    <PublicShell className="public-about">
+      <section className="pub-hero">
         <div>
+          <span className="pub-kicker">
+            <i aria-hidden="true" />
+            دربارهٔ منویو
+          </span>
+          <h1>
+            یک همراه،
+            <br />
+            ساخته‌شده برای <em>مدرس‌ها</em>
+          </h1>
+          <p className="pub-lead">
+            منویو از یک پرسش ساده شروع شد: چرا آماده‌سازی یک جلسهٔ خوب باید
+            این‌قدر وقت بگیرد؟
+          </p>
+        </div>
+        <span className="pub-hero-mark" dir="ltr" aria-hidden="true">
+          Menvio
+        </span>
+      </section>
+
+      <section className="pub-story">
+        <div className="pub-story-copy">
           <h2>چرا منویو ساخته شد</h2>
           <p>
             کار اصلی مدرس، تدریس است؛ اما بخش بزرگی از وقت او صرف آماده‌سازی
@@ -66,9 +80,10 @@ export default function AboutPage() {
             کتابخانه که خروجی‌ها را کنار هم نگه می‌دارد.
           </p>
         </div>
-        <aside>
-          <span className="icon-tile brand">
-            <Sparkles size={22} />
+        <aside className="pub-note">
+          <span className="pub-note-label">
+            <Sparkles size={15} />
+            وضعیت این نسخه
           </span>
           <h3>این نسخه چه چیزی است؟</h3>
           <p>
@@ -79,15 +94,19 @@ export default function AboutPage() {
         </aside>
       </section>
 
-      <section>
-        <SectionHeading
-          title="اصولی که در طراحی رعایت می‌شود"
-          subtitle="این‌ها انتخاب‌های محصولی‌اند، نه شعار تبلیغاتی."
-        />
-        <div className="principles-grid">
-          {principles.map(({ icon: Icon, title, text }) => (
-            <article className="panel principle-card" key={title}>
-              <span className="icon-tile sky">
+      <section className="pub-section">
+        <div className="pub-section-head">
+          <span className="pub-label">اصول طراحی</span>
+          <h2>اصولی که در طراحی رعایت می‌شود</h2>
+          <p>این‌ها انتخاب‌های محصولی‌اند، نه شعار تبلیغاتی.</p>
+        </div>
+        <div className="pub-principles">
+          {principles.map(({ icon: Icon, title, text }, index) => (
+            <article className="pub-principle" key={title}>
+              <span className="pub-index" dir="ltr" aria-hidden="true">
+                0{index + 1}
+              </span>
+              <span className="pub-principle-icon">
                 <Icon size={20} />
               </span>
               <h3>{title}</h3>
@@ -97,9 +116,9 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="about-audience panel">
-        <span className="icon-tile navy">
-          <GraduationCap size={22} />
+      <section className="pub-band">
+        <span className="pub-band-icon">
+          <GraduationCap size={24} />
         </span>
         <div>
           <h2>منویو برای چه کسانی است</h2>
@@ -108,16 +127,17 @@ export default function AboutPage() {
             دوره‌های آنلاین و مدیران مجموعه‌های آموزشی که می‌خواهند از هوش
             مصنوعی به‌شکل کاربردی و مسئولانه در کار خود استفاده کنند.
           </p>
-          <Link className="text-link" to="/courses">
-            دیدن مسیرهای یادگیری
-            <ArrowLeft size={15} />
-          </Link>
         </div>
+        <Link className="text-link" to="/courses">
+          دیدن مسیرهای یادگیری
+          <ArrowLeft size={15} />
+        </Link>
       </section>
 
-      <section className="about-cta">
+      <section className="pub-cta">
+        <span className="pub-label">قدم بعدی</span>
         <h2>قدم بعدی، یک ایده است.</h2>
-        <p>یک موضوع انتخاب کنید و نمونهٔ اول را بسازید؛ همه‌چیز قابل ویرایش است.</p>
+        <p>یک موضوع انتخاب کن و نمونهٔ اول را بساز؛ همه‌چیز قابل ویرایش است.</p>
         <div className="button-row">
           <Link className="button primary" to="/tools">
             شروع در ابزارها
@@ -128,6 +148,6 @@ export default function AboutPage() {
           </Link>
         </div>
       </section>
-    </>
+    </PublicShell>
   )
 }
