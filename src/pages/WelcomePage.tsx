@@ -14,7 +14,6 @@ import {
   Menu,
   PenLine,
   ShieldCheck,
-  Sparkles,
   Target,
   TrendingUp,
   Users,
@@ -79,7 +78,7 @@ const problems = [
   },
   {
     icon: ListChecks,
-    title: "طراحی تمرین و آزمون، هر بار از صفر",
+    title: "تمرین و آزمون، هر بار از صفر",
     text: "ساختن سؤال و بارم‌بندی، کار تکراری و خطاپذیر است.",
   },
   {
@@ -164,21 +163,28 @@ const faqs = [
     "شش ابزار: طراح درس هوشمند، تولید محتوای آموزشی، سازنده آزمون، طراحی تمرین و تکلیف، طراح پروژه آموزشی و بازبینی محتوای درسی. هر شش ابزار در صفحهٔ ابزارها فهرست شده‌اند.",
   ],
   [
-    "چگونه می‌توانم استفاده کنم؟",
-    "بدون ثبت‌نام وارد فضای کار شوید، یک ابزار انتخاب کنید، موضوع و تنظیمات را بنویسید و خروجی را ویرایش و دانلود کنید. در نسخهٔ فعلی حساب واقعی و پرداخت فعال نیست.",
+    "چطور شروع کنم؟",
+    "بدون ثبت‌نام وارد فضای کار شو، یک ابزار انتخاب کن، موضوع و تنظیمات را بنویس و خروجی را ویرایش و دانلود کن. در نسخهٔ فعلی حساب واقعی و پرداخت فعال نیست.",
   ],
   [
-    "آیا به دانش تخصصی هوش مصنوعی نیاز دارم؟",
-    "نه. فرم‌ها با زبان ساده طراحی شده‌اند و برای هر ابزار نمونهٔ موضوع آماده وجود دارد. اگر اتصال مدل فعال شود، همان فرم‌ها بدون تغییر کار می‌کنند.",
+    "به دانش هوش مصنوعی نیاز دارم؟",
+    "نه. فرم‌ها با زبان ساده طراحی شده‌اند و برای هر ابزار نمونهٔ موضوع آماده هست. اگر اتصال مدل فعال شود، همین فرم‌ها بدون تغییر کار می‌کنند.",
   ],
   [
-    "آیا روی موبایل هم کار می‌کند؟",
-    "بله. منو، فرم‌ها و کارت‌ها برای صفحه‌های کوچک طراحی شده‌اند و خروجی پس از ساخت به دید شما می‌آید.",
+    "روی موبایل هم کار می‌کند؟",
+    "بله. منو، فرم‌ها و کارت‌ها برای صفحه‌های کوچک طراحی شده‌اند و خروجی بعد از ساخت جلوی چشم تو می‌آید.",
   ],
   [
-    "چگونه با پشتیبانی ارتباط بگیرم؟",
+    "چطور با پشتیبانی در تماس باشم؟",
     "در نسخهٔ فعلی تنها کانال فعال، ثبت Issue در مخزن پروژه است. صفحهٔ تماس با ما فهرست کانال‌های فعال و فعال‌نشده را با همین صراحت نشان می‌دهد.",
   ],
+]
+
+const steps = [
+  ["۰۱", "ابزار را انتخاب کن", "از فهرست شش ابزار، گامی را که به آن نیاز داری بردار."],
+  ["۰۲", "زمینه را بنویس", "موضوع، مخاطب، زمان و هدف یادگیری را وارد کن."],
+  ["۰۳", "خروجی را بگیر", "یک ساختار کامل با مراحل، تمرین و ارزیابی می‌گیری."],
+  ["۰۴", "بازبینی و استفاده", "ویرایش کن، صحت علمی را بررسی کن و نتیجه را دانلود یا نگه دار."],
 ]
 
 export default function WelcomePage() {
@@ -207,8 +213,10 @@ export default function WelcomePage() {
     noindex: false,
   })
 
+  const [featured, ...rest] = articles
+
   return (
-    <div className="welcome-page" dir="rtl">
+    <div className="welcome-page m-v2" dir="rtl">
       <a
         href="#main-content"
         className="skip-link"
@@ -262,99 +270,115 @@ export default function WelcomePage() {
       <main id="main-content" tabIndex={-1}>
         {/* ۱ · Hero */}
         <section className="welcome-hero">
-          <div className="hero-backdrop" aria-hidden="true">
-            <picture>
-              <source
-                srcSet={assetUrl("/images/hero-orb.webp")}
-                type="image/webp"
+          <div className="hero-copy-col">
+            <span className="eyebrow hero-kicker">
+              <i aria-hidden="true" />
+              دستیار هوشمند شما برای طراحی و تولید محتوای آموزشی
+            </span>
+            <h1>
+              درس‌هایت را
+              <br />
+              <span>ساده‌تر</span> آماده کن.
+            </h1>
+            <p className="hero-lead">
+              منویو شش ابزار دارد برای طرح درس، تولید محتوا، آزمون، تمرین،
+              پروژه و بازبینی — همه در یک فضای کار فارسی. موضوع را بنویس و
+              خروجی قابل ویرایش را همین‌جا ببین.
+            </p>
+            <form className="hero-start" onSubmit={startWithTopic}>
+              <label className="sr-only" htmlFor="hero-topic">
+                موضوع آموزشی
+              </label>
+              <input
+                id="hero-topic"
+                value={topic}
+                maxLength={120}
+                onChange={(event) => setTopic(event.target.value)}
+                placeholder="موضوع درس؛ مثلاً چرخه آب و نقش آن در طبیعت"
               />
-              <img
-                src={assetUrl("/images/hero-orb.jpg")}
-                alt=""
-                width={1024}
-                height={1024}
-                decoding="async"
-                fetchPriority="high"
-              />
-            </picture>
+              <label className="sr-only" htmlFor="hero-tool">
+                ابزار
+              </label>
+              <select
+                id="hero-tool"
+                value={toolId}
+                onChange={(event) => setToolId(event.target.value)}
+              >
+                {tools.map((tool) => (
+                  <option key={tool.id} value={tool.id}>
+                    {tool.title}
+                  </option>
+                ))}
+              </select>
+              <button className="button primary" type="submit">
+                ادامه و ویرایش
+                <ArrowLeft size={17} />
+              </button>
+            </form>
+            <span className="welcome-note">
+              <ShieldCheck size={15} />
+              بدون ثبت‌نام؛ نمونه با الگوی محلی ساخته می‌شود و به سرویس هوش
+              مصنوعی ارسال نمی‌شود.
+            </span>
+            <div className="hero-links">
+              <Link to="/tools" className="text-link">
+                همهٔ شش ابزار
+                <ArrowLeft size={15} />
+              </Link>
+              <Link to="/dashboard" className="text-link">
+                ورود به فضای کار
+                <ArrowLeft size={15} />
+              </Link>
+            </div>
           </div>
-          <span className="eyebrow">
-            <Sparkles size={16} />
-            شش ابزار، یک فضای کار
-          </span>
-          <h1>
-            دستیار هوشمند شما برای
-            <br />
-            طراحی و تولید محتوای آموزشی
-          </h1>
-          <p>
-            شش ابزار برای طرح درس، تولید محتوا، آزمون، تمرین، پروژه و بازبینی —
-            در یک فضای کار فارسی. یک موضوع بنویسید و خروجی قابل ویرایش را
-            همین‌جا ببینید.
-          </p>
-          <form className="hero-start" onSubmit={startWithTopic}>
-            <label className="sr-only" htmlFor="hero-topic">
-              موضوع آموزشی
-            </label>
-            <input
-              id="hero-topic"
-              value={topic}
-              maxLength={120}
-              onChange={(event) => setTopic(event.target.value)}
-              placeholder="موضوع درس؛ مثلاً چرخه آب و نقش آن در طبیعت"
-            />
-            <label className="sr-only" htmlFor="hero-tool">
-              ابزار
-            </label>
-            <select
-              id="hero-tool"
-              value={toolId}
-              onChange={(event) => setToolId(event.target.value)}
-            >
-              {tools.map((tool) => (
-                <option key={tool.id} value={tool.id}>
-                  {tool.title}
-                </option>
-              ))}
-            </select>
-            <button className="button primary" type="submit">
-              <Sparkles size={17} />
-              ادامه و ویرایش
-            </button>
-          </form>
-          <span className="welcome-note">
-            <ShieldCheck size={15} />
-            بدون ثبت‌نام؛ نمونه با الگوی محلی ساخته می‌شود و به سرویس هوش
-            مصنوعی ارسال نمی‌شود.
-          </span>
+
           <div className="hero-visual">
-            <ProductWindow variant="tool" toolId={toolId} topic={topic} />
-          </div>
-          <div className="hero-links">
-            <Link to="/dashboard" className="button secondary">
-              ورود به فضای کار
-              <ArrowLeft size={16} />
-            </Link>
-            <Link to="/tools" className="text-link">
-              همهٔ شش ابزار
-              <ArrowLeft size={15} />
-            </Link>
+            <div className="hero-backdrop" aria-hidden="true">
+              <picture>
+                <source
+                  srcSet={assetUrl("/images/hero-orb.webp")}
+                  type="image/webp"
+                />
+                <img
+                  src={assetUrl("/images/hero-orb.jpg")}
+                  alt=""
+                  width={1024}
+                  height={1024}
+                  decoding="async"
+                  fetchPriority="high"
+                />
+              </picture>
+            </div>
+            <span className="hero-stage-label">
+              <i aria-hidden="true" />
+              نمونهٔ زنده با الگوی محلی
+            </span>
+            <div className="hero-window">
+              <ProductWindow variant="tool" toolId={toolId} topic={topic} />
+            </div>
+            <span className="hero-stage-caption">
+              با هر تغییرِ موضوع یا ابزار، خروجی سمت چپ از همان موتور محلیِ
+              صفحهٔ ابزارها دوباره ساخته می‌شود.
+            </span>
           </div>
         </section>
 
         {/* ۲ · مسئله و راه‌حل */}
-        <section id="problem" className="landing-problem">
-          <div className="landing-section-head">
-            <span className="eyebrow">چرا منویو</span>
-            <h2>آماده‌سازی خوب، وقت می‌خواهد؛ وقتِ تدریس را نه.</h2>
+        <section id="problem" className="landing-problem chapter">
+          <div className="chapter-head">
+            <span className="chapter-label">۰۱ — چرا منویو</span>
+            <h2>آماده‌سازی خوب وقت می‌گیرد؛ وقتِ تدریس را نه.</h2>
             <p>
               این چهار مشکل را از خودِ کار مدرس شروع کرده‌ایم، نه از فهرست
               قابلیت‌ها.
             </p>
           </div>
           <div className="problem-grid">
-            {problems.map(({ icon: Icon, title, text }) => (
+            {problems.map(({ icon: Icon, title, text }, index) => (
               <article className="problem-item" key={title}>
+                <span className="problem-index" aria-hidden="true">
+                  0{index + 1}
+                </span>
                 <span className="problem-icon">
                   <Icon size={19} />
                 </span>
@@ -364,18 +388,16 @@ export default function WelcomePage() {
             ))}
           </div>
           <div className="solution-panel">
-            <span className="icon-tile brand">
-              <Sparkles size={22} />
-            </span>
             <div>
-              <h3>پاسخ منویو: یک مسیر روشن از ایده تا خروجی</h3>
+              <span className="chapter-label">پاسخ منویو</span>
+              <h3>یک مسیر روشن از ایده تا خروجی</h3>
               <p>
-                هر ابزار یک گام مشخص از آماده‌سازی را پوشش می‌دهد؛ موضوع، مخاطب
-                و هدف را وارد می‌کنید و یک ساختار قابل ویرایش می‌گیرید. خروجی در
-                کتابخانه می‌ماند و برای بازبینی و دانلود در دسترس است.
+                هر ابزار یک گام مشخص از آماده‌سازی را برمی‌دارد: موضوع، مخاطب و
+                هدف را می‌نویسی و یک ساختار قابل ویرایش می‌گیری. خروجی در
+                کتابخانه می‌ماند تا بازبینی و دانلودش کنی.
               </p>
             </div>
-            <Link className="text-link" to="/tools">
+            <Link className="button secondary" to="/tools">
               دیدن ابزارها
               <ArrowLeft size={15} />
             </Link>
@@ -383,95 +405,101 @@ export default function WelcomePage() {
         </section>
 
         {/* ۳ · قابلیت‌ها */}
-        <section id="capabilities" className="landing-capabilities">
-          <div className="landing-section-head">
-            <span className="eyebrow">ابزارهایی با هدف روشن</span>
-            <h2>شش ابزار، هر کدام یک گام از آماده‌سازی</h2>
-            <p>از طراحی یک جلسه تا بازبینی محتوای موجود.</p>
-          </div>
-          <div className="capability-grid">
-            {tools.map((tool) => {
-              const Icon = tool.icon
-              return (
-                <Link
-                  to={`/tools/${tool.id}`}
-                  className="capability-card"
-                  key={tool.id}
-                >
-                  <div className="capability-top">
-                    <span className={`icon-tile ${tool.color}`}>
-                      <Icon size={22} />
-                    </span>
-                    {tool.label && <span className="badge">{tool.label}</span>}
-                  </div>
-                  <h3>{tool.title}</h3>
-                  <p>{tool.desc}</p>
-                  <span className="capability-benefit">
-                    <Check size={14} />
-                    {tool.category}
-                  </span>
-                  <span className="capability-link">
-                    شروع ساختن
-                    <ArrowLeft size={15} />
-                  </span>
-                </Link>
-              )
-            })}
+        <section id="capabilities" className="landing-capabilities chapter">
+          <div className="capabilities-layout">
+            <div className="capabilities-aside">
+              <span className="chapter-label">۰۲ — جعبه‌ابزار</span>
+              <h2>شش ابزار، هر کدام یک گام از آماده‌سازی</h2>
+              <p>
+                از طراحی یک جلسه تا بازبینی محتوای موجود. هر ابزار فرم مخصوص
+                خودش را دارد و خروجی‌اش با قالب همان کار ساخته می‌شود.
+              </p>
+              <Link to="/tools" className="text-link">
+                دیدن صفحهٔ ابزارها
+                <ArrowLeft size={15} />
+              </Link>
+            </div>
+            <ol className="tool-shelf">
+              {tools.map((tool, index) => {
+                const Icon = tool.icon
+                return (
+                  <li key={tool.id}>
+                    <Link to={`/tools/${tool.id}`} className="tool-row">
+                      <span className="tool-row-index" aria-hidden="true">
+                        0{index + 1}
+                      </span>
+                      <span className={`tool-row-icon icon-tile ${tool.color}`}>
+                        <Icon size={21} />
+                      </span>
+                      <span className="tool-row-copy">
+                        <span className="tool-row-title">
+                          {tool.title}
+                          {tool.label && <span className="badge">{tool.label}</span>}
+                        </span>
+                        <span className="tool-row-desc">{tool.desc}</span>
+                      </span>
+                      <span className="tool-row-meta">
+                        {tool.category}
+                        <ArrowLeft size={16} />
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ol>
           </div>
         </section>
 
         {/* ۴ · نمایش واقعی محصول */}
-        <section id="product" className="landing-product">
-          <div className="landing-section-head">
-            <span className="eyebrow">محیط واقعی، نه ماکاپ</span>
-            <h2>کتابخانه‌ای که خروجی‌ها را نگه می‌دارد</h2>
-            <p>
-              قالب‌های آماده و محتوایی که می‌سازی، در یک کتابخانه کنار هم
-              می‌نشینند. این فهرست، همان قالب‌های واقعی محصول است.
-            </p>
-          </div>
-          <ProductWindow variant="library" />
-          <div className="product-window-actions">
-            <Link to="/resources" className="button primary">
-              بازکردن کتابخانه
-              <ArrowLeft size={16} />
-            </Link>
-            <Link to="/tools/lesson" className="text-link">
-              امتحان طراح درس
-              <ArrowLeft size={15} />
-            </Link>
+        <section id="product" className="landing-product chapter">
+          <div className="product-layout">
+            <div className="product-copy">
+              <span className="chapter-label">۰۳ — کتابخانه</span>
+              <h2>هر چه می‌سازی، یک‌جا می‌ماند</h2>
+              <p>
+                قالب‌های آماده و محتوایی که می‌سازی در یک کتابخانه کنار هم
+                می‌نشینند. این فهرست، همان قالب‌های واقعی محصول است؛ فایل متنی
+                که می‌توانی دانلود کنی و در هر ویرایشگری باز کنی.
+              </p>
+              <ul className="product-facts">
+                <li>
+                  <Check size={16} />
+                  قالب‌های متنی واقعی، نه تصویر
+                </li>
+                <li>
+                  <Check size={16} />
+                  خروجی‌ها در همین نشست نگه داشته می‌شوند
+                </li>
+                <li>
+                  <Check size={16} />
+                  ویرایش و دانلود، بدون حساب کاربری
+                </li>
+              </ul>
+              <div className="product-window-actions">
+                <Link to="/resources" className="button primary">
+                  بازکردن کتابخانه
+                  <ArrowLeft size={16} />
+                </Link>
+                <Link to="/tools/lesson" className="text-link">
+                  امتحان طراح درس
+                  <ArrowLeft size={15} />
+                </Link>
+              </div>
+            </div>
+            <div className="product-stage">
+              <ProductWindow variant="library" />
+            </div>
           </div>
         </section>
 
         {/* ۵ · نحوهٔ کار */}
-        <section id="how" className="how-section">
-          <div className="landing-section-head">
-            <span className="eyebrow">مسیر استفاده</span>
+        <section id="how" className="how-section chapter">
+          <div className="chapter-head">
+            <span className="chapter-label">۰۴ — مسیر استفاده</span>
             <h2>از ایده تا کلاس، در چهار قدم</h2>
           </div>
           <div className="how-grid">
-            {[
-              [
-                "۱",
-                "ابزار را انتخاب کنید",
-                "از فهرست شش ابزار، گامی را که به آن نیاز دارید بردارید.",
-              ],
-              [
-                "۲",
-                "زمینه را بنویسید",
-                "موضوع، مخاطب، زمان و هدف یادگیری را وارد کنید.",
-              ],
-              [
-                "۳",
-                "خروجی را دریافت کنید",
-                "یک ساختار کامل با مراحل، تمرین و ارزیابی دریافت می‌کنید.",
-              ],
-              [
-                "۴",
-                "بازبینی و استفاده",
-                "ویرایش کنید، صحت علمی را بررسی کنید و نتیجه را دانلود یا نگه دارید.",
-              ],
-            ].map(([n, title, text]) => (
+            {steps.map(([n, title, text]) => (
               <article key={n}>
                 <span className="step-number">{n}</span>
                 <h3>{title}</h3>
@@ -482,11 +510,14 @@ export default function WelcomePage() {
         </section>
 
         {/* ۶ · مخاطبان */}
-        <section id="audience" className="landing-audience">
-          <div className="landing-section-head">
-            <span className="eyebrow">برای چه کسانی</span>
+        <section id="audience" className="landing-audience chapter">
+          <div className="chapter-head">
+            <span className="chapter-label">۰۵ — برای چه کسانی</span>
             <h2>هر نقش، یک استفادهٔ مشخص</h2>
-            <p>منویو برای «معلم» به‌طور کلی ساخته نشده؛ برای کارهای مشخص ساخته شده.</p>
+            <p>
+              منویو برای «معلم» به‌طور کلی ساخته نشده؛ برای کارهای مشخص ساخته
+              شده.
+            </p>
           </div>
           <div className="audience-grid">
             {audiences.map(({ icon: Icon, title, text }) => (
@@ -502,16 +533,17 @@ export default function WelcomePage() {
         </section>
 
         {/* ۷ · مزایا */}
-        <section id="benefits" className="landing-benefits">
-          <div className="landing-section-head">
-            <span className="eyebrow">ارزش واقعی</span>
-            <h2>چه چیزی تغییر می‌کند</h2>
-            <p>بدون آمار ساختگی؛ فقط تغییرهایی که در جریان کار حس می‌شود.</p>
+        <section id="benefits" className="landing-benefits chapter">
+          <div className="chapter-head">
+            <span className="chapter-label">۰۶ — چه چیزی تغییر می‌کند</span>
+            <h2>بدون آمار ساختگی؛ فقط تغییرهایی که حس می‌شود</h2>
           </div>
           <ul className="benefit-list">
             {benefits.map(({ icon: Icon, title, text }, index) => (
               <li key={title}>
-                <span className="benefit-index">{index + 1}</span>
+                <span className="benefit-index" aria-hidden="true">
+                  0{index + 1}
+                </span>
                 <span className="benefit-icon">
                   <Icon size={18} />
                 </span>
@@ -525,36 +557,46 @@ export default function WelcomePage() {
         </section>
 
         {/* ۸ · مجله و منابع */}
-        <section id="journal" className="landing-journal">
-          <div className="landing-section-head">
-            <span className="eyebrow">مجلهٔ منویو</span>
+        <section id="journal" className="landing-journal chapter">
+          <div className="chapter-head">
+            <span className="chapter-label">۰۷ — مجلهٔ منویو</span>
             <h2>راهنمای عملی، نه شعار</h2>
             <p>مقاله‌هایی که از همین دغدغه‌های کلاس شروع می‌شوند.</p>
           </div>
-          <div className="journal-grid">
-            {articles.map((article) => {
-              const Icon = article.icon
-              return (
-                <Link
-                  className="journal-card"
-                  key={article.slug}
-                  to={`/blog/${article.slug}`}
-                >
-                  <span className={`journal-art ${article.color}`}>
-                    <Icon size={30} strokeWidth={1.4} />
-                  </span>
-                  <div>
-                    <span className="eyebrow">{article.category}</span>
-                    <h3>{article.title}</h3>
-                    <p>{article.intro}</p>
-                    <span className="journal-meta">
-                      <Clock3 size={13} />
-                      {article.time} دقیقه مطالعه
-                    </span>
-                  </div>
-                </Link>
-              )
-            })}
+          <div className="journal-editorial">
+            <Link className="journal-feature" to={`/blog/${featured.slug}`}>
+              <span className="journal-feature-kicker">{featured.category}</span>
+              <h3>{featured.title}</h3>
+              <p>{featured.intro}</p>
+              <span className="journal-meta">
+                <Clock3 size={14} />
+                {featured.time} دقیقه مطالعه
+                <ArrowLeft size={15} />
+              </span>
+            </Link>
+            <ul className="journal-list">
+              {rest.map((article) => {
+                const Icon = article.icon
+                return (
+                  <li key={article.slug}>
+                    <Link to={`/blog/${article.slug}`}>
+                      <span className={`journal-art ${article.color}`}>
+                        <Icon size={24} strokeWidth={1.4} />
+                      </span>
+                      <span className="journal-list-copy">
+                        <span className="eyebrow">{article.category}</span>
+                        <strong>{article.title}</strong>
+                        <span className="journal-meta">
+                          <Clock3 size={13} />
+                          {article.time} دقیقه مطالعه
+                        </span>
+                      </span>
+                      <ArrowLeft size={16} />
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
           </div>
           <Link className="journal-all" to="/blog">
             <BookMarked size={16} />
@@ -565,27 +607,29 @@ export default function WelcomePage() {
 
         {/* ۹ · اعتمادسازی */}
         <section className="trust-section">
-          <ShieldCheck size={28} />
-          <h2>اعتماد، از شفافیت شروع می‌شود.</h2>
-          <p>
-            این نسخه، مرجع طراحی تعاملی است. اتصال مدل، حساب واقعی، ذخیره دائمی
-            و پرداخت هنوز فعال نیست. کنترل کیفیت و تصمیم آموزشی همیشه در اختیار
-            مدرس است.
-          </p>
+          <ShieldCheck size={26} />
           <div>
-            <span>
+            <h2>اعتماد، از شفافیت شروع می‌شود.</h2>
+            <p>
+              این نسخه، مرجع طراحی تعاملی است. اتصال مدل، حساب واقعی، ذخیره
+              دائمی و پرداخت هنوز فعال نیست. کنترل کیفیت و تصمیم آموزشی همیشه در
+              اختیار مدرس است.
+            </p>
+          </div>
+          <ul>
+            <li>
               <Check size={16} />
               بدون آمار ساختگی
-            </span>
-            <span>
+            </li>
+            <li>
               <Check size={16} />
               خروجی قابل ویرایش
-            </span>
-            <span>
+            </li>
+            <li>
               <Check size={16} />
-              کنترل در دست شما
-            </span>
-          </div>
+              کنترل در دست تو
+            </li>
+          </ul>
           <Link className="text-link" to="/about">
             دربارهٔ منویو و اصول طراحی
             <ArrowLeft size={15} />
@@ -593,23 +637,33 @@ export default function WelcomePage() {
         </section>
 
         {/* ۱۰ · پرسش‌های پرتکرار */}
-        <section className="landing-faq">
-          <h2>پیش از شروع</h2>
-          {faqs.map(([question, answer]) => (
-            <details key={question}>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
+        <section className="landing-faq chapter">
+          <div className="faq-aside">
+            <span className="chapter-label">۰۸ — پرسش‌های پرتکرار</span>
+            <h2>پیش از شروع</h2>
+            <p>اگر جوابت را این‌جا پیدا نکردی، در مرکز راهنما بیشتر هست.</p>
+            <Link to="/help" className="text-link">
+              رفتن به مرکز راهنما
+              <ArrowLeft size={15} />
+            </Link>
+          </div>
+          <div className="faq-list">
+            {faqs.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
         </section>
 
         {/* ۱۱ · نقشهٔ بخش‌ها */}
-        <section id="sitemap" className="landing-sitemap">
-          <div className="landing-section-head">
-            <span className="eyebrow">نقشهٔ کامل</span>
+        <section id="sitemap" className="landing-sitemap chapter">
+          <div className="chapter-head">
+            <span className="chapter-label">۰۹ — نقشهٔ کامل</span>
             <h2>همهٔ بخش‌های منویو، از یک‌جا</h2>
             <p>
-              هر صفحه نشانی اختصاصی خودش را دارد؛ می‌توانید مستقیم بازش کنید یا
+              هر صفحه نشانی اختصاصی خودش را دارد؛ می‌توانی مستقیم بازش کنی یا
               به اشتراک بگذاری.
             </p>
           </div>
@@ -638,12 +692,14 @@ export default function WelcomePage() {
 
         {/* ۱۲ · دعوت پایانی */}
         <section className="landing-cta">
-          <Sparkles size={30} />
-          <h2>کلاس بعدی تو، می‌تونه متفاوت باشه.</h2>
-          <p>یک موضوع انتخاب کنید و ساختار اول را بسازید؛ همه‌چیز قابل ویرایش است.</p>
+          <span className="chapter-label">۱۰ — قدم بعدی</span>
+          <h2>کلاس بعدی تو، می‌تونه از همین‌جا شروع بشه.</h2>
+          <p>
+            یک موضوع انتخاب کن و ساختار اول را بساز؛ همه‌چیز قابل ویرایش است.
+          </p>
           <div className="button-row">
             <Link className="button primary" to="/dashboard">
-              اولین قدم را بردارید
+              اولین قدم را بردار
               <ArrowLeft size={17} />
             </Link>
             <Link className="button secondary" to="/tools/lesson">
@@ -685,6 +741,9 @@ export default function WelcomePage() {
             <Link to="/privacy">حریم خصوصی</Link>
             <Link to="/terms">شرایط استفاده</Link>
           </nav>
+        </div>
+        <div className="footer-wordmark" dir="ltr" aria-hidden="true">
+          Menvio
         </div>
         <div className="footer-bottom">
           <span>برای معلم‌ها، مربی‌ها و همه آن‌ها که الهام می‌بخشند.</span>

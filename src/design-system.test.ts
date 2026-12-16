@@ -158,13 +158,18 @@ test('every semantic token is declared once and used; scales are reference value
 
 test('typography is standardised on Vazirmatn with a fixed scale', () => {
   assert.equal(declared.get('--font-sans'), "'Vazirmatn', sans-serif")
+  assert.equal(declared.get('--font-display'), "'Instrument Serif', 'Vazirmatn', serif")
   const families = [...css.matchAll(/font-family:\s*([^;]+);/g)].map(match => match[1].trim())
   for (const family of families) {
-    assert.ok(/^(var\(--font-sans\)|inherit|'Vazirmatn')$/.test(family), `unexpected font family: ${family}`)
+    assert.ok(
+      /^(var\(--font-sans\)|var\(--font-display\)|inherit|'Vazirmatn'|'Instrument Serif')$/.test(family),
+      `unexpected font family: ${family}`,
+    )
   }
-  for (const step of ['--fs-2xs', '--fs-xs', '--fs-sm', '--fs-md', '--fs-lg', '--fs-xl', '--fs-2xl', '--fs-3xl']) {
+  for (const step of ['--fs-2xs', '--fs-xs', '--fs-sm', '--fs-md', '--fs-lg', '--fs-xl', '--fs-2xl', '--fs-3xl', '--fs-4xl', '--fs-hero', '--fs-wordmark']) {
     assert.ok(declared.has(step), `missing type step ${step}`)
   }
+  assert.ok(Number.parseFloat(declared.get('--fs-md') ?? '0') >= 14, 'body copy must stay readable at 14px or more')
   assert.ok(css.includes('font-size: var(--fs-md)'), 'body copy must use the shared size step')
 })
 
