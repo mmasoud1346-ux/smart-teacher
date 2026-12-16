@@ -19,6 +19,7 @@ export default function MagazineLayout() {
   const [query, setQuery] = useState("")
   const { pathname } = useLocation()
   const section = articles.find((article) => pathname.endsWith(article.slug))
+  const latest = articles[0]?.date
 
   const results = query.trim()
     ? articles
@@ -44,6 +45,15 @@ export default function MagazineLayout() {
       </a>
 
       <header className="magazine-header">
+        <div className="magazine-strip">
+          <span>مجلهٔ تحریریهٔ منویو</span>
+          <span className="magazine-strip-rule" aria-hidden="true" />
+          {latest && <span>آخرین به‌روزرسانی: {latest}</span>}
+          <Link to="/" className="magazine-strip-back">
+            بازگشت به منویو
+            <ArrowLeft size={13} />
+          </Link>
+        </div>
         <div className="magazine-bar">
           <Brand />
           <nav className="magazine-nav" aria-label="بخش‌های مجله">
@@ -140,6 +150,9 @@ export default function MagazineLayout() {
         <small className="magazine-footer-note">
           {section ? `در حال مطالعه: ${section.title}` : "مجلهٔ منویو"}
         </small>
+        <div className="magazine-wordmark" dir="ltr" aria-hidden="true">
+          Journal
+        </div>
       </footer>
     </div>
   )

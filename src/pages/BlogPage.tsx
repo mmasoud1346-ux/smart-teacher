@@ -52,16 +52,24 @@ export default function BlogPage() {
     <div className="magazine-editorial">
       {onFrontPage ? (
         <header className="magazine-hero">
-          <span className="eyebrow">مجلهٔ منویو</span>
-          <h1>ایده‌های تازه، برای کلاس‌های فردا</h1>
-          <p className="magazine-hero-lead">
-            راهنماهای عملی دربارهٔ استفادهٔ آگاهانه از هوش مصنوعی در تدریس؛
-            نوشته و بازبینی‌شده برای مدرسی که تصمیم نهایی با اوست.
-          </p>
-          <div className="magazine-hero-meta">
-            <span>{visible.length} مقاله</span>
-            <span aria-hidden="true">·</span>
-            <span>آخرین مقاله: {articles[0]?.date}</span>
+          <div className="magazine-hero-copy">
+            <span className="magazine-kicker">
+              <i aria-hidden="true" />
+              مجلهٔ منویو
+            </span>
+            <h1>ایده‌های تازه، برای کلاس‌های فردا</h1>
+            <p className="magazine-hero-lead">
+              راهنماهای عملی دربارهٔ استفادهٔ آگاهانه از هوش مصنوعی در تدریس؛
+              نوشته و بازبینی‌شده برای مدرسی که تصمیم نهایی با اوست.
+            </p>
+            <div className="magazine-hero-meta">
+              <span>{visible.length} مقاله</span>
+              <span aria-hidden="true">·</span>
+              <span>آخرین مقاله: {articles[0]?.date}</span>
+            </div>
+          </div>
+          <div className="magazine-hero-mark" aria-hidden="true" dir="ltr">
+            Journal
           </div>
         </header>
       ) : (
@@ -105,7 +113,10 @@ export default function BlogPage() {
       {featured && (
         <article className="magazine-featured">
           <div className="magazine-featured-copy">
-            <span className="eyebrow">مقالهٔ منتخب</span>
+            <span className="magazine-kicker">
+              <i aria-hidden="true" />
+              مقالهٔ منتخب
+            </span>
             <h2>
               <Link to={`/blog/${featured.slug}`}>{featured.title}</Link>
             </h2>
@@ -126,8 +137,14 @@ export default function BlogPage() {
             </Link>
           </div>
           <div className={`magazine-featured-art ${featured.color}`} aria-hidden="true">
-            <span dir="ltr">FIELD NOTES / 01</span>
+            <span className="magazine-art-top" dir="ltr">
+              Journal / 01
+            </span>
             <strong>{featured.category}</strong>
+            <span className="magazine-art-time">
+              <Clock3 size={14} />
+              {featured.time} دقیقه مطالعه
+            </span>
           </div>
         </article>
       )}
@@ -141,8 +158,8 @@ export default function BlogPage() {
             {rest.map((article, index) => (
               <li key={article.slug}>
                 <Link to={`/blog/${article.slug}`} className="magazine-row">
-                  <span className="magazine-row-index" aria-hidden="true">
-                    {String(index + (featured ? 2 : 1)).padStart(2, "۰")}
+                  <span className="magazine-row-index" aria-hidden="true" dir="ltr">
+                    {String(index + (featured ? 2 : 1)).padStart(2, "0")}
                   </span>
                   <span className="magazine-row-copy">
                     <span className="magazine-row-category">{article.category}</span>
