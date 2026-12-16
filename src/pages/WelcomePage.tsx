@@ -1,17 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router"
-import {
-  ArrowLeft,
-  BookMarked,
-  BookOpen,
-  Check,
-  Clock3,
-  Compass,
-  GraduationCap,
-  PenLine,
-  ShieldCheck,
-  Users,
-} from "lucide-react"
+import { ArrowLeft, Check, Clock3, ShieldCheck } from "lucide-react"
 import SiteHeader from "../components/SiteHeader"
 import SiteFooter from "../components/SiteFooter"
 import { articles } from "../data/articles"
@@ -23,35 +12,32 @@ import {
   PRODUCT_TITLE,
 } from "../app/product"
 import ProductWindow from "../components/ProductWindow"
+import LessonRuler from "../components/LessonRuler"
+import { fa } from "../lib/format"
 
 /**
  * One entry per role, not per feature: each line says what that person makes
- * with the product. The first item is wider in the layout and carries the
- * main audience.
+ * with the product. The strip is typographic on purpose — the audience is a
+ * short list of names, not five more cards.
  */
 const audiences = [
   {
-    icon: BookOpen,
     title: "معلمان و دبیران",
     text: "طرح درس روزانه و آزمون‌های هم‌راستا با هدف فصل، در زمان کمتر.",
   },
   {
-    icon: Users,
     title: "مدرسان و مربیان",
     text: "تمرین‌های سه‌سطحی و بازخورد ساختاریافته برای گروه‌های متفاوت.",
   },
   {
-    icon: Compass,
     title: "مدرسان دوره‌های آنلاین",
     text: "محتوای جلسه، سرفصل و تمرین، آمادهٔ بازبینی و انتشار.",
   },
   {
-    icon: PenLine,
     title: "سازندگان محتوای آموزشی",
     text: "چارچوب تولید محتوا با معیار کیفیت و بازبینی، نه متن خام.",
   },
   {
-    icon: GraduationCap,
     title: "مدیران مجموعه‌های آموزشی",
     text: "یک زبان مشترک برای طراحی درس در تیم، با ساختار قابل بررسی.",
   },
@@ -61,22 +47,17 @@ const steps = [
   [
     "۰۱",
     "ابزار را انتخاب کنید",
-    "از فهرست شش ابزار، گامی را که به آن نیاز دارید بردارید.",
+    "از فهرست شش ابزار، گامی را که به آن نیاز دارید بردارید؛ هر ابزار فرم مخصوص خودش را دارد.",
   ],
   [
     "۰۲",
     "زمینه را بنویسید",
-    "موضوع، مخاطب، زمان و هدف یادگیری را وارد کنید.",
+    "موضوع، مخاطب، زمان و هدف یادگیری را وارد کنید تا ساختار با همان زمینه ساخته شود.",
   ],
   [
     "۰۳",
-    "خروجی را بگیرید",
-    "ساختاری کامل با مراحل، تمرین و ارزیابی از موتور محلی ساخته می‌شود.",
-  ],
-  [
-    "۰۴",
-    "بازبینی و استفاده",
-    "ویرایش کنید، صحت علمی را بررسی کنید و نتیجه را دانلود یا در کتابخانه نگه دارید.",
+    "بسازید و ویرایش کنید",
+    "خروجی ساختاریافتهٔ الگوی محلی را ویرایش کنید، صحت علمی را بررسی کنید و در صورت نیاز دانلود کنید.",
   ],
 ]
 
@@ -107,8 +88,6 @@ export default function WelcomePage() {
     noindex: false,
   })
 
-  const [featured, ...rest] = articles
-
   return (
     <div className="welcome-page m-v2" dir="rtl">
       <a
@@ -124,7 +103,7 @@ export default function WelcomePage() {
       <SiteHeader variant="landing" />
 
       <main id="main-content" tabIndex={-1}>
-        {/* ۱ · Hero: what the product is, the problem it solves and a real preview */}
+        {/* Hero: the promise, a real entry form and the live lesson sheet */}
         <section className="welcome-hero">
           <div className="hero-copy-col">
             <span className="eyebrow hero-kicker">
@@ -137,9 +116,9 @@ export default function WelcomePage() {
               تا <span>طرح درس</span> و محتوای کلاس.
             </h1>
             <p className="hero-lead">
-              منویو فضای کار فارسی معلم است: شش ابزار برای طراحی طرح درس،
-              تولید محتوای آموزشی، ساخت آزمون و تمرین، پروژه و بازبینی. موضوع
-              را بنویسید و خروجی ساختاریافتهٔ قابل ویرایش را همین‌جا ببینید.
+              منویو فضای کار فارسی معلم است: شش ابزار برای طرح درس، تولید محتوا،
+              آزمون، تمرین، پروژه و بازبینی. موضوع را بنویسید و خروجی ساختاریافتهٔ
+              قابل ویرایش را همین‌جا ببینید.
             </p>
             <form className="hero-start" onSubmit={startWithTopic}>
               <label className="sr-only" htmlFor="hero-topic">
@@ -189,43 +168,45 @@ export default function WelcomePage() {
           </div>
 
           <div className="hero-visual">
-            <span className="hero-stage-label">
-              <i aria-hidden="true" />
-              نمونهٔ زنده با الگوی محلی
-            </span>
-            <div className="hero-window">
-              <ProductWindow variant="tool" toolId={toolId} topic={topic} />
+            <div className="hero-sheet">
+              <LessonRuler topic={topic} toolId={toolId} />
+              <div className="hero-window">
+                <ProductWindow variant="tool" toolId={toolId} topic={topic} />
+              </div>
             </div>
             <span className="hero-stage-caption">
-              با هر تغییرِ موضوع یا ابزار، این پیش‌نمایش از همان موتور محلیِ
-              صفحهٔ ابزارها دوباره ساخته می‌شود.
+              این پیش‌نمایش از همان موتور محلی صفحهٔ ابزارها ساخته می‌شود؛ با هر
+              تغییرِ موضوع یا ابزار دوباره ساخته می‌شود.
             </span>
           </div>
         </section>
 
-        {/* ۲ · Workflow: from topic to finished output */}
+        {/* ۰۱ · Workflow: three stops, not four cards */}
         <section id="how" className="how-section chapter">
           <div className="chapter-head">
             <span className="chapter-label">۰۱ — گردش کار</span>
-            <h2>از موضوع تا خروجی، در چهار قدم</h2>
+            <h2>از موضوع تا برگهٔ درس، در سه قدم</h2>
             <p>
-              آماده‌سازی خوب وقت می‌گیرد و وقتِ تدریس را می‌خورد. منویو این
-              مسیر را کوتاه می‌کند: هر ابزار یک گام مشخص از آماده‌سازی را
-              برمی‌دارد و یک ساختار قابل ویرایش تحویل می‌دهد.
+              هر ابزار یک گام مشخص از آماده‌سازی را برمی‌دارد: زمینه را می‌نویسید،
+              ساختار اولیه ساخته می‌شود و ویرایش و تصمیم نهایی با شماست.
             </p>
           </div>
-          <div className="how-grid">
+          <ol className="flow-rail">
             {steps.map(([n, title, text]) => (
-              <article key={n}>
-                <span className="step-number">{n}</span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
+              <li key={n}>
+                <span className="flow-num" aria-hidden="true">
+                  {n}
+                </span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
-        {/* ۳ · The six tools */}
+        {/* ۰۲ · The six tools, as a ruled index */}
         <section id="capabilities" className="landing-capabilities chapter">
           <div className="capabilities-layout">
             <div className="capabilities-aside">
@@ -248,7 +229,7 @@ export default function WelcomePage() {
                   <li key={tool.id}>
                     <Link to={`/tools/${tool.id}`} className="tool-row">
                       <span className="tool-row-index" aria-hidden="true">
-                        0{index + 1}
+                        {fa(index + 1).padStart(2, "۰")}
                       </span>
                       <span className={`tool-row-icon icon-tile ${tool.color}`}>
                         <Icon size={21} />
@@ -275,30 +256,23 @@ export default function WelcomePage() {
           </div>
         </section>
 
-        {/* ۴ · Who it is for */}
-        <section id="audience" className="landing-audience chapter">
+        {/* ۰۳ · Who it is for: a slim typographic role strip */}
+        <section id="audience" className="landing-audience role-strip chapter">
           <div className="chapter-head">
             <span className="chapter-label">۰۳ — برای چه کسانی</span>
             <h2>هر نقش، یک استفادهٔ مشخص</h2>
-            <p>
-              منویو برای «معلم» به‌طور کلی ساخته نشده؛ برای کارهای مشخص هر نقش
-              ساخته شده است.
-            </p>
           </div>
-          <div className="audience-grid">
-            {audiences.map(({ icon: Icon, title, text }) => (
-              <article className="audience-item" key={title}>
-                <span className="audience-icon">
-                  <Icon size={19} />
-                </span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
+          <ul className="role-list">
+            {audiences.map(({ title, text }) => (
+              <li key={title}>
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
-        {/* ۵ · Library and real outputs */}
+        {/* ۰۴ · Library and real outputs */}
         <section id="product" className="landing-product chapter">
           <div className="product-layout">
             <div className="product-copy">
@@ -341,56 +315,7 @@ export default function WelcomePage() {
           </div>
         </section>
 
-        {/* ۶ · Magazine */}
-        <section id="journal" className="landing-journal chapter">
-          <div className="chapter-head">
-            <span className="chapter-label">۰۵ — مجلهٔ منویو</span>
-            <h2>راهنمای عملی، نه شعار</h2>
-            <p>مقاله‌هایی که از دغدغه‌های واقعی کلاس شروع می‌شوند.</p>
-          </div>
-          <div className="journal-editorial">
-            <Link className="journal-feature" to={`/blog/${featured.slug}`}>
-              <span className="journal-feature-kicker">{featured.category}</span>
-              <h3>{featured.title}</h3>
-              <p>{featured.intro}</p>
-              <span className="journal-meta">
-                <Clock3 size={14} />
-                {featured.time} دقیقه مطالعه
-                <ArrowLeft size={15} />
-              </span>
-            </Link>
-            <ul className="journal-list">
-              {rest.map((article) => {
-                const Icon = article.icon
-                return (
-                  <li key={article.slug}>
-                    <Link to={`/blog/${article.slug}`}>
-                      <span className={`journal-art ${article.color}`}>
-                        <Icon size={24} strokeWidth={1.4} />
-                      </span>
-                      <span className="journal-list-copy">
-                        <span className="eyebrow">{article.category}</span>
-                        <strong>{article.title}</strong>
-                        <span className="journal-meta">
-                          <Clock3 size={13} />
-                          {article.time} دقیقه مطالعه
-                        </span>
-                      </span>
-                      <ArrowLeft size={16} />
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-          <Link className="journal-all" to="/blog">
-            <BookMarked size={16} />
-            همهٔ مقاله‌ها در مجله
-            <ArrowLeft size={15} />
-          </Link>
-        </section>
-
-        {/* ۷a · Honesty strip */}
+        {/* Honesty note: what is real in this version and what is not */}
         <section className="trust-section">
           <ShieldCheck size={26} />
           <div>
@@ -421,7 +346,35 @@ export default function WelcomePage() {
           </Link>
         </section>
 
-        {/* ۷b · Frequently asked questions (same list as the FAQPage data) */}
+        {/* ۰۵ · Magazine: a ruled strip of three pieces */}
+        <section id="journal" className="landing-journal chapter">
+          <div className="chapter-head journal-strip-head">
+            <div>
+              <span className="chapter-label">۰۵ — مجلهٔ منویو</span>
+              <h2>راهنمای عملی، نه شعار</h2>
+            </div>
+            <Link className="text-link" to="/blog">
+              همهٔ مقاله‌ها در مجله
+              <ArrowLeft size={15} />
+            </Link>
+          </div>
+          <ul className="journal-strip">
+            {articles.map((article) => (
+              <li key={article.slug}>
+                <Link to={`/blog/${article.slug}`}>
+                  <span className="eyebrow">{article.category}</span>
+                  <strong>{article.title}</strong>
+                  <span className="journal-meta">
+                    <Clock3 size={13} aria-hidden="true" />
+                    {article.time} دقیقه مطالعه
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* ۰۶ · Frequently asked questions (same list as the FAQPage data) */}
         <section id="faq" className="landing-faq chapter">
           <div className="faq-aside">
             <span className="chapter-label">۰۶ — پرسش‌های پرتکرار</span>
@@ -445,7 +398,7 @@ export default function WelcomePage() {
           </div>
         </section>
 
-        {/* ۷c · Final call to action */}
+        {/* ۰۷ · Final call to action */}
         <section className="landing-cta">
           <span className="chapter-label">۰۷ — قدم بعدی</span>
           <h2>کلاس بعدی، از همین‌جا شروع می‌شود.</h2>

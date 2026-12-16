@@ -88,16 +88,41 @@ test('the semantic token layer exists exactly as specified', () => {
   }
 })
 
-test('no violet, lilac or pink survives anywhere', () => {
+/* The six complementary colours approved for teaching roles. They are markers
+   and fills only; the allow-list keeps them fixed and stops any other violet
+   or red from slipping into the identity. */
+const complementary = new Map([
+  ['--role-activate', '#42d9e8'],
+  ['--role-explain', '#8c9eff'],
+  ['--role-practice', '#35bfa0'],
+  ['--role-assess', '#f2b84b'],
+  ['--role-adapt', '#b65bce'],
+  ['--role-review', '#ff756b'],
+])
+const complementaryHexes = new Set(complementary.values())
+
+test('the approved complementary palette is exactly the six role tokens', () => {
+  for (const [name, hex] of complementary) {
+    assert.equal(resolveHex(name), hex, `${name} must keep its approved value`)
+  }
+  for (const name of declared.keys()) {
+    if (name.startsWith('--role-')) assert.ok(complementary.has(name), `unexpected role token ${name}`)
+  }
+})
+
+test('violet and pink appear only in the approved complementary role tokens', () => {
   for (const [hex] of css.matchAll(/#[0-9a-fA-F]{6}\b/g)) {
     const { hue, saturation, lightness } = hueAndSaturation(hex)
     const violet = hue >= 245 && hue <= 330 && saturation > 0.2 && lightness > 0.1 && lightness < 0.92
-    assert.ok(!violet, `violet-ish colour left in the identity: ${hex}`)
+    if (violet) assert.ok(complementaryHexes.has(hex.toLowerCase()), `violet-ish colour outside the approved roles: ${hex}`)
   }
-  assert.ok(!/purple|lilac|violet/i.test(css), 'violet naming must be gone from the stylesheet')
+  assert.ok(!/purple|lilac/i.test(css), 'violet naming must stay limited to the approved role token')
+  for (const line of css.split('\n').filter(entry => /violet/i.test(entry))) {
+    assert.match(line, /--role-adapt|Violet —/, `unexpected violet mention: ${line.trim()}`)
+  }
 })
 
-test('red exists only in functional error tokens, never in branding', () => {
+test('red exists only in functional error tokens and the coral review role', () => {
   assert.equal(declared.has('--accent'), false, 'the decorative red accent must be gone')
   for (const [name, value] of declared) {
     const match = value.match(/^#[0-9a-fA-F]{6}$/)
@@ -105,7 +130,7 @@ test('red exists only in functional error tokens, never in branding', () => {
     const { hue, saturation } = hueAndSaturation(value.toLowerCase())
     const red = (hue <= 15 || hue >= 345) && saturation > 0.35
     if (red) {
-      assert.match(name, /^--(danger|warning)(-|$)/, `${name} uses red outside the error role: ${value}`)
+      assert.match(name, /^--(danger|warning)(-|$)|^--role-review$/, `${name} uses red outside the error or review role: ${value}`)
     }
   }
 })
