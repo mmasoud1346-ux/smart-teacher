@@ -85,6 +85,13 @@ test('the welcome page keeps its links reachable on a phone', () => {
   }
 })
 
+test('screen-reader-only labels are hidden by the stylesheet', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
+  assert.match(css, /\.sr-only\s*\{[^}]*position:\s*absolute[^}]*width:\s*1px/)
+  assert.match(css, /\.sr-only\s*\{[^}]*clip-path:\s*inset\(50%\)/)
+})
+
 test('each tool page offers topic examples for a first run', () => {
   assert.deepEqual(Object.keys(topicExamples).sort(), tools.map(tool => tool.id).sort())
   for (const tool of tools) {

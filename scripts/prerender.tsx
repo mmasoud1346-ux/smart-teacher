@@ -27,8 +27,10 @@ process.env.BASE_PATH = base
 
 const { routes } = await import('../src/app/routes')
 const { allRoutes, publicRoutes, rootRoute } = await import('../src/app/route-meta')
-const origin = (process.env.SITE_ORIGIN ?? 'https://mmasoud1346-ux.github.io').replace(/\/$/, '')
-const siteUrl = `${origin}${base}`
+// Product copy, features and FAQs come from one module shared with the pages,
+// so structured data can never drift from what the visitor reads.
+const { buildSiteGraph, buildFaqGraph, PRODUCT_DESCRIPTION, PRODUCT_NAME } = await import('../src/app/product')
+const { siteUrl } = await import('../src/app/site')
 const dist = new URL('../dist/', import.meta.url)
 
 // The workspace reads a session and scrolls on mount; neither exists in Node.
@@ -72,85 +74,13 @@ function absolute(path: string) {
   return path ? `${siteUrl}${path}/` : siteUrl
 }
 
-/** Site-wide nodes that every page carries. */
-const siteGraph = [
-  {
-    '@type': 'Organization',
-    '@id': `${siteUrl}#organization`,
-    name: 'Menvio',
-    alternateName: 'منویو',
-    url: siteUrl,
-    logo: `${siteUrl}favicon.svg`,
-  },
-  {
-    '@type': 'WebSite',
-    '@id': `${siteUrl}#website`,
-    name: 'Menvio',
-    url: siteUrl,
-    inLanguage: 'fa-IR',
-    publisher: { '@id': `${siteUrl}#organization` },
-  },
-  {
-    '@type': 'SoftwareApplication',
-    name: 'Menvio',
-    applicationCategory: 'EducationalApplication',
-    operatingSystem: 'Web',
-    inLanguage: 'fa-IR',
-    url: siteUrl,
-    description:
-      'دستیار هوشمند طراحی و تولید محتوای آموزشی؛ شش ابزار طرح درس، تولید محتوا، آزمون، تمرین، پروژه و بازبینی در یک فضای کار فارسی.',
-    featureList: [
-      'طراح درس هوشمند',
-      'تولید محتوای آموزشی',
-      'سازنده آزمون',
-      'طراحی تمرین و تکلیف',
-      'طراح پروژه آموزشی',
-      'بازبینی محتوای درسی',
-    ],
-  },
-]
-
+/** Site-wide nodes come from the shared product module. */
+const siteGraph = buildSiteGraph(siteUrl)
 /** The FAQ block is only true on the page that shows those questions. */
-const faqGraph = {
-  '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'منویو چیست؟',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'منویو یک فضای کار فارسی برای مدرسان است: شش ابزار برای طراحی درس، تولید محتوا، آزمون، تمرین، پروژه و بازبینی، به‌همراه یک کتابخانه برای نگه‌داری خروجی‌ها.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'منویو برای چه کسانی مناسب است؟',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'معلمان و دبیران، مدرسان و مربیان، مدرسان دوره‌های آنلاین، سازندگان محتوای آموزشی و مدیران مجموعه‌های آموزشی که می‌خواهند آماده‌سازی را منظم‌تر کنند.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'چه ابزارهایی ارائه می‌دهد؟',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'شش ابزار: طراح درس هوشمند، تولید محتوای آموزشی، سازنده آزمون، طراحی تمرین و تکلیف، طراح پروژه آموزشی و بازبینی محتوای درسی. هر شش ابزار در صفحهٔ ابزارها فهرست شده‌اند.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'چگونه می‌توانم استفاده کنم؟',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'بدون ثبت‌نام وارد فضای کار شوید، یک ابزار انتخاب کنید، موضوع و تنظیمات را بنویسید و خروجی را ویرایش و دانلود کنید. در نسخهٔ فعلی حساب واقعی و پرداخت فعال نیست.',
-      },
-    },
-  ],
-}
+const faqGraph = buildFaqGraph()
 
 function head(meta: RouteMeta) {
-  const title = meta.title.includes('Menvio') ? meta.title : `${meta.title} | Menvio`
+  const title = meta.title.includes(PRODUCT_NAME) ? meta.title : `${meta.title} | ${PRODUCT_NAME}`
   const description = meta.description ?? ''
   // /welcome is a compatibility alias for the root, so both name the root as
   // the canonical address instead of competing with each other.
@@ -238,9 +168,9 @@ function sitemap() {
  * describes only what the product actually does.
  */
 function llmsTxt() {
-  return `# Menvio
+  return `# ${PRODUCT_NAME}
 
-> منویو یک فضای کار فارسی برای مدرسان است: شش ابزار برای طراحی درس، تولید محتوای آموزشی، آزمون، تمرین، پروژه و بازبینی، به‌همراه یک کتابخانه برای نگه‌داری خروجی‌ها. در نسخهٔ فعلی ابزارها با الگوی محلی کار می‌کنند؛ حساب کاربری، پرداخت و اتصال مدل فعال نیست.
+> ${PRODUCT_DESCRIPTION} در نسخهٔ فعلی ابزارها با الگوی محلی کار می‌کنند؛ حساب کاربری، پرداخت و اتصال مدل فعال نیست.
 
 ## صفحات اصلی
 - [معرفی محصول](${siteUrl}welcome): شش ابزار، مخاطبان و پاسخ پرسش‌های رایج

@@ -23,23 +23,31 @@ export default function SiteHeader({
         {landing ? (
           <>
             <a
-              href="#capabilities"
-              onClick={(e) => {
-                e.preventDefault()
-                scrollToId("capabilities")
-              }}
-            >
-              قابلیت‌ها
-            </a>
-            <Link to="/tools">ابزارها</Link>
-            <a
               href="#how"
               onClick={(e) => {
                 e.preventDefault()
                 scrollToId("how")
               }}
             >
-              نحوهٔ کار
+              گردش کار
+            </a>
+            <a
+              href="#capabilities"
+              onClick={(e) => {
+                e.preventDefault()
+                scrollToId("capabilities")
+              }}
+            >
+              ابزارها
+            </a>
+            <a
+              href="#audience"
+              onClick={(e) => {
+                e.preventDefault()
+                scrollToId("audience")
+              }}
+            >
+              مخاطبان
             </a>
           </>
         ) : (
@@ -61,23 +69,22 @@ export default function SiteHeader({
           {landing ? (
             <>
               <a
-                href="#capabilities"
-                onClick={(e) => {
-                  e.preventDefault()
-                  scrollToId("capabilities")
-                }}
-              >
-                قابلیت‌ها
-              </a>
-              <Link to="/tools">ابزارهای هوشمند</Link>
-              <a
                 href="#how"
                 onClick={(e) => {
                   e.preventDefault()
                   scrollToId("how")
                 }}
               >
-                نحوهٔ کار
+                گردش کار
+              </a>
+              <a
+                href="#capabilities"
+                onClick={(e) => {
+                  e.preventDefault()
+                  scrollToId("capabilities")
+                }}
+              >
+                ابزارهای هوشمند
               </a>
               <a
                 href="#audience"
@@ -89,13 +96,13 @@ export default function SiteHeader({
                 مخاطبان
               </a>
               <a
-                href="#sitemap"
+                href="#product"
                 onClick={(e) => {
                   e.preventDefault()
-                  scrollToId("sitemap")
+                  scrollToId("product")
                 }}
               >
-                همهٔ بخش‌ها
+                کتابخانه
               </a>
             </>
           ) : (

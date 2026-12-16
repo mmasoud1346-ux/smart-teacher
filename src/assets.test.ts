@@ -12,6 +12,7 @@ test('every referenced image exists in public', async () => {
   const { existsSync } = await import('node:fs')
   for (const file of [
     'arsha-poster.png',
+    'menvio-og.png',
     'course-content-blue.jpg',
     'course-growth-blue.jpg',
     'learning-book.png',
@@ -130,7 +131,9 @@ test('the social preview declares the real poster size', async () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
   const width = html.match(/og:image:width" content="(\d+)"/)?.[1]
   const height = html.match(/og:image:height" content="(\d+)"/)?.[1]
-  const file = readFileSync(new URL('../public/images/arsha-poster.png', import.meta.url))
+  const image = html.match(/property="og:image" content="[^"]*\/([^/"]+\.png)"/)?.[1]
+  assert.ok(image, 'og:image must point at a local PNG in public/images')
+  const file = readFileSync(new URL(`../public/images/${image}`, import.meta.url))
   const pngWidth = file.readUInt32BE(16)
   const pngHeight = file.readUInt32BE(20)
   assert.equal(width, String(pngWidth), 'og:image:width must match the file')
@@ -178,11 +181,15 @@ test('structured data is valid JSON and matches the visible FAQ copy', async () 
   for (const type of ['Organization', 'WebSite', 'SoftwareApplication', 'FAQPage']) {
     assert.ok(types.includes(type), type)
   }
-  const page = readFileSync(new URL('./pages/WelcomePage.tsx', import.meta.url), 'utf8')
+  const { buildFaqGraph } = await import('./app/product')
   const faq = data['@graph'].find((node: { '@type': string }) => node['@type'] === 'FAQPage')
-  for (const question of faq.mainEntity) {
-    assert.ok(page.includes(question.name), `FAQ not visible on the page: ${question.name}`)
-  }
+  assert.deepEqual(
+    faq,
+    buildFaqGraph(),
+    'the JSON-LD FAQ must be the same list as the visible FAQ',
+  )
+  const page = readFileSync(new URL('./pages/WelcomePage.tsx', import.meta.url), 'utf8')
+  assert.ok(page.includes('PRODUCT_FAQS.map'), 'the landing page must render the shared FAQ list')
 })
 
 test('the hero image and font are preloaded before the bundle asks for them', async () => {

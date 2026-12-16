@@ -206,27 +206,32 @@ test('the trust pages are public, honest and reachable from the landing footer',
   }
 })
 
-test('the landing page links to every section of the product', () => {
+test('the landing page links to every public section of the product', () => {
   const html = renderAt("/welcome")
   for (const route of [
     "/tools",
     "/courses",
     "/resources",
-    "/history",
     "/blog",
     "/pricing",
-    "/settings",
     "/help",
     "/about",
     "/contact",
     "/privacy",
     "/terms",
     "/login",
+    "/dashboard",
   ]) {
     assert.ok(html.includes(`href="${route}"`), `landing page must link ${route}`)
   }
-  assert.ok(html.includes('id="sitemap"'), "the section map needs an anchor")
-  assert.equal((html.match(/class="sitemap-group panel"/g) ?? []).length, 4)
+  // Every tool has its own page, reachable straight from the tool shelf.
+  for (const id of ["lesson", "content", "quiz", "exercise", "project", "improve"]) {
+    assert.ok(html.includes(`href="/tools/${id}"`), `landing page must link /tools/${id}`)
+  }
+  assert.ok(html.includes('id="faq"'), "the FAQ needs an anchor")
+  for (const anchor of ["how", "capabilities", "audience", "product"]) {
+    assert.ok(html.includes(`href="#${anchor}"`), `header must link #${anchor}`)
+  }
 })
 
 test('internal navigation never reloads the document', () => {

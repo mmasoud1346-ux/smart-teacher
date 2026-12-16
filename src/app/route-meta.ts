@@ -1,6 +1,7 @@
 import { articles, blogCategorySlugs } from "../data/articles"
 import { courses, tools } from "../data/catalog"
 import type { PageMeta } from "./meta"
+import { PRODUCT_DESCRIPTION, PRODUCT_TITLE } from "./product"
 
 /**
  * The one place that answers "what is this URL called?".
@@ -104,9 +105,8 @@ const categoryPages: RouteMeta[] = Object.entries(blogCategorySlugs).map(
 export const publicRoutes: RouteMeta[] = [
   {
     path: "welcome",
-    title: "Menvio | فضای کار آموزشی مدرسان",
-    description:
-      "منویو؛ فضای کار فارسی معلم برای طراحی درس، تولید محتوا، ساخت تمرین و بازبینی محتوا. شش ابزار با الگوی محلی و اتصال اختیاری هوش مصنوعی؛ شروع بدون ثبت‌نام.",
+    title: PRODUCT_TITLE,
+    description: PRODUCT_DESCRIPTION,
     noindex: false,
   },
   {

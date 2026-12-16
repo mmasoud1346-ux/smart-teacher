@@ -41,10 +41,11 @@ test('public welcome page renders the product promise', () => {
 
 test('the landing page carries every required section', () => {
   const html = renderToString(createElement(MemoryRouter, null, createElement(WelcomePage)))
-  for (const anchor of ['problem', 'capabilities', 'product', 'how', 'audience', 'benefits', 'journal', 'sitemap']) {
+  for (const anchor of ['how', 'capabilities', 'audience', 'product', 'journal', 'faq']) {
     assert.ok(html.includes(`id="${anchor}"`), `missing section #${anchor}`)
   }
-  assert.ok(html.includes('سؤالات') || html.includes('پیش از شروع'), 'FAQ section is missing')
+  assert.ok(html.includes('پیش از شروع'), 'FAQ section is missing')
+  assert.ok(html.includes('منویو چیست؟'), 'the FAQ questions must be visible on the page')
   assert.ok(html.includes('trust-section'), 'trust section is missing')
   assert.ok(html.includes('landing-cta'), 'final call to action is missing')
 })
