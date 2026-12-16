@@ -2592,10 +2592,10 @@ input:disabled, select:disabled, textarea:disabled {
   .saved-section { margin-top: 32px; padding-top: 26px; }
   .content-table .table-head { display: none; }
   .table-row { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 16px; }
-  .table-row .table-title { grid-column: 1 / -1; }
-  .table-row .badge.neutral { justify-self: start; }
-  .table-row > small { justify-self: end; }
-  .table-row .row-actions { grid-column: 1 / -1; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+  .table-row .table-title { grid-column: 1 / -1; grid-row: auto; }
+  .table-row .badge.neutral { justify-self: start; grid-row: auto; }
+  .table-row > small { justify-self: end; grid-column: auto; grid-row: auto; }
+  .table-row .row-actions { grid-column: 1 / -1; grid-row: auto; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
   .activity-timeline { padding-inline-start: 28px; }
   .activity-timeline:before { inset-inline-start: 9px; }
   .activity-node { inset-inline-start: -28px; width: 20px; height: 20px; }

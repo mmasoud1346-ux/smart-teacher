@@ -4,6 +4,9 @@
 This is a Persian-first interactive design reference, not a connected SaaS service. No authentication, model API, database, email, checkout, subscription, enrollment or booking is active. Never display a success message for a nonexistent integration. Tool outputs are visibly labeled local templates, not model-generated answers. Library data lives in React state across workspace navigation and is cleared on reload. Download produces a real UTF-8 TXT file.
 
 ## Design audit and resolution
+
+> **Update — redesign v2.** توکن‌های این بخش اولیه‌اند و از بازطراحی v2 به بعد پالت تیره‌محور و مقیاس تایپوگرافی بزرگ‌تر جایگزین آن‌ها شده است. مقدار فعلی هر توکن و لایه‌های صفحه‌ها را در `DESIGN_SYSTEM.md` ببینید. اصول محصول (مرز راستی‌آزمایی، عدم ادعای اتصال، دانلود واقعی TXT) بدون تغییر باقی است.
+
 - Replaced duplicated dashboard/section headers with one nested-route workspace.
 - Moved the left-side navigation to the right, matching the Persian reading direction.
 - Replaced the earlier violet identity and competing blue gradients with the approved Menvio palette: electric blue `#087BFF` for identity, deep navy `#101B35` for dark sections, light white `#F5F7FA` for the canvas, deep black `#080A0F` reserved for one floating surface, and electric red `#FF1738` for small accents only. Full reference: `DESIGN_SYSTEM.md`.
