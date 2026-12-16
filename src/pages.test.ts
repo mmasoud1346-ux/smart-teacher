@@ -35,8 +35,8 @@ test('each tool produces a different template', () => {
 test('public welcome page renders the product promise', () => {
   const html = renderToString(createElement(MemoryRouter, null, createElement(WelcomePage)))
   assert.ok(html.includes('dir="rtl"'))
-  assert.ok(html.includes('دستیار هوشمند شما'))
-  assert.ok(html.includes('hero-orb'), 'the hero backdrop image is missing')
+  assert.ok(html.includes('فضای کار معلم'))
+  assert.ok(!html.includes('hero-orb'), 'the decorative orb must not return to the hero')
 })
 
 test('the landing page carries every required section', () => {

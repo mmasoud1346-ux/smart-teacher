@@ -253,9 +253,9 @@ export default function AuthPage() {
           />
         </picture>
         <p>
-          شما الهام‌بخش کلاس هستید.
+          کلاس خوب از آمادگی شروع می‌شود.
           <br />
-          منویو کمک می‌کند برای الهام‌بخشی، وقت بیشتری داشته باشید.
+          منویو وقت آماده‌سازی را کم می‌کند تا انرژی‌تان برای تدریس بماند.
         </p>
         <span className="auth-art-foot" dir="ltr">
           THOUGHTFULLY BUILT FOR EDUCATORS.

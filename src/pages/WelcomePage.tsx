@@ -24,7 +24,6 @@ import { tools } from "../data/catalog"
 import { scrollToId } from "../utils"
 import { usePageMeta } from "../app/meta"
 import ProductWindow from "../components/ProductWindow"
-import { assetUrl } from "../assets"
 
 /**
  * Every destination in the product, grouped the way a visitor would look for
@@ -206,9 +205,9 @@ export default function WelcomePage() {
   }
 
   usePageMeta({
-    title: "Menvio | دستیار هوشمند طراحی و تولید محتوای آموزشی",
+    title: "Menvio | فضای کار آموزشی مدرسان",
     description:
-      "منویو؛ دستیار هوشمند طراحی و تولید محتوای آموزشی. شش ابزار طرح درس، محتوا، آزمون، تمرین و پروژه در یک فضای کار فارسی؛ شروع بدون ثبت‌نام.",
+      "منویو؛ فضای کار فارسی معلم برای طراحی درس، تولید محتوا، ساخت تمرین و بازبینی محتوا. شش ابزار با الگوی محلی و اتصال اختیاری هوش مصنوعی؛ شروع بدون ثبت‌نام.",
     noindex: false,
   })
 
@@ -234,7 +233,7 @@ export default function WelcomePage() {
           <div className="hero-copy-col">
             <span className="eyebrow hero-kicker">
               <i aria-hidden="true" />
-              دستیار هوشمند شما برای طراحی و تولید محتوای آموزشی
+              فضای کار معلم برای طراحی درس و تولید محتوا
             </span>
             <h1>
               درس‌هایت را
@@ -294,22 +293,6 @@ export default function WelcomePage() {
           </div>
 
           <div className="hero-visual">
-            <div className="hero-backdrop" aria-hidden="true">
-              <picture>
-                <source
-                  srcSet={assetUrl("/images/hero-orb.webp")}
-                  type="image/webp"
-                />
-                <img
-                  src={assetUrl("/images/hero-orb.jpg")}
-                  alt=""
-                  width={1024}
-                  height={1024}
-                  decoding="async"
-                  fetchPriority="high"
-                />
-              </picture>
-            </div>
             <span className="hero-stage-label">
               <i aria-hidden="true" />
               نمونهٔ زنده با الگوی محلی
@@ -318,8 +301,8 @@ export default function WelcomePage() {
               <ProductWindow variant="tool" toolId={toolId} topic={topic} />
             </div>
             <span className="hero-stage-caption">
-              با هر تغییرِ موضوع یا ابزار، خروجی سمت چپ از همان موتور محلیِ
-              صفحهٔ ابزارها دوباره ساخته می‌شود.
+              با هر تغییرِ موضوع یا ابزار، خروجی همین پیش‌نمایش از همان موتور
+              محلیِ صفحهٔ ابزارها دوباره ساخته می‌شود.
             </span>
           </div>
         </section>

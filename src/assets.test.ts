@@ -12,11 +12,9 @@ test('every referenced image exists in public', async () => {
   const { existsSync } = await import('node:fs')
   for (const file of [
     'arsha-poster.png',
-    'course-ai-assistant.png',
     'course-content-blue.jpg',
     'course-growth-blue.jpg',
     'learning-book.png',
-    'hero-orb.jpg',
   ]) {
     assert.ok(existsSync(new URL(`../public/images/${file}`, import.meta.url)), file)
   }
@@ -27,10 +25,8 @@ test('large hero images ship a WebP source next to the fallback', async () => {
   for (const file of [
     'arsha-poster.webp',
     'learning-book.webp',
-    'course-ai-assistant.webp',
     'course-content-blue.webp',
     'course-growth-blue.webp',
-    'hero-orb.webp',
   ]) {
     const path = new URL(`../public/images/${file}`, import.meta.url)
     assert.ok(existsSync(path), file)
@@ -192,7 +188,7 @@ test('structured data is valid JSON and matches the visible FAQ copy', async () 
 test('the hero image and font are preloaded before the bundle asks for them', async () => {
   const { readFileSync } = await import('node:fs')
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
-  assert.match(html, /rel="preload"[^>]*hero-orb\.webp/)
+  assert.doesNotMatch(html, /rel="preload"[^>]*hero-orb\.webp/)
   assert.match(html, /rel="preload"[^>]*Vazirmatn-Regular\.woff2/)
 })
 

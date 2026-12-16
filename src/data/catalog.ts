@@ -123,11 +123,11 @@ export const courses = [
     color: "brand",
     subtitle: "AI FOR EDUCATORS",
     image: {
-      src: assetUrl("/images/course-ai-assistant.png"),
-      webp: assetUrl("/images/course-ai-assistant.webp"),
-      width: 1024,
-      height: 576,
-      alt: "کرهٔ نورانی آبی با حلقه‌های شیشه‌ای؛ نماد دستیار هوشمند در کلاس",
+      src: assetUrl("/images/learning-book.png"),
+      webp: assetUrl("/images/learning-book.webp"),
+      width: 760,
+      height: 760,
+      alt: "کتاب باز و مسیر یادگیری؛ تصویر اختصاصی منویو برای شروع مطالعه",
     },
   },
   {

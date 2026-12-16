@@ -8,7 +8,7 @@ import {
   Menu,
   Search,
   X,
-  Zap,
+  FolderOpen,
 } from "lucide-react"
 import Brand from "../components/Brand"
 import Modal from "../components/Modal"
@@ -122,12 +122,12 @@ function WorkspaceShell() {
         <div className="sidebar-bottom">
           <div className="upgrade-card">
             <span className="upgrade-symbol">
-              <Zap size={20} />
+              <FolderOpen size={20} />
             </span>
-            <strong>ایده‌های بزرگ‌تر، بدون مرز</strong>
-            <p>با پلن Pro، یک قدم جلوتر تدریس کنید.</p>
+            <strong>کتابخانه و فضای کار شما</strong>
+            <p>کارهای این نشست در کتابخانه می‌مانند؛ ذخیره‌سازی دائمی هنوز فعال نیست.</p>
             <Link to="/pricing">
-              آشنایی با پلن حرفه‌ای
+              دربارهٔ پلن‌ها
               <ArrowUpLeft size={16} />
             </Link>
           </div>

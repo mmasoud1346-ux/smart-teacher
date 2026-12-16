@@ -29,13 +29,13 @@ export default function DashboardPage() {
     <>
       <div className="page-heading dashboard-heading">
         <div>
-          <div className="eyebrow">هر روز، فرصتی برای بهتر آموزش دادن</div>
+          <div className="eyebrow">آماده‌سازی درس، این‌جا متمرکز است</div>
           <h1>
             فضای کار آموزشی شما
             <span className="greeting-dot">.</span>
           </h1>
           <p>
-            کارهای تکراری آماده‌سازی را به منویو بسپارید و روی طراحی درس و تدریس تمرکز کنید.
+            طرح درس، محتوا و تمرین را در یک جا آماده کنید و خروجی‌ها را در کتابخانه بازبینی کنید.
           </p>
         </div>
         <div className="dashboard-actions">
@@ -45,7 +45,7 @@ export default function DashboardPage() {
           </span>
           <Link to="/tools/lesson" className="button primary">
             <Sparkles size={16} />
-            شروع یک محتوا
+            ساخت طرح درس
           </Link>
         </div>
       </div>
@@ -55,17 +55,17 @@ export default function DashboardPage() {
             <span className="tiny-star">
               <Sparkles size={14} />
             </span>
-            یک دستیار خلاق، کنار یک مدرس الهام‌بخش
+            فضای کار آموزشی شما
           </span>
           <h2>
-            تدریس شما،
+            از موضوع تا خروجی،
             <br />
-            یک قدم <span>هوشمندانه‌تر.</span>
+            یک مسیر <span>روشن.</span>
           </h2>
           <p>
-            از اولین ایده تا یک کلاس به‌یادماندنی؛
+            موضوع، مخاطب و هدف را بنویسید؛
             <br />
-            ابزارها و مهارت‌های لازم، همین‌جا در کنار شماست.
+            ساختار درس، محتوا و تمرین را همان‌جا دریافت و ویرایش کنید.
           </p>
           <div className="hero-buttons">
             <Link to="/tools/lesson" className="button primary">
@@ -213,7 +213,7 @@ export default function DashboardPage() {
                 به آن برگردید.
               </p>
               <Link to="/tools" className="text-link">
-                شروع یک محتوای جدید
+                ساخت طرح درسی جدید
                 <ArrowLeft size={14} />
               </Link>
             </div>

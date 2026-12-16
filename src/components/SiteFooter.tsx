@@ -11,8 +11,8 @@ export default function SiteFooter() {
         <div className="footer-brand">
           <Brand />
           <p>
-            دستیار هوشمند طراحی و تولید محتوای آموزشی و یادگیری برای مدرسان.
-            پیش‌نمایش تعاملی، بدون آمار ساختگی.
+            فضای کار فارسی برای طراحی درس، تولید محتوا، ساخت تمرین و
+            یادگیری حرفه‌ای مدرسان.
           </p>
         </div>
         <nav className="footer-col" aria-label="ابزارها">
