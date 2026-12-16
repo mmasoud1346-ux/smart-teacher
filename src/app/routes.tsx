@@ -3,6 +3,7 @@ import { RequireSession } from "./guards"
 import { readSession } from "../lib/session"
 import Workspace from "./Workspace"
 import MagazineLayout from "./MagazineLayout"
+import ProductLayout from "./ProductLayout"
 import AboutPage from "../pages/AboutPage"
 import ArticlePage from "../pages/ArticlePage"
 import AuthPage from "../pages/AuthPage"
@@ -77,6 +78,23 @@ export const routes: RouteObject[] = [
         ],
       },
       {
+        // Public product pages: indexable, linked from the landing header and
+        // footer, so they use the public header/footer instead of the
+        // signed-in workspace sidebar.
+        element: <ProductLayout />,
+        errorElement: <RouteErrorPage />,
+        children: [
+          { path: "/tools", Component: ToolsPage },
+          { path: "/tools/:toolId", Component: ToolPage },
+          { path: "/courses", Component: CoursesPage },
+          { path: "/courses/:courseId", Component: CoursePage },
+          { path: "/resources", Component: LibraryPage },
+          { path: "/resources/:collection", Component: LibraryPage },
+          { path: "/pricing", Component: PricingPage },
+          { path: "/help", Component: HelpPage },
+        ],
+      },
+      {
         // Pathless on purpose: the workspace owns the signed-in screens but
         // not the site root, which is the public landing page above.
         element: (
@@ -87,18 +105,10 @@ export const routes: RouteObject[] = [
         errorElement: <RouteErrorPage />,
         children: [
           { path: "/dashboard", Component: DashboardPage },
-          { path: "/tools", Component: ToolsPage },
-          { path: "/tools/:toolId", Component: ToolPage },
-          { path: "/courses", Component: CoursesPage },
-          { path: "/courses/:courseId", Component: CoursePage },
-          { path: "/resources", Component: LibraryPage },
-          { path: "/resources/:collection", Component: LibraryPage },
           { path: "/history", Component: HistoryPage },
           { path: "/settings", Component: SettingsPage },
-          { path: "/pricing", Component: PricingPage },
           { path: "/subscription", element: <Navigate to="/pricing" replace /> },
           { path: "/billing", element: <Navigate to="/pricing" replace /> },
-          { path: "/help", Component: HelpPage },
         ],
       },
     ],

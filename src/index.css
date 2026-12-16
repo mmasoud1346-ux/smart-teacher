@@ -2152,7 +2152,11 @@ input:disabled, select:disabled, textarea:disabled {
    and footer and the same editorial rhythm: a kicker, a large Persian
    headline with one serif watermark, hairline-separated sections and a
    measured reading column. No cards are stacked where a rule will do. */
-.public-page main { padding-bottom: 96px; }
+/* Keep the bottom rhythm on phones: the landing rule
+   `.m-v2 .welcome-page main` sets a padding shorthand at 760px and would
+   otherwise win over this lower-specificity rule. */
+.m-v2 .welcome-page.public-page main { padding-bottom: 96px; }
+.public-product main { padding-top: 48px; }
 .pub-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-8); padding-block: 72px 48px; border-bottom: 1px solid var(--border-default); }
 .pub-hero-compact { padding-block: 56px 36px; }
 .pub-kicker { display: inline-flex; align-items: center; gap: 11px; color: var(--link); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
@@ -2260,7 +2264,8 @@ input:disabled, select:disabled, textarea:disabled {
   .public-legal .legal-toc a { border-inline-start: 0; padding: 6px 0; }
 }
 @media (max-width: 760px) {
-  .public-page main { padding-bottom: 64px; }
+  .m-v2 .welcome-page.public-page main { padding-bottom: 64px; }
+  .public-product main { padding-top: 28px; }
   .pub-hero { grid-template-columns: 1fr; gap: var(--space-5); padding-block: 40px 28px; }
   .pub-hero h1 { font-size: clamp(30px, 8.4vw, 42px); max-width: none; }
   .pub-lead { font-size: var(--fs-md); }

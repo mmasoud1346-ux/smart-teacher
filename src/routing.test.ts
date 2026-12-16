@@ -133,8 +133,12 @@ test('the root is the public home while the workspace keeps /dashboard', () => {
   assert.ok(dashboard.includes("فضای کار آموزشی شما"))
   assert.ok(dashboard.includes('href="/dashboard"'), "the logo must stay inside the workspace")
 
-  for (const path of ["/tools", "/courses", "/resources"]) {
-    assert.ok(renderAt(path).includes('href="/dashboard"'), `sidebar on ${path} points at the dashboard`)
+  for (const path of ["/tools", "/tools/lesson", "/courses", "/courses/ai-teachers", "/resources", "/pricing", "/help"]) {
+    const html = renderAt(path)
+    assert.ok(html.includes('welcome-page'), `${path} uses the public shell`)
+    assert.ok(!html.includes('sidebar-nav'), `${path} must not render the workspace sidebar`)
+    assert.ok(!html.includes('upgrade-card'), `${path} must not show the plan upgrade card`)
+    assert.ok(!html.includes('class="topbar"'), `${path} must not carry the workspace topbar`)
   }
 })
 
@@ -276,9 +280,9 @@ test('the magazine is a public publication, not the workspace shell', () => {
     assert.ok(html.includes('id="magazine-main"'), `${path} needs a skip target`)
     assert.ok(!html.includes('article-cover'), `${path} must not ship the decorative cover panel`)
   }
-  // The workspace still owns its own screens.
+  // The workspace still owns its own screens, but not the public tool pages.
   assert.ok(renderAt('/dashboard').includes('sidebar-nav'))
-  assert.ok(renderAt('/tools/lesson').includes('sidebar-nav'))
+  assert.ok(!renderAt('/tools/lesson').includes('sidebar-nav'))
 })
 
 test('the public root never renders inside the workspace shell', () => {
